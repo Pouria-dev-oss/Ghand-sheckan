@@ -479,6 +479,13 @@
     <string name="connection_smart_starting">Starting with the fastest server…</string>
     <string name="toast_no_server_reachable">No server reachable; the selected one will be tried.</string>
 
+    <!-- Ghand Sheckan: the Hiddify-like home -->
+    <string name="tab_home">Home</string>
+    <string name="tab_servers">Servers</string>
+    <string name="home_pick_a_server">No server chosen yet — tap and the fastest one connects.</string>
+    <string name="home_change_server">Change server</string>
+    <string name="home_test_connection">Test connection</string>
+
     <string name="import_subscription_success">Subscription imported successfully</string>
     <string name="import_subscription_failure">Import subscription failed</string>
     <string name="title_pref_hysteria_port_hopping_interval">Port Hopping Interval (seconds or min-max)</string>

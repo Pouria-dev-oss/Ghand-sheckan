@@ -476,6 +476,13 @@
     <string name="connection_smart_starting">در حال اتصال به سریع‌ترین سرور…</string>
     <string name="toast_no_server_reachable">هیچ سروری در دسترس نبود؛ سرور انتخاب‌شده امتحان می‌شود.</string>
 
+    <!-- Ghand Sheckan: خانه‌ی شبیه هیدیفای -->
+    <string name="tab_home">خانه</string>
+    <string name="tab_servers">سرورها</string>
+    <string name="home_pick_a_server">هنوز سروری انتخاب نشده — لمس کنید تا سریع‌ترین وصل شود.</string>
+    <string name="home_change_server">تغییر سرور</string>
+    <string name="home_test_connection">بررسی اتصال</string>
+
     <string name="import_subscription_success">اشتراک با موفقیت وارد شد</string>
     <string name="import_subscription_failure">وارد کردن اشتراک ناموفق بود</string>
     <string name="title_pref_hysteria_port_hopping_interval">Port Hopping Interval (seconds or min-max)</string>

@@ -3,16 +3,20 @@ package com.v2ray.ang.ui.mobile.main.component
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,19 +29,16 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.toastError
-import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
+import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
 import com.v2ray.ang.ui.mobile.main.MainAction
@@ -45,6 +46,10 @@ import com.v2ray.ang.ui.mobile.main.SmartConnectPhase
 import com.v2ray.ang.vm.MainViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+
+/** Ghand Sheckan: the two tabs of the bottom bar — one big connect button, and the server lists. */
+private const val TAB_HOME = 0
+private const val TAB_SERVERS = 1
 
 @Composable
 fun MainScreen(
@@ -56,7 +61,7 @@ fun MainScreen(
     val groups = uiState.groups
     val isLoading by mainViewModel.isLoading.collectAsStateWithLifecycle()
     val isRunning = uiState.isRunning
-    // Ghand Sheckan: the smart connect tells the bar what it is doing, an update or a test of
+    // Ghand Sheckan: the smart connect tells the screen what it is doing, an update or a test of
     // every server, so the status says so; otherwise the service status speaks.
     val smartConnectPhase by mainViewModel.smartConnectPhase.collectAsStateWithLifecycle()
     val displayText = when (smartConnectPhase) {
@@ -69,10 +74,12 @@ fun MainScreen(
             smartConnectPhase == SmartConnectPhase.UpdatingSubscriptions ||
             smartConnectPhase == SmartConnectPhase.TestingServers
     val selectedGuid = uiState.selectedGuid
-    // Ghand Sheckan: the name of the server the connection will use, shown under the status.
-    val selectedServerName = mainViewModel.serverGroupState(uiState.selectedGroupId)
+    // Ghand Sheckan: the server the connection will use, and its last measured delay, shown on the home.
+    val selectedRow = mainViewModel.serverGroupState(uiState.selectedGroupId)
         .collectAsStateWithLifecycle().value.rows
-        .firstOrNull { it.guid == selectedGuid }?.remarks.orEmpty()
+        .firstOrNull { it.guid == selectedGuid }
+    val selectedServerName = selectedRow?.remarks.orEmpty()
+    val selectedServerDelay = selectedRow?.testDelayMillis ?: 0L
     val doubleColumnDisplay = uiState.doubleColumnDisplay
     val confirmRemove = uiState.confirmRemove
     val shareQRCodeBitmap = uiState.shareQRCodeBitmap
@@ -89,7 +96,6 @@ fun MainScreen(
         }
     }
 
-    val isDarkTheme = LocalDarkTheme.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var showSearch by rememberSaveable { mutableStateOf(false) }
@@ -102,6 +108,9 @@ fun MainScreen(
         mutableStateOf<ServerDeleteTarget?>(null)
     }
     var showDonate by rememberSaveable { mutableStateOf(false) }
+
+    // Ghand Sheckan: which of the two tabs is up; the home is the first sight, like Hiddify's.
+    var selectedTab by rememberSaveable { mutableIntStateOf(TAB_HOME) }
 
     var shareTarget by remember { mutableStateOf<Triple<String, ProfileItem, Boolean>?>(null) }
     val removeServer: (String, String) -> Unit = { guid, profileName ->
@@ -127,8 +136,6 @@ fun MainScreen(
     }
 
     val latestGroups by rememberUpdatedState(groups)
-    // Height of the floating connection bar, so the server lists can scroll clear of it.
-    var bottomBarHeightPx by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }
@@ -200,52 +207,89 @@ fun MainScreen(
         Scaffold(
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             topBar = {
-                MainTopBar(
-                    isLoading = isLoading,
-                    showSearch = showSearch,
-                    searchQuery = searchQuery,
-                    onSearchQueryChange = { onAction(MainAction.Search(it)) },
-                    onSearchClose = {
-                        onAction(MainAction.Search(""))
-                        showSearch = false
-                    },
-                    onSearchToggle = { show: Boolean -> showSearch = show },
-                    onMenuClick = { scope.launch { drawerState.open() } },
-                    onDonateClick = { showDonate = true },
-                    onAction = onAction,
-                    onMoreMenuAction = { action ->
-                        when (action) {
-                            MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
-                            MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
-                            MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
-                            MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
-                            MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
-                            MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
-                            MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
-                            MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
-                            MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
-                            MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
-                            MainMoreMenuAction.UpdateSubscriptionsMore -> showSubscriptionUpdateDialog = true
+                if (selectedTab == TAB_HOME) {
+                    // Ghand Sheckan: the home is quiet — the brand and the menu, nothing else.
+                    AppTopBar(
+                        title = stringResource(R.string.app_name),
+                        onBackClick = {},
+                        navigationIcon = {
+                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                Icon(
+                                    painterResource(R.drawable.ic_menu_24dp),
+                                    contentDescription = stringResource(R.string.acc_open_menu)
+                                )
+                            }
                         }
-                    }
-                )
+                    )
+                } else {
+                    MainTopBar(
+                        isLoading = isLoading,
+                        showSearch = showSearch,
+                        searchQuery = searchQuery,
+                        onSearchQueryChange = { onAction(MainAction.Search(it)) },
+                        onSearchClose = {
+                            onAction(MainAction.Search(""))
+                            showSearch = false
+                        },
+                        onSearchToggle = { show: Boolean -> showSearch = show },
+                        onMenuClick = { scope.launch { drawerState.open() } },
+                        onDonateClick = { showDonate = true },
+                        onAction = onAction,
+                        onMoreMenuAction = { action ->
+                            when (action) {
+                                MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
+                                MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
+                                MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
+                                MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
+                                MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
+                                MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
+                                MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
+                                MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
+                                MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
+                                MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
+                                MainMoreMenuAction.UpdateSubscriptionsMore -> showSubscriptionUpdateDialog = true
+                            }
+                        }
+                    )
+                }
             },
-            floatingActionButton = {},
+            bottomBar = {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    NavigationBarItem(
+                        selected = selectedTab == TAB_HOME,
+                        onClick = { selectedTab = TAB_HOME },
+                        icon = { Icon(painterResource(R.drawable.ic_home_24dp), contentDescription = null) },
+                        label = { Text(stringResource(R.string.tab_home)) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == TAB_SERVERS,
+                        onClick = { selectedTab = TAB_SERVERS },
+                        icon = { Icon(painterResource(R.drawable.ic_server_24dp), contentDescription = null) },
+                        label = { Text(stringResource(R.string.tab_servers)) }
+                    )
+                }
+            },
         ) { innerPadding ->
-            val layoutDirection = LocalLayoutDirection.current
-            val bottomBarHeight = with(LocalDensity.current) { bottomBarHeightPx.toDp() }
-
-            Box(Modifier.fillMaxSize()) {
-                if (groups.isNotEmpty()) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                if (selectedTab == TAB_HOME) {
+                    MainHomeTab(
+                        displayText = displayText,
+                        isRunning = isRunning,
+                        isTesting = isTesting,
+                        selectedServerName = selectedServerName,
+                        selectedServerDelay = selectedServerDelay,
+                        onConnectToggle = { onAction(MainAction.ToggleService) },
+                        onTestConnection = { onAction(MainAction.TestCurrentServer) },
+                        onChangeServer = { selectedTab = TAB_SERVERS },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else if (groups.isNotEmpty()) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            // No bottom padding: the lists run behind the floating connection bar.
-                            .padding(
-                                start = innerPadding.calculateStartPadding(layoutDirection),
-                                top = innerPadding.calculateTopPadding(),
-                                end = innerPadding.calculateEndPadding(layoutDirection)
-                            )
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         if (groups.size > 1) {
                             GroupTabBar(
@@ -292,23 +336,12 @@ fun MainScreen(
                                     start = 0.dp,
                                     top = 0.dp,
                                     end = 0.dp,
-                                    bottom = bottomBarHeight + 8.dp
+                                    bottom = 8.dp
                                 )
                             )
                         }
                     }
                 }
-                MainBottomBar(
-                    displayText = displayText,
-                    isRunning = isRunning,
-                    isTesting = isTesting,
-                    isDarkTheme = isDarkTheme,
-                    selectedServerName = selectedServerName,
-                    onAction = onAction,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .onSizeChanged { bottomBarHeightPx = it.height }
-                )
             }
         }
     }
