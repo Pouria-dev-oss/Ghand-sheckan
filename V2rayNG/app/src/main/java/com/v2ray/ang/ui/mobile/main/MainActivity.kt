@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.LauncherManager
@@ -31,6 +32,7 @@ import com.v2ray.ang.ui.mobile.SettingsActivity
 import com.v2ray.ang.ui.mobile.SubSettingActivity
 import com.v2ray.ang.ui.mobile.UserAssetActivity
 import com.v2ray.ang.ui.mobile.base.HelperBaseComponentActivity
+import com.v2ray.ang.ui.mobile.main.SmartConnectPhase
 import com.v2ray.ang.ui.mobile.main.component.MainDestination
 import com.v2ray.ang.ui.mobile.main.component.MainScreen
 import com.v2ray.ang.ui.mobile.server.ProfileEditorResult
@@ -146,6 +148,16 @@ open class MainActivity : HelperBaseComponentActivity() {
     override fun ScreenContent() {
         if (forwardingToTv) return
         BackHandler { moveTaskToBack(false) }
+        // Ghand Sheckan: the smart connect ends by asking the screen to start the service, so the
+        // VPN permission flow runs here, where the permission dialog may be launched.
+        LaunchedEffect(mainViewModel) {
+            mainViewModel.smartConnectPhase.collect { phase ->
+                if (phase == SmartConnectPhase.RequestStart) {
+                    mainViewModel.consumeSmartConnectPhase()
+                    requestServiceStart()
+                }
+            }
+        }
         MainContent(mainViewModel, ::handleMainAction, ::navigateTo)
     }
 
@@ -212,7 +224,10 @@ open class MainActivity : HelperBaseComponentActivity() {
             // after lets that silence show the screen as stopped instead of leaving it connected.
             mainViewModel.onAction(MainAction.RefreshServiceState)
         } else {
-            requestServiceStart()
+            // Ghand Sheckan: the connect button goes the smart way — subscriptions, a test of every
+            // server, then the fastest one, see MainViewModel.smartConnect. The screen starts the
+            // service when the flow asks for it, see [ScreenContent].
+            mainViewModel.onAction(MainAction.SmartConnect)
         }
     }
 

@@ -29,6 +29,7 @@ import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainServiceEvent
 import com.v2ray.ang.ui.mobile.main.MainStatus
 import com.v2ray.ang.ui.mobile.main.MainTestRequests
+import com.v2ray.ang.ui.mobile.main.SmartConnectPhase
 import com.v2ray.ang.ui.mobile.main.MainUiState
 import com.v2ray.ang.ui.mobile.main.component.ServerGroupUiState
 import com.v2ray.ang.ui.mobile.main.component.ServerRowUiModel
@@ -56,6 +57,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.regex.PatternSyntaxException
@@ -163,6 +165,20 @@ class MainViewModel(
 
     private val testRequests = MainTestRequests()
     private var bulkTestJob: Job? = null
+
+    // ---------- Ghand Sheckan: smart connect ----------
+    /** What the smart connect flow is doing; the screen watches it to know when to start the service. */
+    private val _smartConnectPhase = MutableStateFlow<SmartConnectPhase>(SmartConnectPhase.Idle)
+    val smartConnectPhase: StateFlow<SmartConnectPhase> = _smartConnectPhase.asStateFlow()
+
+    /** Completed when the bulk test the smart connect started is over, by finish or by cancellation. */
+    private var smartConnectTestDone: CompletableDeferred<Unit>? = null
+
+    /** How long testing every server may take before the smart connect starts anyway. */
+    private val smartConnectTestTimeoutMs = 90_000L
+
+    /** The subscriptions update on their own at most once in this long, see [maybeAutoUpdateSubscriptions]. */
+    private val autoSubUpdateMinIntervalMs = 15 * 60 * 1000L
 
     private val initialPageReady = CompletableDeferred<Unit>()
 
@@ -389,6 +405,8 @@ class MainViewModel(
                 _uiState.update { it.copy(shareQRCodeBitmap = null) }
             }
 
+            MainAction.SmartConnect -> smartConnect()
+
             MainAction.Exit,
             MainAction.ToggleService,
             MainAction.TestCurrentServer,
@@ -407,6 +425,7 @@ class MainViewModel(
 
     // ---------- Initialization ----------
     fun initialize() {
+        maybeAutoUpdateSubscriptions()
         viewModelScope.launch(preloadDispatcher) {
             try {
                 initialPageReady.await()
@@ -1090,8 +1109,100 @@ class MainViewModel(
         testCurrentServerRealPingService(requestId)
     }
 
+    // ---------- Ghand Sheckan: smart connect ----------
+    /**
+     * Connects the smart way: first the subscriptions are updated, then every server of the group
+     * is tested, the fastest one is selected, and only then the screen is asked to start the
+     * service, its permission flow and all. Every step goes on to the next when it fails, so a
+     * subscription the network refuses still connects, to the fastest of what is there.
+     */
+    private fun smartConnect() {
+        if (_smartConnectPhase.value != SmartConnectPhase.Idle) return
+        viewModelScope.launch {
+            try {
+                // 1) The subscriptions, so the group holds what the server shares now.
+                _smartConnectPhase.value = SmartConnectPhase.UpdatingSubscriptions
+                try {
+                    withContext(ioDispatcher) { AngConfigManager.updateConfigViaSubAll() }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (e: Exception) {
+                    LogUtil.e(AppConfig.TAG, "SmartConnect: subscription update failed, connecting anyway", e)
+                }
+                setupGroupTab(forceRefresh = true)?.join()
+                refreshSelectedGuid()
+
+                // 2) The servers, so the fastest one is known.
+                if (currentServers().isNotEmpty()) {
+                    _smartConnectPhase.value = SmartConnectPhase.TestingServers
+                    val done = CompletableDeferred<Unit>()
+                    smartConnectTestDone = done
+                    testAllRealPing(onlyTcp = true)
+                    val finished = withTimeoutOrNull(smartConnectTestTimeoutMs) { done.await() }
+                    smartConnectTestDone = null
+                    if (finished == null) {
+                        LogUtil.w(AppConfig.TAG, "SmartConnect: testing timed out, connecting with what is known")
+                        cancelAllPing()
+                    } else {
+                        selectFastestServer()
+                    }
+                }
+
+                // 3) The screen starts the service, the VPN permission flow and all.
+                _smartConnectPhase.value = SmartConnectPhase.RequestStart
+            } catch (cancelled: CancellationException) {
+                smartConnectTestDone = null
+                _smartConnectPhase.value = SmartConnectPhase.Idle
+            } catch (e: Exception) {
+                LogUtil.e(AppConfig.TAG, "SmartConnect: flow failed", e)
+                _smartConnectPhase.value = SmartConnectPhase.Idle
+            } finally {
+                setLoading(false)
+            }
+        }
+    }
+
+    /** Selects the fastest server of the shown group, one a finished test measured; keeps the selection when none answered. */
+    private fun selectFastestServer() {
+        val groupId = uiState.value.selectedGroupId
+        val best = mutableServerGroupState(groupId).value.servers
+            .mapNotNull { server -> server.testDelayMillis.takeIf { it > 0 }?.let { delay -> server.guid to delay } }
+            .minByOrNull { it.second }
+            ?: run {
+                toast(R.string.toast_no_server_reachable)
+                return
+            }
+        if (best.first != uiState.value.selectedGuid) {
+            updateSelectedGuid(best.first)
+        }
+    }
+
+    /** Ghand Sheckan: the smart connect went through; the screen has asked the service to start. */
+    fun consumeSmartConnectPhase() {
+        _smartConnectPhase.value = SmartConnectPhase.Idle
+    }
+
+    /**
+     * Ghand Sheckan: the subscriptions are updated on their own when the screen opens, so what the
+     * connect button finds is fresh, at most once in [autoSubUpdateMinIntervalMs], and only when a
+     * subscription is there to update.
+     */
+    private fun maybeAutoUpdateSubscriptions() {
+        val now = System.currentTimeMillis()
+        if (now - dataSource.getLastAutoSubUpdate() < autoSubUpdateMinIntervalMs) return
+        viewModelScope.launch(ioDispatcher) {
+            val hasSubscription = dataSource.getSubscriptions()
+                .any { it.guid.isNotEmpty() && it.subscription.url.isNotEmpty() }
+            if (!hasSubscription) return@launch
+            dataSource.setLastAutoSubUpdate(now)
+            updateSubscriptionsOnly()
+        }
+    }
+
     private fun onTestsFinished(requestId: String, cancelled: Boolean = false) {
         if (testRequests.completeBulk(requestId) == null) return
+        // Ghand Sheckan: the smart connect waits on this; a cancelled test counts as over too.
+        smartConnectTestDone?.complete(Unit)
         // The service may have saved results that the UI hasn't flushed yet.
         if (cancelled) cancelPendingTestResults()
         resetTestStatus()

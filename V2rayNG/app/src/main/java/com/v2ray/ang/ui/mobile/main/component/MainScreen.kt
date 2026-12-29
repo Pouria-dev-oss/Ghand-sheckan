@@ -41,6 +41,7 @@ import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
 import com.v2ray.ang.ui.mobile.main.MainAction
+import com.v2ray.ang.ui.mobile.main.SmartConnectPhase
 import com.v2ray.ang.vm.MainViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -55,8 +56,23 @@ fun MainScreen(
     val groups = uiState.groups
     val isLoading by mainViewModel.isLoading.collectAsStateWithLifecycle()
     val isRunning = uiState.isRunning
-    val displayText = mainViewModel.formatStatus(uiState.status)
+    // Ghand Sheckan: the smart connect tells the bar what it is doing, an update or a test of
+    // every server, so the status says so; otherwise the service status speaks.
+    val smartConnectPhase by mainViewModel.smartConnectPhase.collectAsStateWithLifecycle()
+    val displayText = when (smartConnectPhase) {
+        SmartConnectPhase.UpdatingSubscriptions -> stringResource(R.string.connection_smart_updating_subscriptions)
+        SmartConnectPhase.TestingServers -> stringResource(R.string.connection_smart_testing_servers)
+        SmartConnectPhase.RequestStart -> stringResource(R.string.connection_smart_starting)
+        SmartConnectPhase.Idle -> mainViewModel.formatStatus(uiState.status)
+    }
+    val isTesting = uiState.isTesting ||
+            smartConnectPhase == SmartConnectPhase.UpdatingSubscriptions ||
+            smartConnectPhase == SmartConnectPhase.TestingServers
     val selectedGuid = uiState.selectedGuid
+    // Ghand Sheckan: the name of the server the connection will use, shown under the status.
+    val selectedServerName = mainViewModel.serverGroupState(uiState.selectedGroupId)
+        .collectAsStateWithLifecycle().value.rows
+        .firstOrNull { it.guid == selectedGuid }?.remarks.orEmpty()
     val doubleColumnDisplay = uiState.doubleColumnDisplay
     val confirmRemove = uiState.confirmRemove
     val shareQRCodeBitmap = uiState.shareQRCodeBitmap
@@ -285,7 +301,9 @@ fun MainScreen(
                 MainBottomBar(
                     displayText = displayText,
                     isRunning = isRunning,
+                    isTesting = isTesting,
                     isDarkTheme = isDarkTheme,
+                    selectedServerName = selectedServerName,
                     onAction = onAction,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)

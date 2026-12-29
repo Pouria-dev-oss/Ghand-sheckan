@@ -103,6 +103,13 @@ class MainViewModelServersChangedTest {
             if (showAllGroup) add(SubscriptionCache("", SubscriptionItem(remarks = "All")))
             add(SubscriptionCache(SUB, SubscriptionItem(remarks = "Sub")))
         }
+
+        // Ghand Sheckan: the auto update on an app open stores when it ran last, none of it under test here.
+        var storedLastAutoSubUpdate = 0L
+        override fun getLastAutoSubUpdate() = storedLastAutoSubUpdate
+        override fun setLastAutoSubUpdate(time: Long) {
+            storedLastAutoSubUpdate = time
+        }
         /** Shut by a test, the next reading of the list of every group waits on it after it read the group, see [readingHeld]. */
         @Volatile
         var holdNextAllRowsRead: CountDownLatch? = null

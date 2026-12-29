@@ -43,6 +43,20 @@ data class MainUiState(
 )
 
 /**
+ * Ghand Sheckan: what the smart connect flow is doing. Before the tunnel starts, the subscriptions
+ * are updated and the servers are tested, so the fastest one is the one that connects; the screen
+ * then asks for the VPN permission and starts the service, see [MainAction.SmartConnect].
+ */
+sealed interface SmartConnectPhase {
+    data object Idle : SmartConnectPhase
+    data object UpdatingSubscriptions : SmartConnectPhase
+    data object TestingServers : SmartConnectPhase
+
+    /** The flow finished; the screen must start the service now, permission flow and all. */
+    data object RequestStart : SmartConnectPhase
+}
+
+/**
  * All possible user interaction intents
  */
 sealed interface MainAction {
@@ -52,6 +66,9 @@ sealed interface MainAction {
     data object RefreshServiceState : MainAction
     data object RefreshGroups : MainAction
     data object ToggleService : MainAction
+
+    /** Ghand Sheckan: connect by updating the subscriptions, testing the servers, and starting with the fastest. */
+    data object SmartConnect : MainAction
     data object TestCurrentServer : MainAction
     data object TestAllServers : MainAction
     data object TestRealAllServers : MainAction

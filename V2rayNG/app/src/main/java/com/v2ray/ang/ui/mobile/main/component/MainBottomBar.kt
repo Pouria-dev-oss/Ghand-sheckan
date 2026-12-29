@@ -1,10 +1,15 @@
 package com.v2ray.ang.ui.mobile.main.component
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,22 +20,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -39,6 +42,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,51 +50,69 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
-import com.v2ray.ang.ui.mobile.compose.colorFabActive
-import com.v2ray.ang.ui.mobile.compose.colorFabInactiveDark
-import com.v2ray.ang.ui.mobile.compose.colorFabInactiveLight
 import com.v2ray.ang.ui.mobile.main.MainAction
-import kotlinx.coroutines.launch
 
-private val KNOB_SIZE = 56.dp
+/** Ghand Sheckan brand palette, Hiddify-like: a blue that rests, a green that runs, an amber that works. */
+private val GhandIdleGradient = Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)))
+private val GhandWorkingGradient = Brush.linearGradient(listOf(Color(0xFFF59E0B), Color(0xFFD97706)))
+private val GhandConnectedGradient = Brush.linearGradient(listOf(Color(0xFF22C55E), Color(0xFF15803D)))
+
+private val BUTTON_SIZE = 64.dp
 private val BAR_MAX_WIDTH = 480.dp
 private const val TEXT_MAX_SP = 14f
 private const val TEXT_MIN_SP = 10f
 private const val TEXT_LINE_HEIGHT_FACTOR = 1.3f
 
 /**
- * Connection status bar: a rounded track with the status message and the round connect button.
+ * Ghand Sheckan connection card: a rounded track with the status, the server the connection will
+ * use, and a big gradient round connect button, Hiddify-like.
  *
  * The button always sits on the physical right edge, in left-to-right and right-to-left languages
- * alike, and never moves, so the bar can be used with one hand. The message is start-aligned (left
- * in LTR, right in RTL, next to the button). Tapping the track tests the current server. On wide
- * screens the bar is capped at [BAR_MAX_WIDTH] and centered.
+ * alike, and never moves, so the bar can be used with one hand. Tapping the track tests the current
+ * server. While the smart connect updates the subscriptions or tests the servers, or while the
+ * tunnel is coming up, the button pulses. On wide screens the bar is capped at [BAR_MAX_WIDTH] and
+ * centered.
  */
 @Composable
 fun MainBottomBar(
     displayText: String,
     isRunning: Boolean,
+    isTesting: Boolean,
     isDarkTheme: Boolean,
+    selectedServerName: String,
     onAction: (MainAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scope = rememberCoroutineScope()
-    val rotationAnim = remember { Animatable(0f) }
     val textLayoutDirection = LocalLayoutDirection.current
 
-    LaunchedEffect(isRunning) {
-        if (!isRunning) {
-            rotationAnim.snapTo(0f)
-        }
-    }
+    val busy = isTesting && !isRunning
 
-    // The track is tall enough for two lines of text at the largest size (at the current font scale), so
-    // its height is the same whether the message takes one line or two, in every language.
+    // The track is tall enough for the two text lines at the largest size (at the current font scale), so its
+    // height is the same whether the messages take one line or two, in every language.
     val twoLinesHeight = with(LocalDensity.current) {
         (TEXT_MAX_SP * TEXT_LINE_HEIGHT_FACTOR * 2).sp.toDp()
     }
-    val trackHeight = maxOf(KNOB_SIZE + 4.dp, twoLinesHeight + 20.dp)
-    val knobInset = (trackHeight - KNOB_SIZE) / 2
+    val trackHeight = maxOf(BUTTON_SIZE + 12.dp, twoLinesHeight + 26.dp)
+    val buttonInset = (trackHeight - BUTTON_SIZE) / 2
+
+    // The button rests blue, works amber, runs green; the change of state is animated.
+    val buttonBrush = when {
+        isRunning -> GhandConnectedGradient
+        busy -> GhandWorkingGradient
+        else -> GhandIdleGradient
+    }
+
+    // A soft pulse while the smart connect runs its steps, gone once the connection is up or idle.
+    val infiniteTransition = rememberInfiniteTransition(label = "connectPulse")
+    val pulse by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = if (busy) 1.06f else 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 700, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "connectPulseScale"
+    )
 
     Box(
         modifier = modifier
@@ -113,19 +135,18 @@ fun MainBottomBar(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .shadow(elevation = 3.dp, shape = CircleShape)
+                        .shadow(elevation = 6.dp, shape = CircleShape, ambientColor = Color(0x33000000))
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable(onClick = { onAction(MainAction.TestCurrentServer) })
                 )
                 CompositionLocalProvider(LocalLayoutDirection provides textLayoutDirection) {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .fillMaxWidth()
                             // Room for the button on the right; absolute so it does not flip with the language.
-                            .absolutePadding(left = 20.dp, right = KNOB_SIZE + knobInset + 8.dp),
-                        contentAlignment = Alignment.CenterStart
+                            .absolutePadding(left = 24.dp, right = BUTTON_SIZE + buttonInset + 12.dp),
                     ) {
                         // At most two lines of a fixed line height, shrinking the font if needed, so a longer
                         // message (for example a ping result in Persian) never makes the bar taller.
@@ -134,6 +155,7 @@ fun MainBottomBar(
                             text = displayText,
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontSize = fontSizeSp.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 lineHeight = (fontSizeSp * TEXT_LINE_HEIGHT_FACTOR).sp,
                                 lineHeightStyle = LineHeightStyle(
                                     alignment = LineHeightStyle.Alignment.Center,
@@ -150,28 +172,32 @@ fun MainBottomBar(
                             },
                             modifier = Modifier.semantics { contentDescription = displayText }
                         )
+                        if (selectedServerName.isNotBlank()) {
+                            Text(
+                                text = selectedServerName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
-                FloatingActionButton(
-                    onClick = {
-                        if (!isRunning) {
-                            scope.launch {
-                                rotationAnim.animateTo(
-                                    targetValue = 720f,
-                                    animationSpec = tween(durationMillis = 3000)
-                                )
-                            }
-                        }
-                        onAction(MainAction.ToggleService)
-                    },
+                // The gradient round button, where the connect and the stop live.
+                Box(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = knobInset)
-                        .size(KNOB_SIZE),
-                    shape = CircleShape,
-                    containerColor = if (isRunning) colorFabActive
-                    else if (isDarkTheme) colorFabInactiveDark
-                    else colorFabInactiveLight
+                        .padding(end = buttonInset)
+                        .size(BUTTON_SIZE)
+                        .graphicsLayer {
+                            scaleX = pulse
+                            scaleY = pulse
+                        }
+                        .shadow(elevation = 8.dp, shape = CircleShape, clip = false)
+                        .clip(CircleShape)
+                        .background(buttonBrush)
+                        .clickable { onAction(MainAction.ToggleService) },
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = if (isRunning) painterResource(R.drawable.ic_stop_24dp)
@@ -180,9 +206,7 @@ fun MainBottomBar(
                             if (isRunning) R.string.acc_stop else R.string.acc_start
                         ),
                         tint = Color.White,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .graphicsLayer { rotationZ = rotationAnim.value }
+                        modifier = Modifier.size(28.dp)
                     )
                 }
             }

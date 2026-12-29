@@ -25,6 +25,7 @@ import com.v2ray.ang.extension.isNotNullEmpty
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.NotificationManager
 import com.v2ray.ang.handler.SettingsManager
+import com.v2ray.ang.handler.SmartSwitchManager
 import com.v2ray.ang.handler.SpeedtestManager
 import com.v2ray.ang.helper.MessageHelper
 import com.v2ray.ang.service.DialerNativeService
@@ -184,6 +185,9 @@ object CoreServiceManager {
         currentVpnInterface = vpnInterface
         launchCore(service, vpnInterface)
         startNetworkMonitor(service)
+        // Ghand Sheckan: while the tunnel is up, the group is re-tested every ten minutes and the
+        // connection moves to the fastest server, see SmartSwitchManager.
+        SmartSwitchManager.start(service)
     }
 
     /**
@@ -446,6 +450,8 @@ object CoreServiceManager {
      */
     fun stopCoreLoop(): Boolean {
         connectionTestScope.coroutineContext.cancelChildren()
+        // Ghand Sheckan: a stopped tunnel re-tests no servers.
+        SmartSwitchManager.stop()
         val service = getService() ?: return false
 
         networkMonitor?.unregister()

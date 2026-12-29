@@ -43,6 +43,9 @@ object AppConfig {
     const val PREF_OBSERVATORY_LEAST_LOAD_TIMEOUT = "pref_observatory_least_load_timeout"
     const val SUBSCRIPTION_UPDATE_TASK_NAME = "subscription_updater"
     const val SUBSCRIPTION_MIN_INTERVAL_MINUTES = 15L
+    // Ghand Sheckan: when the subscriptions were last updated on their own, so an app open does not
+    // re-update them every few minutes, see MainViewModel.maybeAutoUpdateSubscriptions.
+    const val PREF_SMART_LAST_SUB_UPDATE = "pref_smart_last_sub_update"
     const val PREF_SPEED_ENABLED = "pref_speed_enabled"
     const val PREF_CONFIRM_REMOVE = "pref_confirm_remove"
     const val PREF_DOUBLE_COLUMN_DISPLAY = "pref_double_column_display"

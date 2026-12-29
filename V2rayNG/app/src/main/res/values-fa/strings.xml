@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">PattNG</string>
+    <string name="app_name" translatable="false">Ghand Sheckan</string>
     <string name="app_widget_name">تعویض</string>
     <string name="app_tile_name">تعویض</string>
     <string name="app_tile_first_use">برای اولین استفاده از این قابلیت، لطفاً ابتدا از داخل برنامه یک سرور اضافه کنید</string>
@@ -14,7 +14,7 @@
     <string name="pull_down_to_refresh">برای بروزرسانی، صفحه را به پایین بکشید!</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_service">سرویس PattNG</string>
+    <string name="notification_channel_service">سرویس Ghand Sheckan</string>
     <string name="notification_channel_subscription_updates">به‌روزرسانی اشتراک‌ها</string>
     <string name="notification_channel_connection_checks">بررسی اتصال</string>
     <string name="notification_action_stop_v2ray">توقف</string>
@@ -469,6 +469,12 @@
     <string name="connection_connected">متصل است.\nبرای بررسی اتصال ضربه بزنید.</string>
     <string name="connection_not_connected">متصل نیست</string>
     <string name="connection_running_task_left">آزمایش‌های در حال اجرا: %s</string>
+
+    <!-- Ghand Sheckan: جریان اتصال هوشمند -->
+    <string name="connection_smart_updating_subscriptions">در حال به‌روزرسانی اشتراک‌ها…</string>
+    <string name="connection_smart_testing_servers">در حال پیدا کردن سریع‌ترین سرور…</string>
+    <string name="connection_smart_starting">در حال اتصال به سریع‌ترین سرور…</string>
+    <string name="toast_no_server_reachable">هیچ سروری در دسترس نبود؛ سرور انتخاب‌شده امتحان می‌شود.</string>
 
     <string name="import_subscription_success">اشتراک با موفقیت وارد شد</string>
     <string name="import_subscription_failure">وارد کردن اشتراک ناموفق بود</string>

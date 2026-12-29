@@ -129,6 +129,14 @@ class MainRepository(
     private fun isGroupAllDisplayEnabled(): Boolean =
         MmkvManager.decodeSettingsBool(AppConfig.PREF_GROUP_ALL_DISPLAY)
 
+    // Ghand Sheckan: when the subscriptions were last updated on their own, see MainViewModel.maybeAutoUpdateSubscriptions.
+    override fun getLastAutoSubUpdate(): Long =
+        MmkvManager.decodeSettingsLong(AppConfig.PREF_SMART_LAST_SUB_UPDATE, 0L)
+
+    override fun setLastAutoSubUpdate(time: Long) {
+        MmkvManager.encodeSettings(AppConfig.PREF_SMART_LAST_SUB_UPDATE, time)
+    }
+
     override fun getStringArray(resId: Int): List<String> = localizedContext.resources.getStringArray(resId).toList()
 
     override fun getSubscriptions(): List<SubscriptionCache> {

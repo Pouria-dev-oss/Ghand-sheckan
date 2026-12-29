@@ -32,6 +32,10 @@ interface MainDataSource : Closeable {
     fun getSubscriptions(): List<SubscriptionCache>
     fun getSubscriptionItem(id: String): SubscriptionItem?
 
+    /** Ghand Sheckan: when the subscriptions were last updated on their own, so an app open does not re-update them every few minutes. */
+    fun getLastAutoSubUpdate(): Long
+    fun setLastAutoSubUpdate(time: Long)
+
     fun getServerGuidList(groupId: String): List<String>
     fun decodeServerConfig(guid: String): ProfileItem?
     fun decodeAffiliationInfo(guid: String): ServerAffiliationInfo?
