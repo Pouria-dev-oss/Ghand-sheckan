@@ -81,7 +81,7 @@ internal fun MainServersTab(
                         style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
                     Text(if (selected.delayMillis > 0) "${selected.delayMillis} ms" else "PING NOT TESTED",
-                        color = if (selected.delayMillis in 1..299) GhandGlass.NeonGreen else GhandGlass.Gold,
+                        color = if (selected.delayMillis in 1L..299L) GhandGlass.NeonGreen else GhandGlass.Gold,
                         style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
@@ -156,7 +156,7 @@ internal fun MainServersTab(
                         }
                         if (row.delayMillis != 0L) {
                             Text(if (row.delayMillis < 0) "FAIL" else "${row.delayMillis} ms",
-                                color = if (row.delayMillis in 1..299) GhandGlass.NeonGreen else GhandGlass.Gold,
+                                color = if (row.delayMillis in 1L..299L) GhandGlass.NeonGreen else GhandGlass.Gold,
                                 style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(end = 7.dp))
                         }
