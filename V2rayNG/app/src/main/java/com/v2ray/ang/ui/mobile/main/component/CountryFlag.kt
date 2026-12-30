@@ -19,6 +19,16 @@ import androidx.compose.ui.unit.dp
 
 /** Country flags are drawn as actual flag artwork, never as platform emoji glyphs. */
 internal fun countryCodeForServer(serverName: String): String? {
+    // Subscription names often start with a country-flag emoji. Decode its two regional
+    // indicator symbols first, instead of guessing from the rest of the server label.
+    val regional = serverName.codePoints().toArray()
+        .filter { it in 0x1F1E6..0x1F1FF }
+        .take(2)
+    if (regional.size == 2) {
+        return buildString {
+            regional.forEach { append(('A'.code + it - 0x1F1E6).toChar()) }
+        }
+    }
     val s = serverName.lowercase()
     return when {
         listOf("iran", "ایران", "persia", "tehran", "iranian").any(s::contains) -> "IR"
