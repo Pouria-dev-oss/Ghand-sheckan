@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.v2ray.ang.ui.mobile.compose.AppDivider
+import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 
 @Composable
 internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
@@ -32,7 +33,7 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .height(64.dp),
-            color = MaterialTheme.colorScheme.surface,
+            color = GhandGlass.Panel,
             tonalElevation = 0.dp
         ) {
             Column(
@@ -45,6 +46,7 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
                 Text(
                     text = displayText,
                     style = MaterialTheme.typography.bodyMedium,
+                    color = GhandGlass.TextBright,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -52,6 +54,7 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
                     Text(
                         text = testDisplayText,
                         style = MaterialTheme.typography.bodySmall,
+                        color = GhandGlass.TextDim,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
