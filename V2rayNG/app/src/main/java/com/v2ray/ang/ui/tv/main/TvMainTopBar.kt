@@ -23,6 +23,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -124,7 +125,7 @@ internal fun TvMainTopBar(
                 expanded = expanded,
                 onDismissRequest = close,
                 scrollState = scrollState,
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = GhandGlass.Panel,
                 modifier = Modifier
                     .heightIn(max = maxMenuHeight)
                     .dpadPopupHorizontalNavigation(
@@ -222,10 +223,10 @@ internal fun TvMainTopBar(
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                actionIconContentColor = MaterialTheme.colorScheme.onSurface
+                containerColor = GhandGlass.Panel.copy(alpha = 0.94f),
+                titleContentColor = GhandGlass.TextBright,
+                navigationIconContentColor = GhandGlass.TextBright,
+                actionIconContentColor = GhandGlass.TextBright
             )
         )
         AnimatedVisibility(isLoading, enter = expandVertically(), exit = shrinkVertically()) {
