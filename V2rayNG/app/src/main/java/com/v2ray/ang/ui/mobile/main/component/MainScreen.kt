@@ -412,9 +412,10 @@ private fun GlassIconButton(iconRes: Int, label: String, onClick: () -> Unit) {
             .background(
                 Brush.linearGradient(
                     listOf(
-                        Color(0xCC46627D).copy(alpha = 0.56f),
-                        Color(0xAA172A43).copy(alpha = 0.78f),
-                        Color(0xCC2B4664).copy(alpha = 0.58f)
+                        Color.White.copy(alpha = 0.24f),
+                        Color(0xFFB8DDF8).copy(alpha = 0.12f),
+                        Color(0xFF6E9FC5).copy(alpha = 0.18f),
+                        Color(0xFF18324C).copy(alpha = 0.34f)
                     )
                 ),
                 RoundedCornerShape(17.dp)
@@ -457,9 +458,10 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color(0xD94B607A).copy(alpha = 0.62f),
-                                Color(0xCC1C2C47).copy(alpha = 0.88f),
-                                Color(0xE6162035).copy(alpha = 0.82f)
+                                Color.White.copy(alpha = 0.20f),
+                                Color(0xFFB9DFFF).copy(alpha = 0.10f),
+                                Color(0xFF315574).copy(alpha = 0.22f),
+                                Color(0xFF152A40).copy(alpha = 0.42f)
                             )
                         ),
                         RoundedCornerShape(999.dp)
@@ -478,9 +480,10 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    Color(0xA65C809C).copy(alpha = 0.52f),
-                                    GhandGlass.Cyan.copy(alpha = 0.22f),
-                                    Color(0xAA142B45).copy(alpha = 0.64f)
+                                    Color.White.copy(alpha = 0.28f),
+                                    Color(0xFFBDE6FF).copy(alpha = 0.16f),
+                                    GhandGlass.Cyan.copy(alpha = 0.12f),
+                                    Color(0xFF234461).copy(alpha = 0.24f)
                                 )
                             ),
                             RoundedCornerShape(999.dp)
