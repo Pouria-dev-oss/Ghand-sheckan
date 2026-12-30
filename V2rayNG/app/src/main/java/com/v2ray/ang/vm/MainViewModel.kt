@@ -1103,13 +1103,13 @@ class MainViewModel(
         }
     }
 
-    fun testAllRealPing(onlyTcp: Boolean = false) {
+    fun testAllRealPing(onlyTcp: Boolean = false, requestedGuids: List<String>? = null) {
         cancelAllPing()
         val groupId = uiState.value.selectedGroupId
-        val servers = currentServers()
-        if (servers.isEmpty()) {
-            return
-        }
+        val available = currentServers()
+        val requested = requestedGuids?.toHashSet()
+        val servers = if (requested == null) available else available.filter { it.guid in requested }
+        if (servers.isEmpty()) return
         val serverGuids = servers.map { it.guid }
         mutableServerGroupState(groupId).update { current ->
             current.copy(
@@ -1127,7 +1127,7 @@ class MainViewModel(
         val message = TestServiceMessage(
             key = AppConfig.MSG_MEASURE_CONFIG_START,
             subscriptionId = groupId,
-            serverGuids = if (uiState.value.searchQuery.isNotEmpty()) serverGuids else emptyList(),
+            serverGuids = serverGuids,
             onlyTcp = onlyTcp
         )
         _uiState.update {
@@ -1196,20 +1196,28 @@ class MainViewModel(
                 setupGroupTab(forceRefresh = true)?.join()
                 refreshSelectedGuid()
 
-                // 2) The servers, measured through each one, so the fastest working one is known.
-                if (currentServers().isNotEmpty()) {
+                // 2) Test servers in batches of ten. Stop as soon as a batch has a working server;
+                // only move to the next batch when every server in the current batch failed.
+                val candidates = currentServers().map { it.guid }
+                if (candidates.isNotEmpty()) {
                     _smartConnectPhase.value = SmartConnectPhase.TestingServers
-                    val done = CompletableDeferred<Unit>()
-                    smartConnectTestDone = done
-                    testAllRealPing(onlyTcp = false)
-                    val finished = withTimeoutOrNull(smartConnectTestTimeoutMs) { done.await() }
-                    smartConnectTestDone = null
-                    if (finished == null) {
-                        LogUtil.w(AppConfig.TAG, "SmartConnect: the test passed its deadline, going on with what answered")
-                        // The rest of the test would hold the start of the core up, see CoreServiceManager.
-                        cancelAllPingService()
+                    var selected = false
+                    for (batch in candidates.chunked(10)) {
+                        val done = CompletableDeferred<Unit>()
+                        smartConnectTestDone = done
+                        testAllRealPing(onlyTcp = false, requestedGuids = batch)
+                        val finished = withTimeoutOrNull(smartConnectTestTimeoutMs) { done.await() }
+                        smartConnectTestDone = null
+                        if (finished == null) {
+                            LogUtil.w(AppConfig.TAG, "SmartConnect: batch timed out; using successful results from this batch")
+                            cancelAllPingService()
+                        }
+                        selected = selectFastestServer(batch)
+                        if (selected) break
                     }
-                    selectFastestServer()
+                    if (!selected) {
+                        LogUtil.i(AppConfig.TAG, "SmartConnect: no server in any batch answered; keeping the selection")
+                    }
                 }
 
                 // 3) The screen starts the service, the VPN permission flow and all.
@@ -1231,21 +1239,22 @@ class MainViewModel(
      * not yet on screen included. The selection stays when no server answered, and when the fastest
      * one is no longer stored, as after a subscription update that finished during the test.
      */
-    private suspend fun selectFastestServer() {
+    private suspend fun selectFastestServer(batchGuids: List<String>): Boolean {
         val groupId = uiState.value.selectedGroupId
-        val measured = mutableServerGroupState(groupId).value.servers.associate { it.guid to it.testDelayMillis } +
-            pendingTestResults.toMap()
-        val best = SmartConnectPolicy.fastest(measured)
-        if (best == null) {
-            LogUtil.i(AppConfig.TAG, "SmartConnect: no server answered in time, keeping the selection")
-            return
+        val candidates = batchGuids.toHashSet()
+        val measured = mutableServerGroupState(groupId).value.servers
+            .filter { it.guid in candidates }
+            .associate { it.guid to it.testDelayMillis } +
+            pendingTestResults.filterKeys { it in candidates }
+        val best = SmartConnectPolicy.fastest(measured) ?: return false
+        if (best != uiState.value.selectedGuid) {
+            if (withContext(ioDispatcher) { decodeServerConfig(best) } == null) {
+                LogUtil.i(AppConfig.TAG, "SmartConnect: fastest server from batch is no longer stored")
+                return false
+            }
+            updateSelectedGuid(best)
         }
-        if (best == uiState.value.selectedGuid) return
-        if (withContext(ioDispatcher) { decodeServerConfig(best) } == null) {
-            LogUtil.i(AppConfig.TAG, "SmartConnect: the fastest server is no longer stored, keeping the selection")
-            return
-        }
-        updateSelectedGuid(best)
+        return true
     }
 
     /** Ghand Sheckan: the smart connect went through; the screen has asked the service to start. */
