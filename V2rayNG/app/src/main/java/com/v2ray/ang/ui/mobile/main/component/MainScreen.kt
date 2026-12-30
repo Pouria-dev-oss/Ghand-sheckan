@@ -57,10 +57,11 @@ import com.v2ray.ang.ui.mobile.main.SmartConnectPhase
 import com.v2ray.ang.vm.MainViewModel
 import kotlinx.coroutines.launch
 
-/** The three tabs of the glass dock; the servers live behind the home's server card, not a tab. */
+/** The four tabs shown in the reference dock. */
 private const val TAB_HOME = 0
-private const val TAB_SPEED = 1
-private const val TAB_SETTINGS = 2
+private const val TAB_SERVERS = 1
+private const val TAB_SPEED = 2
+private const val TAB_SETTINGS = 3
 
 /** How many ping samples the sparkline keeps. */
 private const val PING_HISTORY_MAX = 24
@@ -101,8 +102,6 @@ fun MainScreen(
     }
     var showDonate by rememberSaveable { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableIntStateOf(TAB_HOME) }
-    var showServerSheet by rememberSaveable { mutableStateOf(false) }
-    var showImportMenu by remember { mutableStateOf(false) }
     var showDelAllConfirm by remember { mutableStateOf(false) }
     var showDelDuplicateConfirm by remember { mutableStateOf(false) }
     var showDelInvalidConfirm by remember { mutableStateOf(false) }
@@ -252,38 +251,8 @@ fun MainScreen(
             onDismiss = { showSubscriptionUpdateDialog = false }
         )
     }
-    if (showServerSheet) {
-        MainServerSheet(
-            rows = sheetRows,
-            onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
-            onEditServer = { guid ->
-                allRows.firstOrNull { it.guid == guid }?.let { row ->
-                    shareTarget = Triple(row.guid, row.profile, true)
-                }
-            },
-            onTestAll = { onAction(MainAction.TestAllServers) },
-            onSortByResults = { onAction(MainAction.SortByTestResults) },
-            onUpdateSubscriptions = { onAction(MainAction.UpdateSubscriptions) },
-            onMoreMenuAction = { action ->
-                when (action) {
-                    MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
-                    MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
-                    MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
-                    MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
-                    MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
-                    MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
-                    MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
-                    MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
-                    MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
-                    MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
-                    MainMoreMenuAction.UpdateSubscriptionsMore -> showSubscriptionUpdateDialog = true
-                }
-            },
-            onDismiss = { showServerSheet = false }
-        )
-    }
-
     ModalNavigationDrawer(
+        modifier = Modifier.fillMaxSize().background(GhandGlass.canvas()),
         drawerState = drawerState,
         drawerContent = {
             MainDrawerContent(
@@ -301,18 +270,6 @@ fun MainScreen(
             topBar = {
                 GhandHeader(
                     onMenuClick = { scope.launch { drawerState.open() } },
-                    onAddClick = { showImportMenu = true },
-                    importMenu = {
-                        DropdownMenu(
-                            expanded = showImportMenu,
-                            onDismissRequest = { showImportMenu = false }
-                        ) {
-                            ImportMenuContent { action ->
-                                showImportMenu = false
-                                onAction(action)
-                            }
-                        }
-                    },
                     onSettingsClick = { onNavigate(MainDestination.Settings) }
                 )
             },
@@ -336,13 +293,40 @@ fun MainScreen(
                         selectedServerDelay = selectedServerDelay,
                         quotaText = quotaText,
                         daysLeftText = daysLeftText,
-                        onChangeServer = { showServerSheet = true },
+                        onChangeServer = { selectedTab = TAB_SERVERS },
                         onConnectToggle = { onAction(MainAction.ToggleService) },
                         onTestSpeed = {
                             selectedTab = TAB_SPEED
                             mainViewModel.startSpeedTest()
                         },
                         telemetry = telemetry
+                    )
+                    TAB_SERVERS -> MainServersTab(
+                        rows = sheetRows,
+                        onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
+                        onEditServer = { guid ->
+                            allRows.firstOrNull { it.guid == guid }?.let { row ->
+                                shareTarget = Triple(row.guid, row.profile, true)
+                            }
+                        },
+                        onTestAll = { onAction(MainAction.TestAllServers) },
+                        onSortByResults = { onAction(MainAction.SortByTestResults) },
+                        onUpdateSubscriptions = { onAction(MainAction.UpdateSubscriptions) },
+                        onMoreMenuAction = { action ->
+                            when (action) {
+                                MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
+                                MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
+                                MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
+                                MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
+                                MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
+                                MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
+                                MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
+                                MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
+                                MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
+                                MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
+                                MainMoreMenuAction.UpdateSubscriptionsMore -> showSubscriptionUpdateDialog = true
+                            }
+                        }
                     )
                     TAB_SPEED -> MainSpeedTab(
                         phase = speedTestPhase,
@@ -359,15 +343,10 @@ fun MainScreen(
     }
 }
 
-/**
- * The compact header of the reference, left to right in every language: the menu, the emblem, the
- * brand name with its SECURE VPN pill beneath, and on the right only the add button and settings.
- */
+/** The compact reference header: menu, emblem and brand, with one settings control. */
 @Composable
 private fun GhandHeader(
     onMenuClick: () -> Unit,
-    onAddClick: () -> Unit,
-    importMenu: @Composable () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     androidx.compose.runtime.CompositionLocalProvider(
@@ -411,11 +390,6 @@ private fun GhandHeader(
                 }
             }
             Spacer(Modifier.weight(1f))
-            Box {
-                GlassIconButton(R.drawable.ic_add_24dp, stringResource(R.string.acc_add), onAddClick)
-                importMenu()
-            }
-            Spacer(Modifier.width(8.dp))
             GlassIconButton(R.drawable.ic_settings_24dp, stringResource(R.string.title_settings), onSettingsClick)
         }
     }
@@ -448,6 +422,7 @@ private fun GlassIconButton(iconRes: Int, label: String, onClick: () -> Unit) {
 private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
     val tabs = listOf(
         Triple(TAB_HOME, R.drawable.ic_home_24dp, R.string.tab_home),
+        Triple(TAB_SERVERS, R.drawable.ic_server_24dp, R.string.server_sheet_title),
         Triple(TAB_SPEED, R.drawable.ic_gauge_24dp, R.string.tab_speed),
         Triple(TAB_SETTINGS, R.drawable.ic_settings_24dp, R.string.tab_settings),
     )
