@@ -47,9 +47,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
+import com.v2ray.ang.handler.SpeedTestManager
 
 private val GhandEnglishDisplay = FontFamily(Font(R.font.montserrat_thin, FontWeight.Thin))
-import com.v2ray.ang.handler.SpeedTestManager
 
 /**
  * Separates live VPN tunnel throughput from an explicit internet speed test.
