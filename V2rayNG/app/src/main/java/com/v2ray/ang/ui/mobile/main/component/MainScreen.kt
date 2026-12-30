@@ -267,12 +267,7 @@ fun MainScreen(
         Scaffold(
             containerColor = Color.Transparent,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
-            topBar = {
-                GhandHeader(
-                    onMenuClick = { scope.launch { drawerState.open() } },
-                    onSettingsClick = { selectedTab = TAB_SETTINGS }
-                )
-            },
+            topBar = {},
             bottomBar = {
                 GhandDock(
                     selectedTab = selectedTab,
@@ -285,6 +280,7 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
+                Box(Modifier.fillMaxSize().padding(top = 58.dp)) {
                 when (selectedTab) {
                     TAB_HOME -> MainHomeTab(
                         heroState = heroState,
@@ -340,6 +336,19 @@ fun MainScreen(
                         onNavigate = onNavigate,
                         onUpdateSubscriptions = { onAction(MainAction.UpdateSubscriptions) }
                     )
+                }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    GlassIconButton(R.drawable.ic_menu_24dp, stringResource(R.string.acc_open_menu)) {
+                        scope.launch { drawerState.open() }
+                    }
+                    GlassIconButton(R.drawable.ic_settings_24dp, stringResource(R.string.title_settings)) {
+                        selectedTab = TAB_SETTINGS
+                    }
                 }
             }
         }
