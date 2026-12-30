@@ -479,7 +479,12 @@ private fun HeroCore(
             val strokeOuter = 4.dp.toPx()
             for (i in 0 until segments) {
                 val start = orbit + i * (segDeg + gapDeg)
-                val color = if (i % 3 == 0) GhandGlass.CyanSoft else accent
+                val color = if (connected) {
+                    if (i % 3 == 0) GhandGlass.CyanSoft else accent
+                } else {
+                    if (i % 4 == 0) GhandGlass.Gold.copy(alpha = 0.68f)
+                    else GhandGlass.Cyan.copy(alpha = 0.52f)
+                }
                 drawArc(
                     color = color,
                     startAngle = start,
@@ -524,7 +529,7 @@ private fun HeroCore(
                         size = androidx.compose.ui.geometry.Size(orbitWidth, orbitHeight),
                         style = Stroke(width = 1.4.dp.toPx())
                     )
-                    val nodeAngle = Math.toRadians((orbit * if (connected) 1.2f else 0.32f + index * 113f).toDouble())
+                    val nodeAngle = Math.toRadians((orbit * (if (connected) 1.2f else 0.32f) + index * 113f).toDouble())
                     drawCircle(
                         color = if (connected && index == 1) GhandGlass.NeonGreen
                         else if (connected) GhandGlass.CyanSoft else GhandGlass.Gold.copy(alpha = 0.7f),
