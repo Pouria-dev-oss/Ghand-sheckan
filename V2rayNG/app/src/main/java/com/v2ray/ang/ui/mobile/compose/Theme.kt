@@ -18,6 +18,11 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Typography
+import com.v2ray.ang.R
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -102,6 +107,12 @@ private val DarkColor = darkColorScheme(
     surfaceContainerHigh = Color(0xFF263048), // Dark Blue-gray
     surfaceContainerHighest = Color(0xFF33415A), // Dark Blue-gray
 )
+
+private val GhandPersianFont = FontFamily(
+    Font(R.font.vazirmatn_regular, FontWeight.Normal),
+    Font(R.font.vazirmatn_bold, FontWeight.Bold)
+)
+private val GhandTypography = Typography(defaultFontFamily = GhandPersianFont)
 
 // Semantic Colors
 val colorPing = Color(0xFF10B981) // Emerald Green
@@ -188,7 +199,8 @@ fun AppTheme(
         LocalAppNotification provides AppNotificationManager
     ) {
         MaterialTheme(
-            colorScheme = colorScheme
+            colorScheme = colorScheme,
+            typography = GhandTypography
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 AppNotificationBridge()
