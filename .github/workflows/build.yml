@@ -10,6 +10,8 @@ on:
     branches:
       - master
       - my-releases
+    tags:
+      - 'v*'
 
 concurrency:
   group: android-build-${{ github.ref }}
@@ -254,7 +256,7 @@ jobs:
   sign-and-release:
     needs: build
     runs-on: ubuntu-26.04
-    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    if: (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') || startsWith(github.ref, 'refs/tags/v')
     env:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
     permissions:
@@ -283,12 +285,12 @@ jobs:
           gpg --armor --export "$KEY" > release-files/GhandSheckan-public-key.asc
 
       - name: Upload APKs, signatures and public key to release
-        if: env.GPG_PRIVATE_KEY != ''
+        if: success()
         uses: svenstaro/upload-release-action@v2
         with:
           file: release-files/*
-          tag: ${{ inputs.release_tag }}
-          release_name: Ghand Sheckan v${{ inputs.release_tag }}
+          tag: ${{ inputs.release_tag || github.ref_name }}
+          release_name: Ghand Sheckan v${{ inputs.release_tag || github.ref_name }}
           body: "."
           target_commit: ${{ github.sha }}
           file_glob: true
