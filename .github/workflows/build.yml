@@ -203,13 +203,12 @@ jobs:
         # The JVM unit tests are the only automated check of the Kotlin logic; a failure stops the
         # build before anything is assembled or signed.
         ./gradlew :app:testPlaystoreDebugUnitTest -PNDK_VERSION="$NDK_VERSION"
-        ./gradlew licenseFdroidReleaseReport -PNDK_VERSION="$NDK_VERSION"
         if [ "$HAS_KEYSTORE" = "true" ]; then
-          ./gradlew assembleRelease -PNDK_VERSION="$NDK_VERSION" -PpattngVersion="${{ inputs.release_tag }}" -Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }}
+          # Build only the main Play Store flavor and Android TV flavor; F-Droid is not distributed.
+          ./gradlew :app:assemblePlaystoreRelease :app:assembleTvRelease -PNDK_VERSION="$NDK_VERSION" -PpattngVersion="${{ inputs.release_tag }}" -Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }}
         else
-          # Ghand Sheckan: no signing secrets on this fork yet — the debug signature installs and runs
-          # the same; a fork that adds the secrets signs the release APKs again.
-          ./gradlew assembleFdroidDebug -PNDK_VERSION="$NDK_VERSION" -PABI_FILTERS=arm64-v8a -PpattngVersion="${{ inputs.release_tag }}"
+          echo "::error::Release keystore secrets are missing. Configure APP_KEYSTORE_BASE64, APP_KEYSTORE_PASSWORD, APP_KEYSTORE_ALIAS and APP_KEY_PASSWORD to build the main signed release APKs."
+          exit 1
         fi
     
     - name: Check the native libraries in the APKs
@@ -233,12 +232,14 @@ jobs:
         done
         exit $status
 
-    - name: Upload F-Droid arm64-v8a APK
+    - name: Upload main Android APKs
       uses: actions/upload-artifact@v7
       if: ${{ success() }}
       with:
-        name: Ghand-Sheckan-FDroid-arm64-v8a
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/**/GhandSheckan_fdroid_*_arm64-v8a.apk
+        name: Ghand-Sheckan-Android-Release
+        path: |
+          ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/playstore/release/*.apk
+          ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/tv/release/*.apk
 
   sign-and-release:
     needs: build
