@@ -342,7 +342,7 @@ fun MainScreen(
                         scope.launch { drawerState.open() }
                     }
                     GlassIconButton(R.drawable.ic_settings_24dp, stringResource(R.string.title_settings)) {
-                        selectedTab = TAB_SETTINGS
+                        onNavigate(MainDestination.Settings)
                     }
                 }
             }
