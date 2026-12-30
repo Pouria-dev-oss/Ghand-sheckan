@@ -270,7 +270,7 @@ fun MainScreen(
             topBar = {
                 GhandHeader(
                     onMenuClick = { scope.launch { drawerState.open() } },
-                    onSettingsClick = { onNavigate(MainDestination.Settings) }
+                    onSettingsClick = { selectedTab = TAB_SETTINGS }
                 )
             },
             bottomBar = {
