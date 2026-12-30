@@ -290,7 +290,7 @@ jobs:
         with:
           file: release-files/*
           tag: ${{ inputs.release_tag || github.ref_name }}
-          release_name: Ghand Sheckan v${{ inputs.release_tag || github.ref_name }}
+          release_name: Ghand Sheckan ${{ inputs.release_tag || github.ref_name }}
           body: "."
           target_commit: ${{ github.sha }}
           file_glob: true
