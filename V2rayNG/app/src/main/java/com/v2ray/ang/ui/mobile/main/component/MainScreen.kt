@@ -2,6 +2,8 @@ package com.v2ray.ang.ui.mobile.main.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,6 +45,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -477,7 +480,7 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     .padding(6.dp)
             ) {
                 val itemWidth = maxWidth / tabs.size
-                val indicatorX by animateDpAsState(targetValue = itemWidth * selectedTab, label = "dockSlide")
+                val indicatorX by animateDpAsState(targetValue = itemWidth * selectedTab, animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f), label = "dockSlide")
                 Box(
                     modifier = Modifier
                         .offset(x = indicatorX)
@@ -500,6 +503,11 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     tabs.forEach { (tab, iconRes, labelRes) ->
                         val active = tab == selectedTab
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (active) 1.16f else 1f,
+                            animationSpec = spring(dampingRatio = 0.58f, stiffness = 520f),
+                            label = "dockIconScale"
+                        )
                         val tint by animateColorAsState(
                             targetValue = if (active) GhandGlass.TextBright else GhandGlass.TextDim,
                             label = "dockTint"
@@ -515,7 +523,10 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                                 painter = painterResource(iconRes),
                                 contentDescription = null,
                                 tint = tint,
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(22.dp).graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                }
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
