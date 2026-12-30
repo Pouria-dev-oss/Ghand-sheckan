@@ -493,6 +493,7 @@
     <string name="telemetry_download">DOWNLOAD</string>
     <string name="telemetry_upload">UPLOAD</string>
     <string name="telemetry_ping">PING</string>
+    <string name="ping_value">%1$d ms</string>
     <string name="telemetry_no_data">—</string>
     <string name="telemetry_test_speed">Test Connection Speed</string>
     <string name="telemetry_testing">Testing…</string>

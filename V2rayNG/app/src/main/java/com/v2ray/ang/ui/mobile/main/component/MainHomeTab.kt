@@ -1,5 +1,15 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import kotlin.math.sin
+import kotlin.math.cos
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -40,7 +50,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -79,8 +88,6 @@ data class HomeTelemetry(
     val downloadHistory: List<Long> = emptyList(),
     val testing: Boolean = false,
 )
-
-private val HERO_SIZE = 280.dp
 
 /**
  * Ghand Sheckan home, the reference design: the server card, the orbital connect core with the
@@ -163,7 +170,7 @@ fun MainHomeTab(
             TelemetryCard(
                 downloadText = speedText(telemetry.downloadBytesPerSecond),
                 uploadText = speedText(telemetry.uploadBytesPerSecond),
-                pingText = if (telemetry.pingMillis > 0) "${telemetry.pingMillis} ms" else "—",
+                pingText = pingText(telemetry.pingMillis),
                 pingSubLabel = telemetry.protocol.uppercase(Locale.ROOT),
                 downloadHistory = telemetry.downloadHistory,
                 testing = telemetry.testing,
@@ -172,7 +179,9 @@ fun MainHomeTab(
                     .padding(bottom = 22.dp)
             )
             TestSpeedPill(
-                text = stringResource(R.string.telemetry_test_speed),
+                text = stringResource(
+                    if (telemetry.testing) R.string.telemetry_testing else R.string.telemetry_test_speed
+                ),
                 onClick = onTestSpeed,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -188,6 +197,14 @@ fun MainHomeTab(
 internal fun speedText(bytesPerSecond: Long): String =
     com.v2ray.ang.handler.TrafficSpeedCalculator.format(bytesPerSecond)
 
+/** The latency as the screen prints it, in the app's language; a cross after a failed one, a dash before any. */
+@Composable
+private fun pingText(millis: Long): String = when {
+        millis > 0 -> stringResource(R.string.ping_value, millis.toInt())
+        millis < 0 -> "✕"
+        else -> stringResource(R.string.telemetry_no_data)
+    }
+
 /** The gold pill that starts the speed test, the one action under the telemetry. */
 @Composable
 private fun TestSpeedPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -199,7 +216,12 @@ private fun TestSpeedPill(text: String, onClick: () -> Unit, modifier: Modifier 
             .clickable(onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 12.dp)
     ) {
-        Text(text = "⚡", fontSize = 15.sp)
+        Icon(
+            painter = painterResource(R.drawable.ic_bolt_24dp),
+            contentDescription = null,
+            tint = Color(0xFF062033),
+            modifier = Modifier.size(18.dp)
+        )
         Spacer(Modifier.width(8.dp))
         Text(
             text = text,
@@ -228,7 +250,17 @@ internal fun ServerSelectorCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(GhandGlass.RadiusCard))
                 .glassPanel(RoundedCornerShape(GhandGlass.RadiusCard))
+                .drawWithContent {
+                    drawContent()
+                    // The light catching the top and bottom rims of the glass.
+                    val glow = Brush.horizontalGradient(
+                        listOf(Color.Transparent, GhandGlass.Cyan.copy(alpha = 0.8f), Color.Transparent)
+                    )
+                    drawRect(glow, size = Size(size.width, 1.5.dp.toPx()))
+                    drawRect(glow, topLeft = Offset(0f, size.height - 1.5.dp.toPx()), size = Size(size.width, 1.5.dp.toPx()))
+                }
                 .clickable(onClick = onChangeServer)
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
@@ -248,20 +280,22 @@ internal fun ServerSelectorCard(
                         color = GhandGlass.TextBright,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.weight(1f)
                     )
                     val plan = listOfNotNull(quotaText, daysLeftText)
                     if (plan.isNotEmpty()) {
                         Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = plan.joinToString(" • "),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = GhandGlass.Gold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
+                        Column(horizontalAlignment = Alignment.End) {
+                            plan.forEach { line ->
+                                Text(
+                                    text = line,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = GhandGlass.Gold,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
                     Spacer(Modifier.width(6.dp))
                     Icon(
@@ -273,7 +307,7 @@ internal fun ServerSelectorCard(
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = protocol.uppercase(Locale.ROOT).ifBlank { "VPN" },
+                        text = protocol.uppercase(Locale.ROOT).ifBlank { stringResource(R.string.telemetry_no_data) },
                         style = MaterialTheme.typography.labelLarge,
                         color = GhandGlass.TextBright,
                         letterSpacing = 0.5.sp
@@ -344,11 +378,7 @@ private fun PingPill(ping: Long) {
         }
         Spacer(Modifier.width(8.dp))
         Text(
-            text = when {
-                ping > 0 -> "$ping ms"
-                ping < 0 -> "✕"
-                else -> "—"
-            },
+            text = pingText(ping),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = color
@@ -385,9 +415,9 @@ private fun WaveGlyph(color: Color) {
 }
 
 /**
- * The orbital connect core: a segmented telemetry ring with node dots that turns while connected,
- * a faint dashed ring, a thick inner glow ring, and the emblem breathing in the middle. One touch
- * runs the whole smart flow.
+ * The orbital connect core: faint orbits, a segmented outer ring with node dots that turns while
+ * connected or connecting, a thick glowing inner ring and the emblem breathing in the middle.
+ * One touch runs the whole smart flow.
  */
 @Composable
 private fun HeroCore(
@@ -399,125 +429,119 @@ private fun HeroCore(
     val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val infinite = rememberInfiniteTransition(label = "hero")
-    val orbit by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (connected) 12_000 else 26_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "orbit"
-    )
-    val breathe by infinite.animateFloat(
+    val pressScale by animateFloatAsState(if (pressed) 0.96f else 1f, label = "press")
+
+    // The ring keeps its angle when the connection drops, and only runs while there is work to show.
+    val orbit = remember { Animatable(0f) }
+    LaunchedEffect(connected, busy) {
+        if (!connected && !busy) return@LaunchedEffect
+        val turnMillis = if (busy) 4_000 else 14_000
+        while (true) {
+            orbit.animateTo(orbit.value + 360f, tween(turnMillis, easing = LinearEasing))
+            orbit.snapTo(orbit.value % 360f)
+        }
+    }
+    val breathe = rememberInfiniteTransition(label = "hero").animateFloat(
         initialValue = 1f,
-        targetValue = if (connected) 1.04f else 1.015f,
-        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse),
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "breathe"
     )
-    val bloom by infinite.animateFloat(
-        initialValue = if (connected) 0.35f else 0.14f,
-        targetValue = if (connected) 0.6f else 0.24f,
-        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Reverse),
-        label = "bloom"
-    )
+    val heroSize = (LocalConfiguration.current.screenHeightDp * 0.37f).coerceIn(232f, 310f).dp
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(HERO_SIZE)
+            .size(heroSize)
             .graphicsLayer {
-                val scale = if (pressed) 0.96f else breathe
-                scaleX = scale
-                scaleY = scale
+                scaleX = pressScale
+                scaleY = pressScale
             }
             .clickable(interactionSource = interaction, indication = null) {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 onConnectToggle()
             }
     ) {
-        // The radial bloom behind the rings, breathing with the state.
-        Box(
-            modifier = Modifier
-                .size(HERO_SIZE)
-                .graphicsLayer { alpha = bloom }
-                .background(
-                    Brush.radialGradient(
-                        listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.12f), Color.Transparent)
-                    ),
-                    CircleShape
-                )
-        )
-        Canvas(modifier = Modifier.size(HERO_SIZE)) {
-            val centerOffset = Offset(size.width / 2, size.height / 2)
-            // Outer segmented telemetry ring with node dots.
-            val rOuter = size.minDimension / 2 - 6.dp.toPx()
-            val segments = 14
-            val gapDeg = 7f
-            val segDeg = 360f / segments - gapDeg
-            val strokeOuter = 4.dp.toPx()
-            for (i in 0 until segments) {
-                val start = orbit + i * (segDeg + gapDeg)
-                val color = if (i % 3 == 0) GhandGlass.CyanSoft else accent
-                drawArc(
-                    color = color,
-                    startAngle = start,
-                    sweepAngle = segDeg,
-                    useCenter = false,
-                    topLeft = Offset(centerOffset.x - rOuter, centerOffset.y - rOuter),
-                    size = androidx.compose.ui.geometry.Size(rOuter * 2, rOuter * 2),
-                    style = Stroke(width = strokeOuter, cap = StrokeCap.Round)
-                )
-                val nodeRad = Math.toRadians((start + segDeg / 2).toDouble())
-                drawCircle(
-                    color = color.copy(alpha = 0.9f),
-                    radius = 4.dp.toPx(),
-                    center = Offset(
-                        (centerOffset.x + rOuter * kotlin.math.cos(nodeRad)).toFloat(),
-                        (centerOffset.y + rOuter * kotlin.math.sin(nodeRad)).toFloat()
-                    )
-                )
-            }
-            // Faint dashed ring between the two.
-            val rDash = size.minDimension / 2 - 26.dp.toPx()
-            drawCircle(
-                color = accent.copy(alpha = 0.25f),
-                radius = rDash,
-                center = centerOffset,
-                style = Stroke(
-                    width = 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 8.dp.toPx()), -orbit * 0.6f)
-                )
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val half = size.minDimension / 2
+            val turn = orbit.value
+            val cyan = GhandGlass.Cyan
+
+            fun arc(radius: Float, start: Float, sweep: Float, color: Color, width: Float) = drawArc(
+                color = color,
+                startAngle = start,
+                sweepAngle = sweep,
+                useCenter = false,
+                topLeft = Offset(center.x - radius, center.y - radius),
+                size = Size(radius * 2, radius * 2),
+                style = Stroke(width = width, cap = StrokeCap.Round)
             )
-            // The thick inner glow ring.
-            val rInner = size.minDimension / 2 - 40.dp.toPx()
+
+            fun dot(radius: Float, degrees: Float, color: Color) {
+                val rad = Math.toRadians(degrees.toDouble())
+                val at = Offset(
+                    center.x + radius * cos(rad).toFloat(),
+                    center.y + radius * sin(rad).toFloat()
+                )
+                drawCircle(color.copy(alpha = 0.3f), radius = 7.dp.toPx(), center = at)
+                drawCircle(color, radius = 3.5.dp.toPx(), center = at)
+            }
+
+            // The soft light of the core, gone before the edge so no disc shows.
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color.Transparent, accent.copy(alpha = 0.25f), accent),
-                    center = centerOffset,
-                    radius = rInner
+                    listOf(accent.copy(alpha = if (connected) 0.28f else 0.14f), Color.Transparent),
+                    center = center,
+                    radius = half
                 ),
-                radius = rInner,
-                center = centerOffset,
-                style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
+                radius = half
             )
-            if (busy) {
-                drawArc(
-                    color = GhandGlass.Gold,
-                    startAngle = orbit * 4f,
-                    sweepAngle = 90f,
-                    useCenter = false,
-                    topLeft = Offset(centerOffset.x - rInner, centerOffset.y - rInner),
-                    size = androidx.compose.ui.geometry.Size(rInner * 2, rInner * 2),
-                    style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
-                )
+            // Faint guide circles and two tilted orbits.
+            listOf(0.92f, 0.80f).forEach {
+                drawCircle(GhandGlass.Hairline, radius = half * it, style = Stroke(1.dp.toPx()))
             }
+            listOf(24f, -24f).forEach { tilt ->
+                rotate(tilt) {
+                    drawOval(
+                        color = cyan.copy(alpha = 0.22f),
+                        topLeft = Offset(center.x - half * 0.90f, center.y - half * 0.36f),
+                        size = Size(half * 1.80f, half * 0.72f),
+                        style = Stroke(1.dp.toPx())
+                    )
+                }
+            }
+            // Outer segmented ring with its node dots.
+            val outer = half - 8.dp.toPx()
+            listOf(150f to 60f, 228f to 38f, 330f to 60f, 48f to 38f).forEachIndexed { i, (start, sweep) ->
+                val color = if (i < 2) cyan else accent
+                arc(outer, turn + start, sweep, color.copy(alpha = 0.85f), 2.dp.toPx())
+                dot(outer, turn + start, color)
+                dot(outer, turn + start + sweep, color)
+            }
+            // The bright counter-turning arcs.
+            val middle = half * 0.74f
+            arc(middle, 270f - turn, 105f, accent, 4.dp.toPx())
+            arc(middle, 100f - turn, 85f, cyan, 4.dp.toPx())
+            dot(middle, 270f - turn + 105f, accent)
+            dot(middle, 100f - turn, cyan)
+            // The thick glowing inner ring.
+            val inner = half * 0.63f
+            listOf(20.dp to 0.08f, 13.dp to 0.16f, 6.dp to 0.95f).forEach { (width, alpha) ->
+                drawCircle(accent.copy(alpha = alpha), radius = inner, style = Stroke(width.toPx()))
+            }
+            drawCircle(GhandGlass.TextBright.copy(alpha = 0.55f), radius = inner, style = Stroke(1.5.dp.toPx()))
+            if (busy) arc(inner, turn * 2f, 90f, GhandGlass.TextBright, 6.dp.toPx())
         }
-        // The emblem, its edges faded into the bloom so no disc edge shows.
+        // The emblem is cut out of its backdrop, so it floats in the light with no edge around it.
         Image(
             painter = painterResource(R.drawable.ic_emblem),
-            contentDescription = stringResource(R.string.acc_start),
-            modifier = Modifier.size(170.dp)
+            contentDescription = stringResource(if (connected) R.string.acc_stop else R.string.acc_start),
+            modifier = Modifier
+                .size(heroSize * 0.62f)
+                .graphicsLayer {
+                    scaleX = breathe.value
+                    scaleY = breathe.value
+                }
         )
     }
 }

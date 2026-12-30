@@ -1,5 +1,8 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -35,7 +38,7 @@ import com.v2ray.ang.R
 
 /**
  * The telemetry card of the reference: DOWNLOAD, UPLOAD and PING side by side over the glass,
- * the numbers big with a small unit, a sparkline under the download, and the protocol under the ping.
+ * the numbers big with a small unit, a sparkline under the download column, and the protocol under the ping.
  */
 @Composable
 internal fun TelemetryCard(
@@ -52,39 +55,42 @@ internal fun TelemetryCard(
             .glassPanel(RoundedCornerShape(GhandGlass.RadiusPanel))
             .padding(horizontal = 12.dp, vertical = 16.dp)
     ) {
-        Column {
+        // Download, upload, ping from left to right in every language, as the reference draws them.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 MetricColumn(
                     label = stringResource(R.string.telemetry_download),
-                    iconRes = R.drawable.ic_cloud_download_24dp,
-                    iconColor = GhandGlass.NeonGreen,
+                    iconRes = R.drawable.ic_telemetry_down_24dp,
+                    iconColor = GhandGlass.Cyan,
                     value = downloadText,
-                    valueColor = GhandGlass.TextBright,
-                    modifier = Modifier.weight(1.25f)
+                    modifier = Modifier.weight(1.1f),
+                    footer = { Sparkline(downloadHistory, testing) }
                 )
                 VerticalDivider()
                 MetricColumn(
                     label = stringResource(R.string.telemetry_upload),
-                    iconRes = R.drawable.ic_file_24dp,
-                    iconColor = GhandGlass.Cyan,
+                    iconRes = R.drawable.ic_telemetry_up_24dp,
+                    iconColor = Color(0xFFA78BFA),
                     value = uploadText,
-                    valueColor = GhandGlass.TextBright,
                     modifier = Modifier.weight(1f)
                 )
                 VerticalDivider()
                 MetricColumn(
                     label = stringResource(R.string.telemetry_ping),
-                    iconRes = R.drawable.ic_stopwatch_24dp,
+                    iconRes = R.drawable.ic_telemetry_ping_24dp,
                     iconColor = GhandGlass.NeonGreen,
                     value = pingText,
-                    valueColor = GhandGlass.TextBright,
-                    subLabel = pingSubLabel,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    footer = {
+                        Text(
+                            text = pingSubLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = GhandGlass.TextDim,
+                            maxLines = 1
+                        )
+                    }
                 )
             }
-            Spacer(Modifier.height(10.dp))
-            // The download's recent samples as a smooth line beneath the three columns.
-            Sparkline(downloadHistory, testing)
         }
     }
 }
@@ -95,37 +101,29 @@ private fun MetricColumn(
     iconRes: Int,
     iconColor: Color,
     value: String,
-    valueColor: Color,
     modifier: Modifier = Modifier,
-    subLabel: String? = null
+    footer: @Composable () -> Unit = {}
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+    Column(modifier = modifier.padding(horizontal = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(15.dp)
             )
-            Spacer(Modifier.width(5.dp))
+            Spacer(Modifier.width(4.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                letterSpacing = 1.sp,
-                color = GhandGlass.TextDim
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        ValueWithUnit(value, valueColor)
-        if (subLabel != null) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = subLabel,
                 style = MaterialTheme.typography.labelSmall,
                 color = GhandGlass.TextDim,
                 maxLines = 1
             )
         }
+        Spacer(Modifier.height(6.dp))
+        ValueWithUnit(value, GhandGlass.TextBright)
+        Spacer(Modifier.height(4.dp))
+        footer()
     }
 }
 
@@ -153,7 +151,7 @@ private fun ValueWithUnit(text: String, color: Color) {
 private fun VerticalDivider() {
     Box(
         modifier = Modifier
-            .height(52.dp)
+            .height(62.dp)
             .width(1.dp)
             .background(GhandGlass.Hairline)
     )
@@ -163,7 +161,7 @@ private fun VerticalDivider() {
 @Composable
 private fun Sparkline(history: List<Long>, testing: Boolean) {
     val lineColor = if (testing) GhandGlass.Gold else GhandGlass.NeonGreen
-    Canvas(modifier = Modifier.fillMaxWidth().height(30.dp)) {
+    Canvas(modifier = Modifier.fillMaxWidth().height(24.dp)) {
         if (history.size < 2) {
             drawLine(
                 color = lineColor.copy(alpha = 0.35f),

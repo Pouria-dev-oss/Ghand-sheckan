@@ -490,6 +490,7 @@
     <string name="telemetry_download">دانلود</string>
     <string name="telemetry_upload">آپلود</string>
     <string name="telemetry_ping">پینگ</string>
+    <string name="ping_value">%1$d میلی‌ثانیه</string>
     <string name="telemetry_no_data">—</string>
     <string name="telemetry_test_speed">تست سرعت اتصال</string>
     <string name="telemetry_testing">در حال آزمایش…</string>

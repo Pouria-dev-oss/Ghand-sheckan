@@ -1,5 +1,8 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
@@ -295,8 +298,20 @@ fun MainScreen(
             )
         }
     ) {
+        // The midnight canvas behind everything; the app draws edge to edge.
+        val view = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.runtime.SideEffect {
+            val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+            // The canvas is dark in every theme, so the system bar icons stay light.
+            androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
+            }
+        }
         Scaffold(
+            modifier = Modifier.background(GhandGlass.canvas()),
             containerColor = Color.Transparent,
+            contentColor = GhandGlass.TextBright,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             topBar = {
                 GhandHeader(
@@ -370,53 +385,59 @@ private fun GhandHeader(
     importMenu: @Composable () -> Unit,
     onSettingsClick: () -> Unit
 ) {
+    // The row is forced left to right; the drop-down menu keeps the language's own direction.
+    val appDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-        ) {
-            GlassIconButton(R.drawable.ic_menu_24dp, stringResource(R.string.acc_open_menu), onMenuClick)
-            Spacer(Modifier.width(10.dp))
-            Image(
-                painter = painterResource(R.drawable.ic_emblem),
-                contentDescription = null,
-                modifier = Modifier.size(42.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-            Column {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = GhandGlass.TextBright
+        Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                GlassIconButton(R.drawable.ic_menu_24dp, stringResource(R.string.acc_open_menu), onMenuClick)
+                Spacer(Modifier.width(8.dp))
+                Image(
+                    painter = painterResource(R.drawable.ic_emblem),
+                    contentDescription = null,
+                    modifier = Modifier.size(44.dp)
                 )
-                Spacer(Modifier.height(2.dp))
-                Box(
-                    modifier = Modifier
-                        .background(GhandGlass.Cyan.copy(alpha = 0.16f), RoundedCornerShape(6.dp))
-                        .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 7.dp, vertical = 1.dp)
-                ) {
+                Spacer(Modifier.width(6.dp))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.header_secure_tag),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
-                        color = GhandGlass.CyanSoft
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GhandGlass.TextBright,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Box(
+                        modifier = Modifier
+                            .background(GhandGlass.PanelLight, RoundedCornerShape(5.dp))
+                            .border(1.dp, GhandGlass.Hairline, RoundedCornerShape(5.dp))
+                            .padding(horizontal = 6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.header_secure_tag),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = GhandGlass.TextDim
+                        )
+                    }
                 }
+                Box {
+                    GlassIconButton(R.drawable.ic_add_24dp, stringResource(R.string.acc_add), onAddClick)
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.ui.platform.LocalLayoutDirection provides appDirection
+                    ) { importMenu() }
+                }
+                Spacer(Modifier.width(8.dp))
+                GlassIconButton(R.drawable.ic_settings_24dp, stringResource(R.string.title_settings), onSettingsClick)
             }
-            Spacer(Modifier.weight(1f))
-            Box {
-                GlassIconButton(R.drawable.ic_add_24dp, stringResource(R.string.acc_add), onAddClick)
-                importMenu()
-            }
-            Spacer(Modifier.width(8.dp))
-            GlassIconButton(R.drawable.ic_settings_24dp, stringResource(R.string.title_settings), onSettingsClick)
+            Box(Modifier.fillMaxWidth().height(1.dp).background(GhandGlass.Hairline))
         }
     }
 }
@@ -454,7 +475,7 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -470,13 +491,13 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                         .width(itemWidth)
                         .height(54.dp)
                         .background(GhandGlass.Cyan.copy(alpha = 0.18f), RoundedCornerShape(999.dp))
-                        .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
+                        .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.55f), RoundedCornerShape(999.dp))
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
                     tabs.forEach { (tab, iconRes, labelRes) ->
                         val active = tab == selectedTab
                         val tint by animateColorAsState(
-                            targetValue = if (active) GhandGlass.TextBright else GhandGlass.TextDim,
+                            targetValue = if (active) GhandGlass.Cyan else GhandGlass.TextDim,
                             label = "dockTint"
                         )
                         Column(
