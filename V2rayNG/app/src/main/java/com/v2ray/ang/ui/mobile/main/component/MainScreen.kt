@@ -1,19 +1,28 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.DrawerValue
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
@@ -25,31 +34,35 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
+import com.v2ray.ang.extension.toTrafficString
+import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.extension.toastError
-import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.SmartConnectPhase
 import com.v2ray.ang.vm.MainViewModel
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
-/** Ghand Sheckan: the two tabs of the bottom bar — one big connect button, and the server lists. */
+/** The three tabs of the glass dock; the servers live behind the home's server card, not a tab. */
 private const val TAB_HOME = 0
-private const val TAB_SERVERS = 1
+private const val TAB_SPEED = 1
+private const val TAB_SETTINGS = 2
+
+/** How many ping samples the sparkline keeps. */
+private const val PING_HISTORY_MAX = 24
 
 @Composable
 fun MainScreen(
@@ -59,34 +72,17 @@ fun MainScreen(
 ) {
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val groups = uiState.groups
-    val isLoading by mainViewModel.isLoading.collectAsStateWithLifecycle()
     val isRunning = uiState.isRunning
-    // Ghand Sheckan: the smart connect tells the screen what it is doing, an update or a test of
-    // every server, so the status says so; otherwise the service status speaks.
+    val selectedGuid = uiState.selectedGuid
+    val confirmRemove = uiState.confirmRemove
+    val shareQRCodeBitmap = uiState.shareQRCodeBitmap
     val smartConnectPhase by mainViewModel.smartConnectPhase.collectAsStateWithLifecycle()
-    val displayText = when (smartConnectPhase) {
-        SmartConnectPhase.UpdatingSubscriptions -> stringResource(R.string.connection_smart_updating_subscriptions)
-        SmartConnectPhase.TestingServers -> stringResource(R.string.connection_smart_testing_servers)
-        SmartConnectPhase.RequestStart -> stringResource(R.string.connection_smart_starting)
-        SmartConnectPhase.Idle -> mainViewModel.formatStatus(uiState.status)
-    }
     val isTesting = uiState.isTesting ||
             smartConnectPhase == SmartConnectPhase.UpdatingSubscriptions ||
             smartConnectPhase == SmartConnectPhase.TestingServers
-    val selectedGuid = uiState.selectedGuid
-    // Ghand Sheckan: the server the connection will use, and its last measured delay, shown on the home.
-    val selectedRow = mainViewModel.serverGroupState(uiState.selectedGroupId)
-        .collectAsStateWithLifecycle().value.rows
-        .firstOrNull { it.guid == selectedGuid }
-    val selectedServerName = selectedRow?.remarks.orEmpty()
-    val selectedServerDelay = selectedRow?.testDelayMillis ?: 0L
-    val doubleColumnDisplay = uiState.doubleColumnDisplay
-    val confirmRemove = uiState.confirmRemove
-    val shareQRCodeBitmap = uiState.shareQRCodeBitmap
 
-    // PattNG: a move of a profile the storage refused is told once, each refusal by its number, so that one set again
-    // right after the last was told is told too; the groups are shown anew, as stored.
-    val context = LocalContext.current
+    // PattNG: a move of a profile the storage refused is told once, each refusal by its number.
+    val context = androidx.compose.ui.platform.LocalContext.current
     val failureText = stringResource(R.string.toast_failure)
     val moveRefusal = uiState.moveRefusal
     LaunchedEffect(moveRefusal) {
@@ -96,21 +92,19 @@ fun MainScreen(
         }
     }
 
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val drawerState = rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    var showSearch by rememberSaveable { mutableStateOf(false) }
-    val searchQuery = uiState.searchQuery
-    var showDelAllConfirm by remember { mutableStateOf(false) }
-    var showDelDuplicateConfirm by remember { mutableStateOf(false) }
-    var showDelInvalidConfirm by remember { mutableStateOf(false) }
     var showSubscriptionUpdateDialog by remember { mutableStateOf(false) }
     var showRemoveConfirm by rememberSaveable(stateSaver = ServerDeleteTarget.Saver) {
         mutableStateOf<ServerDeleteTarget?>(null)
     }
     var showDonate by rememberSaveable { mutableStateOf(false) }
-
-    // Ghand Sheckan: which of the two tabs is up; the home is the first sight, like Hiddify's.
     var selectedTab by rememberSaveable { mutableIntStateOf(TAB_HOME) }
+    var showServerSheet by rememberSaveable { mutableStateOf(false) }
+    var showImportMenu by remember { mutableStateOf(false) }
+    var showDelAllConfirm by remember { mutableStateOf(false) }
+    var showDelDuplicateConfirm by remember { mutableStateOf(false) }
+    var showDelInvalidConfirm by remember { mutableStateOf(false) }
 
     var shareTarget by remember { mutableStateOf<Triple<String, ProfileItem, Boolean>?>(null) }
     val removeServer: (String, String) -> Unit = { guid, profileName ->
@@ -121,31 +115,99 @@ fun MainScreen(
         }
     }
 
-    val pagerState = rememberPagerState(
-        initialPage = 0,
-        pageCount = { groups.size.coerceAtLeast(1) }
-    )
-
-    LaunchedEffect(groups, uiState.selectedGroupId) {
-        if (groups.isEmpty()) return@LaunchedEffect
-        val selectedIndex = groups.indexOfFirst { it.id == uiState.selectedGroupId }
-            .takeIf { it >= 0 } ?: 0
-        if (!pagerState.isScrollInProgress && pagerState.settledPage != selectedIndex) {
-            pagerState.scrollToPage(selectedIndex)
-        }
+    // Every profile of every group, flattened for the server sheet.
+    val allRows = groups.flatMap { group ->
+        mainViewModel.serverGroupState(group.id).collectAsStateWithLifecycle().value.rows
+    }
+    val sheetRows = allRows.map { row ->
+        ServerSheetRow(
+            guid = row.guid,
+            name = row.remarks,
+            type = row.profile.configType.name,
+            delayMillis = row.testDelayMillis,
+            selected = row.guid == selectedGuid
+        )
     }
 
-    val latestGroups by rememberUpdatedState(groups)
+    // The server the connection will use, and what its plan still allows.
+    val selectedRow = allRows.firstOrNull { it.guid == selectedGuid }
+    val selectedServerName = selectedRow?.remarks.orEmpty()
+    val selectedServerType = selectedRow?.profile?.configType?.name.orEmpty()
+    val selectedServerDelay = selectedRow?.testDelayMillis ?: 0L
+    val usageInfo = selectedRow?.let {
+        MmkvManager.decodeSubscription(it.profile.subscriptionId)?.usageInfo
+    }
+    val quotaText = usageInfo?.takeIf { it.total > 0 }?.let {
+        stringResource(
+            R.string.quota_left,
+            (it.total - it.used).coerceAtLeast(0L).toTrafficString()
+        )
+    }
+    val daysLeftText = usageInfo?.takeIf { it.expire > 0 }?.let {
+        val days = (((it.expire * 1000) - System.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0L)
+        stringResource(R.string.days_left, days.toInt())
+    }
 
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }
-            .distinctUntilChanged()
-            .collect { page ->
-                val currentGroups = latestGroups
-                if (page in currentGroups.indices) {
-                    onAction(MainAction.SelectGroup(currentGroups[page].id))
-                }
-            }
+    // The live numbers of the telemetry card; the ping history grows with every measured ping.
+    val pingHistory = remember { androidx.compose.runtime.mutableStateListOf<Long>() }
+    LaunchedEffect(selectedServerDelay) {
+        if (selectedServerDelay > 0 && (pingHistory.isEmpty() || pingHistory.last() != selectedServerDelay)) {
+            pingHistory.add(selectedServerDelay)
+            while (pingHistory.size > PING_HISTORY_MAX) pingHistory.removeAt(0)
+        }
+    }
+    val pingText = if (selectedServerDelay > 0) {
+        stringResource(R.string.server_test_delay_value, selectedServerDelay)
+    } else {
+        stringResource(R.string.telemetry_no_data)
+    }
+    val usageInfoText = usageInfo
+    val downloadText = usageInfoText?.download?.takeIf { it > 0 }?.toTrafficString()
+        ?: stringResource(R.string.telemetry_no_data)
+    val uploadText = usageInfoText?.upload?.takeIf { it > 0 }?.toTrafficString()
+        ?: stringResource(R.string.telemetry_no_data)
+    val telemetry = HomeTelemetry(
+        downloadText = downloadText,
+        uploadText = uploadText,
+        pingText = pingText,
+        pingHistory = pingHistory.toList(),
+        testing = isTesting
+    )
+
+    // What the hero says: the smart connect narrates its steps, the service status otherwise.
+    val heroState = when {
+        smartConnectPhase == SmartConnectPhase.UpdatingSubscriptions -> HeroState(
+            connected = false, busy = true,
+            title = stringResource(R.string.home_state_connecting),
+            subtitle = stringResource(R.string.connection_smart_updating_subscriptions)
+        )
+        smartConnectPhase == SmartConnectPhase.TestingServers -> HeroState(
+            connected = false, busy = true,
+            title = stringResource(R.string.home_state_connecting),
+            subtitle = stringResource(R.string.connection_smart_testing_servers)
+        )
+        smartConnectPhase == SmartConnectPhase.RequestStart -> HeroState(
+            connected = false, busy = true,
+            title = stringResource(R.string.home_state_connecting),
+            subtitle = stringResource(R.string.connection_smart_starting)
+        )
+        isRunning -> HeroState(
+            connected = true, busy = false,
+            title = stringResource(R.string.home_state_connected),
+            subtitle = stringResource(R.string.home_sub_connected)
+        )
+        else -> when (val status = uiState.status) {
+            is com.v2ray.ang.ui.mobile.main.MainStatus.Connecting -> HeroState(
+                connected = false, busy = true,
+                title = stringResource(R.string.home_state_connecting),
+                subtitle = status.message
+            )
+            else -> HeroState(
+                connected = false, busy = false,
+                title = stringResource(R.string.home_state_disconnected),
+                subtitle = stringResource(R.string.home_sub_disconnected)
+            )
+        }
     }
 
     MainDialogs(
@@ -191,6 +253,36 @@ fun MainScreen(
             onDismiss = { showSubscriptionUpdateDialog = false }
         )
     }
+    if (showServerSheet) {
+        MainServerSheet(
+            rows = sheetRows,
+            onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
+            onEditServer = { guid ->
+                allRows.firstOrNull { it.guid == guid }?.let { row ->
+                    shareTarget = Triple(row.guid, row.profile, true)
+                }
+            },
+            onTestAll = { onAction(MainAction.TestAllServers) },
+            onSortByResults = { onAction(MainAction.SortByTestResults) },
+            onUpdateSubscriptions = { onAction(MainAction.UpdateSubscriptions) },
+            onMoreMenuAction = { action ->
+                when (action) {
+                    MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
+                    MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
+                    MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
+                    MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
+                    MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
+                    MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
+                    MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
+                    MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
+                    MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
+                    MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
+                    MainMoreMenuAction.UpdateSubscriptionsMore -> showSubscriptionUpdateDialog = true
+                }
+            },
+            onDismiss = { showServerSheet = false }
+        )
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -205,69 +297,31 @@ fun MainScreen(
         }
     ) {
         Scaffold(
+            containerColor = Color.Transparent,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             topBar = {
-                if (selectedTab == TAB_HOME) {
-                    // Ghand Sheckan: the home is quiet — the brand and the menu, nothing else.
-                    AppTopBar(
-                        title = stringResource(R.string.app_name),
-                        onBackClick = {},
-                        navigationIcon = {
-                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                Icon(
-                                    painterResource(R.drawable.ic_menu_24dp),
-                                    contentDescription = stringResource(R.string.acc_open_menu)
-                                )
+                GhandHeader(
+                    onMenuClick = { scope.launch { drawerState.open() } },
+                    onAddClick = { showImportMenu = true },
+                    importMenu = {
+                        DropdownMenu(
+                            expanded = showImportMenu,
+                            onDismissRequest = { showImportMenu = false }
+                        ) {
+                            ImportMenuContent { action ->
+                                showImportMenu = false
+                                onAction(action)
                             }
                         }
-                    )
-                } else {
-                    MainTopBar(
-                        isLoading = isLoading,
-                        showSearch = showSearch,
-                        searchQuery = searchQuery,
-                        onSearchQueryChange = { onAction(MainAction.Search(it)) },
-                        onSearchClose = {
-                            onAction(MainAction.Search(""))
-                            showSearch = false
-                        },
-                        onSearchToggle = { show: Boolean -> showSearch = show },
-                        onMenuClick = { scope.launch { drawerState.open() } },
-                        onDonateClick = { showDonate = true },
-                        onAction = onAction,
-                        onMoreMenuAction = { action ->
-                            when (action) {
-                                MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
-                                MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
-                                MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
-                                MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
-                                MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
-                                MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
-                                MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
-                                MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
-                                MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
-                                MainMoreMenuAction.UpdateSubscriptions -> onAction(MainAction.UpdateSubscriptions)
-                                MainMoreMenuAction.UpdateSubscriptionsMore -> showSubscriptionUpdateDialog = true
-                            }
-                        }
-                    )
-                }
+                    },
+                    onSettingsClick = { onNavigate(MainDestination.Settings) }
+                )
             },
             bottomBar = {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    NavigationBarItem(
-                        selected = selectedTab == TAB_HOME,
-                        onClick = { selectedTab = TAB_HOME },
-                        icon = { Icon(painterResource(R.drawable.ic_home_24dp), contentDescription = null) },
-                        label = { Text(stringResource(R.string.tab_home)) }
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == TAB_SERVERS,
-                        onClick = { selectedTab = TAB_SERVERS },
-                        icon = { Icon(painterResource(R.drawable.ic_server_24dp), contentDescription = null) },
-                        label = { Text(stringResource(R.string.tab_servers)) }
-                    )
-                }
+                GhandDock(
+                    selectedTab = selectedTab,
+                    onSelectTab = { selectedTab = it }
+                )
             },
         ) { innerPadding ->
             Box(
@@ -275,74 +329,199 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                if (selectedTab == TAB_HOME) {
-                    MainHomeTab(
-                        displayText = displayText,
-                        isRunning = isRunning,
-                        isTesting = isTesting,
+                when (selectedTab) {
+                    TAB_HOME -> MainHomeTab(
+                        heroState = heroState,
                         selectedServerName = selectedServerName,
+                        selectedServerType = selectedServerType,
                         selectedServerDelay = selectedServerDelay,
+                        quotaText = quotaText,
+                        daysLeftText = daysLeftText,
+                        onChangeServer = { showServerSheet = true },
                         onConnectToggle = { onAction(MainAction.ToggleService) },
-                        onTestConnection = { onAction(MainAction.TestCurrentServer) },
-                        onChangeServer = { selectedTab = TAB_SERVERS },
-                        modifier = Modifier.fillMaxSize()
+                        onOpenSpeedTest = { selectedTab = TAB_SPEED },
+                        telemetry = telemetry
                     )
-                } else if (groups.isNotEmpty()) {
+                    TAB_SPEED -> MainSpeedTab(
+                        telemetry = telemetry,
+                        onTestSpeed = { onAction(MainAction.TestCurrentServer) }
+                    )
+                    else -> MainSettingsTab(
+                        onNavigate = onNavigate,
+                        onUpdateSubscriptions = { onAction(MainAction.UpdateSubscriptions) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The compact header: menu, the emblem, the brand, and only the two buttons it needs. */
+@Composable
+private fun GhandHeader(
+    onMenuClick: () -> Unit,
+    onAddClick: () -> Unit,
+    importMenu: @Composable () -> Unit,
+    onSettingsClick: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .glassPanel(RoundedCornerShape(12.dp), alpha = 0.55f)
+                .clickable(onClick = onMenuClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_menu_24dp),
+                contentDescription = stringResource(R.string.acc_open_menu),
+                tint = GhandGlass.TextBright,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(Modifier.size(10.dp))
+        Image(
+            painter = painterResource(R.drawable.ic_emblem),
+            contentDescription = null,
+            modifier = Modifier.size(38.dp)
+        )
+        Spacer(Modifier.size(10.dp))
+        Column {
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = GhandGlass.TextBright
+            )
+            Box(
+                modifier = Modifier
+                    .background(GhandGlass.Gold.copy(alpha = 0.16f), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 8.dp, vertical = 1.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.header_secure_tag),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = GhandGlass.Gold
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Box {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .glassPanel(RoundedCornerShape(12.dp), alpha = 0.55f)
+                    .clickable(onClick = onAddClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_add_24dp),
+                    contentDescription = stringResource(R.string.acc_add),
+                    tint = GhandGlass.TextBright,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            importMenu()
+        }
+        Spacer(Modifier.size(8.dp))
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .glassPanel(RoundedCornerShape(12.dp), alpha = 0.55f)
+                .clickable(onClick = onSettingsClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_settings_24dp),
+                contentDescription = stringResource(R.string.title_settings),
+                tint = GhandGlass.TextBright,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+/** The liquid-glass dock: three tabs and a sliding capsule behind the active one. */
+@Composable
+private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
+    val tabs = listOf(
+        Triple(TAB_HOME, R.drawable.ic_home_24dp, R.string.tab_home),
+        Triple(TAB_SPEED, R.drawable.ic_stopwatch_24dp, R.string.tab_speed),
+        Triple(TAB_SETTINGS, R.drawable.ic_settings_24dp, R.string.tab_settings),
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassPanel(RoundedCornerShape(999.dp), alpha = 0.62f)
+                .padding(6.dp)
+        ) {
+            val itemWidth = maxWidth / tabs.size
+            val indicatorX by animateDpAsState(targetValue = itemWidth * selectedTab, label = "dockSlide")
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorX)
+                    .width(itemWidth)
+                    .height(52.dp)
+                    .background(
+                        GhandGlass.Cyan.copy(alpha = 0.16f),
+                        RoundedCornerShape(999.dp)
+                    )
+                    .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
+            )
+            Row(modifier = Modifier.fillMaxWidth()) {
+                tabs.forEach { (tab, iconRes, labelRes) ->
+                    val active = tab == selectedTab
+                    val tint by animateColorAsState(
+                        targetValue = if (active) GhandGlass.TextBright else GhandGlass.TextDim,
+                        label = "dockTint"
+                    )
                     Column(
-                        modifier = Modifier.fillMaxSize()
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onSelectTab(tab) }
+                            .padding(vertical = 8.dp)
                     ) {
-                        if (groups.size > 1) {
-                            GroupTabBar(
-                                groups = groups,
-                                selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
-                                mainViewModel = mainViewModel,
-                                onTabClick = { targetIndex ->
-                                    scope.launch {
-                                        pagerState.navigateToPageOptimized(
-                                            targetPage = targetIndex,
-                                            animateAdjacentPage = true
-                                        )
-                                    }
-                                }
-                            )
-                        }
-
-                        HorizontalPager(
-                            state = pagerState,
-                            modifier = Modifier.fillMaxSize(),
-                            userScrollEnabled = true,
-                            beyondViewportPageCount = 1,
-                            key = { page -> groups.getOrNull(page)?.id ?: "group-page-$page" }
-                        ) { page ->
-                            val group = groups.getOrNull(page) ?: return@HorizontalPager
-
-                            GroupPagerPage(
-                                groupId = group.id,
-                                mainViewModel = mainViewModel,
-                                selectedGuid = selectedGuid,
-                                locateTarget = uiState.locateTarget,
-                                doubleColumnDisplay = doubleColumnDisplay,
-                                searchQuery = searchQuery,
-                                onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
-                                onEditServer = { guid, profile -> onAction(MainAction.EditServer(guid, profile)) },
-                                onShareServer = { guid, profile ->
-                                    shareTarget = Triple(guid, profile, false)
-                                },
-                                onMoreServer = { guid, profile ->
-                                    shareTarget = Triple(guid, profile, true)
-                                },
-                                onRemoveServer = removeServer,
-                                contentPadding = PaddingValues(
-                                    start = 0.dp,
-                                    top = 0.dp,
-                                    end = 0.dp,
-                                    bottom = 8.dp
-                                )
-                            )
-                        }
+                        Icon(
+                            painter = painterResource(iconRes),
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            color = tint
+                        )
                     }
                 }
             }
         }
+    }
+    // The home indicator, a quiet finishing touch under the dock.
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp, bottom = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 134.dp, height = 5.dp)
+                .background(GhandGlass.TextBright.copy(alpha = 0.25f), RoundedCornerShape(999.dp))
+        )
     }
 }

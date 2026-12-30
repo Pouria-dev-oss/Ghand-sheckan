@@ -478,10 +478,34 @@
 
     <!-- Ghand Sheckan: خانه‌ی شبیه هیدیفای -->
     <string name="tab_home">خانه</string>
-    <string name="tab_servers">سرورها</string>
+    <string name="tab_speed">سرعت</string>
+    <string name="tab_settings">تنظیمات</string>
+    <string name="header_secure_tag">وی‌پی‌ان امن</string>
     <string name="home_pick_a_server">هنوز سروری انتخاب نشده — لمس کنید تا سریع‌ترین وصل شود.</string>
     <string name="home_change_server">تغییر سرور</string>
-    <string name="home_test_connection">بررسی اتصال</string>
+    <string name="home_state_connected">● متصل</string>
+    <string name="home_sub_connected">اتصال امن فعال است • برای قطع لمس کنید</string>
+    <string name="home_state_connecting">در حال اتصال…</string>
+    <string name="home_state_disconnected">قطع است</string>
+    <string name="home_sub_disconnected">برای اتصال امن لمس کنید</string>
+    <string name="telemetry_download">مصرف ↓</string>
+    <string name="telemetry_upload">مصرف ↑</string>
+    <string name="telemetry_ping">پینگ</string>
+    <string name="telemetry_no_data">—</string>
+    <string name="telemetry_test_speed">⚡ سنجش سرعت اتصال</string>
+    <string name="telemetry_testing">در حال آزمایش…</string>
+    <string name="telemetry_open_speed_test">باز کردن صفحه‌ی سرعت</string>
+    <string name="speed_tab_title">سنجش سرعت</string>
+    <string name="speed_tab_subtitle">تأخیر تونل را بسنجید و روند آن را ببینید.</string>
+    <string name="settings_tab_title">تنظیمات و ابزارها</string>
+    <string name="settings_tab_update_subscriptions">به‌روزرسانی اشتراک‌ها</string>
+    <string name="server_sheet_title">سرورها</string>
+    <string name="server_sheet_update">به‌روزرسانی</string>
+    <string name="server_sheet_test_all">تست همه</string>
+    <string name="server_sheet_sort">مرتب‌سازی</string>
+    <string name="server_sheet_search">جستجوی سرورها…</string>
+    <string name="quota_left">%1$s باقی‌مانده</string>
+    <string name="days_left">%1$d روز باقی‌مانده</string>
 
     <string name="import_subscription_success">اشتراک با موفقیت وارد شد</string>
     <string name="import_subscription_failure">وارد کردن اشتراک ناموفق بود</string>

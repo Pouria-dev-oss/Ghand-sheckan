@@ -481,10 +481,34 @@
 
     <!-- Ghand Sheckan: the Hiddify-like home -->
     <string name="tab_home">Home</string>
-    <string name="tab_servers">Servers</string>
+    <string name="tab_speed">Speed</string>
+    <string name="tab_settings">Settings</string>
+    <string name="header_secure_tag">SECURE VPN</string>
     <string name="home_pick_a_server">No server chosen yet — tap and the fastest one connects.</string>
-    <string name="home_change_server">Change server</string>
-    <string name="home_test_connection">Test connection</string>
+    <string name="home_change_server">CHANGE SERVER</string>
+    <string name="home_state_connected">● CONNECTED</string>
+    <string name="home_sub_connected">Secure connection active • Tap to disconnect</string>
+    <string name="home_state_connecting">CONNECTING…</string>
+    <string name="home_state_disconnected">DISCONNECTED</string>
+    <string name="home_sub_disconnected">Tap to connect securely</string>
+    <string name="telemetry_download">USED ↓</string>
+    <string name="telemetry_upload">USED ↑</string>
+    <string name="telemetry_ping">PING</string>
+    <string name="telemetry_no_data">—</string>
+    <string name="telemetry_test_speed">⚡ Test Connection Speed</string>
+    <string name="telemetry_testing">Testing…</string>
+    <string name="telemetry_open_speed_test">Open Speed Test</string>
+    <string name="speed_tab_title">Speed Test</string>
+    <string name="speed_tab_subtitle">Measure the tunnel latency, watch it over time.</string>
+    <string name="settings_tab_title">Settings &amp; Tools</string>
+    <string name="settings_tab_update_subscriptions">Update subscriptions now</string>
+    <string name="server_sheet_title">Servers</string>
+    <string name="server_sheet_update">UPDATE</string>
+    <string name="server_sheet_test_all">TEST ALL</string>
+    <string name="server_sheet_sort">SORT</string>
+    <string name="server_sheet_search">Search servers…</string>
+    <string name="quota_left">%1$s left</string>
+    <string name="days_left">%1$d days left</string>
 
     <string name="import_subscription_success">Subscription imported successfully</string>
     <string name="import_subscription_failure">Import subscription failed</string>

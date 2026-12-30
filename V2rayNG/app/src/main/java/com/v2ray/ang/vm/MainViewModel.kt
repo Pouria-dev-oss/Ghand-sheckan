@@ -177,6 +177,9 @@ class MainViewModel(
     /** How long testing every server may take before the smart connect starts anyway. */
     private val smartConnectTestTimeoutMs = 90_000L
 
+    /** Ghand Sheckan: a subscription update that takes longer than this is skipped, so connecting never waits on it. */
+    private val smartSubUpdateTimeoutMs = 10_000L
+
     /** The subscriptions update on their own at most once in this long, see [maybeAutoUpdateSubscriptions]. */
     private val autoSubUpdateMinIntervalMs = 15 * 60 * 1000L
 
@@ -1120,10 +1123,13 @@ class MainViewModel(
         if (_smartConnectPhase.value != SmartConnectPhase.Idle) return
         viewModelScope.launch {
             try {
-                // 1) The subscriptions, so the group holds what the server shares now.
+                // 1) The subscriptions, so the group holds what the server shares now. A slow one
+                // is skipped after ten seconds, Ghand Sheckan: connecting never waits on it.
                 _smartConnectPhase.value = SmartConnectPhase.UpdatingSubscriptions
                 try {
-                    withContext(ioDispatcher) { AngConfigManager.updateConfigViaSubAll() }
+                    withTimeoutOrNull(smartSubUpdateTimeoutMs) {
+                        withContext(ioDispatcher) { AngConfigManager.updateConfigViaSubAll() }
+                    } ?: LogUtil.w(AppConfig.TAG, "SmartConnect: subscription update passed its timeout, skipped")
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
@@ -1195,7 +1201,15 @@ class MainViewModel(
                 .any { it.guid.isNotEmpty() && it.subscription.url.isNotEmpty() }
             if (!hasSubscription) return@launch
             dataSource.setLastAutoSubUpdate(now)
-            updateSubscriptionsOnly()
+            // Ghand Sheckan: the open-time update gets the same ten-second cap as the connect flow.
+            val result = withTimeoutOrNull(smartSubUpdateTimeoutMs) {
+                AngConfigManager.updateConfigViaSubAll()
+            }
+            if (result == null) {
+                LogUtil.w(AppConfig.TAG, "Auto subscription update passed its timeout, skipped")
+            } else {
+                com.v2ray.ang.helper.MessageHelper.sendMsg2UI(app, AppConfig.MSG_SERVERS_CHANGED, "")
+            }
         }
     }
 
