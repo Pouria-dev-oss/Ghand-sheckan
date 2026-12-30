@@ -48,6 +48,7 @@ import com.v2ray.ang.ui.mobile.compose.SettingsMenuItem
 import com.v2ray.ang.ui.mobile.compose.SettingsSwitchItem
 import com.v2ray.ang.ui.mobile.compose.ThemeManager
 import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
+import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 import com.v2ray.ang.vm.SettingsViewModel
 import kotlinx.coroutines.launch
 
@@ -191,6 +192,7 @@ fun SettingsScreen(
     val modeValues = stringArrayResource(R.array.mode_value).toList()
 
     Scaffold(
+        containerColor = GhandGlass.CanvasTop,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             AppTopBar(
