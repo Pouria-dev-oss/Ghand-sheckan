@@ -153,3 +153,23 @@ internal fun CountryFlag(serverName: String, modifier: Modifier = Modifier) {
         }
     }
 }
+
+
+/** Small location marker shown beside the detected server-country flag. */
+@Composable
+internal fun LocationPinGlyph(modifier: Modifier = Modifier) {
+    Canvas(modifier.size(17.dp)) {
+        val w = size.width
+        val h = size.height
+        val pin = Path().apply {
+            moveTo(w * 0.5f, h * 0.96f)
+            cubicTo(w * 0.40f, h * 0.78f, w * 0.12f, h * 0.53f, w * 0.12f, h * 0.34f)
+            cubicTo(w * 0.12f, h * 0.12f, w * 0.29f, h * 0.02f, w * 0.5f, h * 0.02f)
+            cubicTo(w * 0.71f, h * 0.02f, w * 0.88f, h * 0.12f, w * 0.88f, h * 0.34f)
+            cubicTo(w * 0.88f, h * 0.53f, w * 0.60f, h * 0.78f, w * 0.5f, h * 0.96f)
+            close()
+        }
+        drawPath(pin, Color(0xFF8FD9FF))
+        drawCircle(Color(0xFF10243A), radius = w * 0.13f, center = Offset(w * 0.5f, h * 0.34f))
+    }
+}
