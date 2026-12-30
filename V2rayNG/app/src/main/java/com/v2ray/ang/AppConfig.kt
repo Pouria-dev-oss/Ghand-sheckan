@@ -158,7 +158,7 @@ object AppConfig {
     const val GITHUB_RAW_URL = "https://raw.githubusercontent.com"
     const val GITHUB_DOWNLOAD_URL = "$GITHUB_URL/%s/releases/latest/download"
     const val ANDROID_PACKAGE_NAME_LIST_URL = "$GITHUB_RAW_URL/2dust/androidpackagenamelist/master/proxy.txt"
-    const val APP_URL = "$GITHUB_URL/patterniha/PattNG"
+    const val APP_URL = "$GITHUB_URL/Pouria-dev-oss/Ghand-sheckan"
     // Ghand Sheckan: the update check looks at this repo's releases, where the app's own APKs live.
     const val APP_API_URL = "https://api.github.com/repos/Pouria-dev-oss/Ghand-sheckan/releases"
     const val APP_ISSUES_URL = "$APP_URL/issues"
@@ -166,7 +166,7 @@ object AppConfig {
     const val APP_WIKI_MODE = "$APP_URL/wiki/Mode"
     const val APP_PRIVACY_POLICY = "$GITHUB_RAW_URL/2dust/v2rayNG/master/CR.md"
     const val APP_PROMOTION_URL = "aHR0cHM6Ly85LjIzNDQ1Ni54eXovYWJjLmh0bWw="
-    const val TG_CHANNEL_URL = "https://t.me/patt_channel_x"
+    const val TG_CHANNEL_URL = "https://t.me/H1TLERW"
 
     /** PattNG: the wallets the Donate dialog lists, network and address; an address is copied exactly as written here. */
     val DONATION_WALLETS = listOf(
@@ -177,8 +177,8 @@ object AppConfig {
     )
 
     /** PattNG: the author's ID the Donate dialog shows below the wallets, a link to the author's Telegram. */
-    const val AUTHOR_ID = "@patterniha"
-    const val AUTHOR_TELEGRAM_URL = "https://t.me/patterniha"
+    const val AUTHOR_ID = "@H1TLERW"
+    const val AUTHOR_TELEGRAM_URL = "https://t.me/H1TLERW"
 
     const val DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
     const val DELAY_TEST_URL2 = "https://www.google.com/generate_204"
