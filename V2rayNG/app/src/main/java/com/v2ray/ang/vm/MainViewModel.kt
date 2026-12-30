@@ -210,11 +210,21 @@ class MainViewModel(
     /** Completed when the bulk test the smart connect started is over, by finish or by cancellation. */
     private var smartConnectTestDone: CompletableDeferred<Unit>? = null
 
-    /** How long testing every server may take before the smart connect starts anyway. */
-    private val smartConnectTestTimeoutMs = 90_000L
+    /**
+     * Ghand Sheckan: how long the test of every server may take before the smart connect goes on
+     * with the servers that answered, in milliseconds.
+     */
+    private val smartConnectTestTimeoutMs = 12_000L
 
-    /** Ghand Sheckan: a subscription update that takes longer than this is skipped, so connecting never waits on it. */
+    /**
+     * Ghand Sheckan: how long the smart connect waits for the subscriptions' update at most. The
+     * update itself is a blocking download that cannot be cut short, so it goes on in the background
+     * when this passes, and connecting does not wait on it, see [smartConnect].
+     */
     private val smartSubUpdateTimeoutMs = 10_000L
+
+    /** Ghand Sheckan: a connect does not fetch the subscriptions again when an update ran within this long. */
+    private val connectSubUpdateMinGapMs = 60_000L
 
     /** The subscriptions update on their own at most once in this long, see [maybeAutoUpdateSubscriptions]. */
     private val autoSubUpdateMinIntervalMs = 15 * 60 * 1000L
@@ -1159,43 +1169,47 @@ class MainViewModel(
     // ---------- Ghand Sheckan: smart connect ----------
     /**
      * Connects the smart way: first the subscriptions are updated, then every server of the group
-     * is tested, the fastest one is selected, and only then the screen is asked to start the
-     * service, its permission flow and all. Every step goes on to the next when it fails, so a
-     * subscription the network refuses still connects, to the fastest of what is there.
+     * is measured for its real delay, the test URL fetched through each one, the fastest one is
+     * selected, and only then the screen is asked to start the service, its permission flow and
+     * all. Every step is bounded and goes on to the next when it fails or runs long, so a
+     * subscription the network refuses still connects, to the fastest of the servers that answered.
+     *
+     * The delay is measured through each server, never by a bare TCP connect: a server whose port
+     * answers but whose tunnel is blocked fails the measurement and is never selected, and the
+     * number the screen shows is the delay the connection will have.
      */
     private fun smartConnect() {
         if (_smartConnectPhase.value != SmartConnectPhase.Idle) return
         viewModelScope.launch {
             try {
-                // 1) The subscriptions, so the group holds what the server shares now. A slow one
-                // is skipped after ten seconds, Ghand Sheckan: connecting never waits on it.
-                _smartConnectPhase.value = SmartConnectPhase.UpdatingSubscriptions
-                try {
-                    withTimeoutOrNull(smartSubUpdateTimeoutMs) {
-                        withContext(ioDispatcher) { AngConfigManager.updateConfigViaSubAll() }
-                    } ?: LogUtil.w(AppConfig.TAG, "SmartConnect: subscription update passed its timeout, skipped")
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (e: Exception) {
-                    LogUtil.e(AppConfig.TAG, "SmartConnect: subscription update failed, connecting anyway", e)
+                // 1) The subscriptions, so the group holds what the server shares now. The download
+                // cannot be interrupted, so the flow waits for its job at most ten seconds and goes
+                // on while it finishes in the background.
+                val update = updateSubscriptions(connectSubUpdateMinGapMs)
+                if (update != null) {
+                    _smartConnectPhase.value = SmartConnectPhase.UpdatingSubscriptions
+                    val finished = withTimeoutOrNull(smartSubUpdateTimeoutMs) { update.join() }
+                    if (finished == null) {
+                        LogUtil.w(AppConfig.TAG, "SmartConnect: subscription update passed its timeout, connecting meanwhile")
+                    }
                 }
                 setupGroupTab(forceRefresh = true)?.join()
                 refreshSelectedGuid()
 
-                // 2) The servers, so the fastest one is known.
+                // 2) The servers, measured through each one, so the fastest working one is known.
                 if (currentServers().isNotEmpty()) {
                     _smartConnectPhase.value = SmartConnectPhase.TestingServers
                     val done = CompletableDeferred<Unit>()
                     smartConnectTestDone = done
-                    testAllRealPing(onlyTcp = true)
+                    testAllRealPing(onlyTcp = false)
                     val finished = withTimeoutOrNull(smartConnectTestTimeoutMs) { done.await() }
                     smartConnectTestDone = null
                     if (finished == null) {
-                        LogUtil.w(AppConfig.TAG, "SmartConnect: testing timed out, connecting with what is known")
-                        cancelAllPing()
-                    } else {
-                        selectFastestServer()
+                        LogUtil.w(AppConfig.TAG, "SmartConnect: the test passed its deadline, going on with what answered")
+                        // The rest of the test would hold the start of the core up, see CoreServiceManager.
+                        cancelAllPingService()
                     }
+                    selectFastestServer()
                 }
 
                 // 3) The screen starts the service, the VPN permission flow and all.
@@ -1212,19 +1226,26 @@ class MainViewModel(
         }
     }
 
-    /** Selects the fastest server of the shown group, one a finished test measured; keeps the selection when none answered. */
-    private fun selectFastestServer() {
+    /**
+     * Selects the fastest server of the shown group among the ones the test measured, the results
+     * not yet on screen included. The selection stays when no server answered, and when the fastest
+     * one is no longer stored, as after a subscription update that finished during the test.
+     */
+    private suspend fun selectFastestServer() {
         val groupId = uiState.value.selectedGroupId
-        val best = mutableServerGroupState(groupId).value.servers
-            .mapNotNull { server -> server.testDelayMillis.takeIf { it > 0 }?.let { delay -> server.guid to delay } }
-            .minByOrNull { it.second }
-            ?: run {
-                toast(R.string.toast_no_server_reachable)
-                return
-            }
-        if (best.first != uiState.value.selectedGuid) {
-            updateSelectedGuid(best.first)
+        val measured = mutableServerGroupState(groupId).value.servers.associate { it.guid to it.testDelayMillis } +
+            pendingTestResults.toMap()
+        val best = SmartConnectPolicy.fastest(measured)
+        if (best == null) {
+            LogUtil.i(AppConfig.TAG, "SmartConnect: no server answered in time, keeping the selection")
+            return
         }
+        if (best == uiState.value.selectedGuid) return
+        if (withContext(ioDispatcher) { decodeServerConfig(best) } == null) {
+            LogUtil.i(AppConfig.TAG, "SmartConnect: the fastest server is no longer stored, keeping the selection")
+            return
+        }
+        updateSelectedGuid(best)
     }
 
     /** Ghand Sheckan: the smart connect went through; the screen has asked the service to start. */
@@ -1238,22 +1259,26 @@ class MainViewModel(
      * subscription is there to update.
      */
     private fun maybeAutoUpdateSubscriptions() {
+        updateSubscriptions(autoSubUpdateMinIntervalMs)
+    }
+
+    /**
+     * Ghand Sheckan: updates the subscriptions in the background when the last update is at least
+     * [minGapMs] old, and returns the job of the update, null when none was due. Nothing waits on
+     * the job unless it chooses to; the smart connect at most [smartSubUpdateTimeoutMs], see
+     * [smartConnect].
+     */
+    private fun updateSubscriptions(minGapMs: Long): Job? {
         val now = System.currentTimeMillis()
-        if (now - dataSource.getLastAutoSubUpdate() < autoSubUpdateMinIntervalMs) return
-        viewModelScope.launch(ioDispatcher) {
+        if (!SmartConnectPolicy.updateDue(now, dataSource.getLastAutoSubUpdate(), minGapMs)) return null
+        // Stored before the update starts, so a second caller in the same moment finds it due no longer.
+        dataSource.setLastAutoSubUpdate(now)
+        return viewModelScope.launch(ioDispatcher) {
             val hasSubscription = dataSource.getSubscriptions()
                 .any { it.guid.isNotEmpty() && it.subscription.url.isNotEmpty() }
             if (!hasSubscription) return@launch
-            dataSource.setLastAutoSubUpdate(now)
-            // Ghand Sheckan: the open-time update gets the same ten-second cap as the connect flow.
-            val result = withTimeoutOrNull(smartSubUpdateTimeoutMs) {
-                AngConfigManager.updateConfigViaSubAll()
-            }
-            if (result == null) {
-                LogUtil.w(AppConfig.TAG, "Auto subscription update passed its timeout, skipped")
-            } else {
-                com.v2ray.ang.helper.MessageHelper.sendMsg2UI(app, AppConfig.MSG_SERVERS_CHANGED, "")
-            }
+            AngConfigManager.updateConfigViaSubAll()
+            com.v2ray.ang.helper.MessageHelper.sendMsg2UI(app, AppConfig.MSG_SERVERS_CHANGED, "")
         }
     }
 

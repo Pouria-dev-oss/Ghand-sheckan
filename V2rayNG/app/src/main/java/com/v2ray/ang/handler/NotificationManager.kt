@@ -267,23 +267,34 @@ object NotificationManager {
         var directUplink = 0L
         var directDownlink = 0L
 
-        CoreServiceManager.queryAllOutboundTrafficStats().forEach { stat ->
-            when {
-                // PattNG: the Aether core's tunnel, the traffic of the outbound that dials it a second time.
-                stat.tag == AppConfig.TAG_EXIT_NODE -> Unit
+        // Ghand Sheckan: every reading of the counters resets them. While the per-second sampler runs,
+        // see LiveSpeedManager, it is the one reader, and the notification shows what it read since this
+        // round's last one; a second reader here would take bytes from the screen's speeds.
+        val sampled = LiveSpeedManager.drainForNotification()
+        if (sampled != null) {
+            proxyUplink = sampled.proxyUplink
+            proxyDownlink = sampled.proxyDownlink
+            directUplink = sampled.directUplink
+            directDownlink = sampled.directDownlink
+        } else {
+            CoreServiceManager.queryAllOutboundTrafficStats().forEach { stat ->
+                when {
+                    // PattNG: the Aether core's tunnel, the traffic of the outbound that dials it a second time.
+                    stat.tag == AppConfig.TAG_EXIT_NODE -> Unit
 
-                stat.tag == AppConfig.TAG_DIRECT -> {
-                    when (stat.direction) {
-                        AppConfig.UPLINK -> directUplink += stat.value
-                        AppConfig.DOWNLINK -> directDownlink += stat.value
+                    stat.tag == AppConfig.TAG_DIRECT -> {
+                        when (stat.direction) {
+                            AppConfig.UPLINK -> directUplink += stat.value
+                            AppConfig.DOWNLINK -> directDownlink += stat.value
+                        }
                     }
-                }
 
-                // Accumulate stats for all proxy outbounds (including custom subscription tags)
-                stat.tag != AppConfig.TAG_BLOCKED -> {
-                    when (stat.direction) {
-                        AppConfig.UPLINK -> proxyUplink += stat.value
-                        AppConfig.DOWNLINK -> proxyDownlink += stat.value
+                    // Accumulate stats for all proxy outbounds (including custom subscription tags)
+                    stat.tag != AppConfig.TAG_BLOCKED -> {
+                        when (stat.direction) {
+                            AppConfig.UPLINK -> proxyUplink += stat.value
+                            AppConfig.DOWNLINK -> proxyDownlink += stat.value
+                        }
                     }
                 }
             }

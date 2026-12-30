@@ -26,8 +26,8 @@ android {
         // Ghand Sheckan: matches upstream v2rayNG, so phones on Android 7 and 8 install too.
         minSdk = 24
         targetSdk = 37
-        versionCode = 773
-        versionName = providers.gradleProperty("pattngVersion").orNull?.takeIf { it.isNotBlank() } ?: "1.13"
+        versionCode = 774
+        versionName = providers.gradleProperty("pattngVersion").orNull?.takeIf { it.isNotBlank() } ?: "1.14"
 
         val abiFilterList = providers.gradleProperty("ABI_FILTERS").orNull?.split(';')
         splits {

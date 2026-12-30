@@ -477,7 +477,6 @@
     <string name="connection_smart_updating_subscriptions">Updating subscriptions…</string>
     <string name="connection_smart_testing_servers">Finding the fastest server…</string>
     <string name="connection_smart_starting">Starting with the fastest server…</string>
-    <string name="toast_no_server_reachable">No server reachable; the selected one will be tried.</string>
 
     <!-- Ghand Sheckan: the Hiddify-like home -->
     <string name="tab_home">Home</string>

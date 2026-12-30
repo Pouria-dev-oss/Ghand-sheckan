@@ -302,19 +302,26 @@ internal fun ServerSelectorCard(
     }
 }
 
-/** The green latency pill with its signal bars; the color tells the quality before the number does. */
+/**
+ * The latency pill with its signal bars; the color tells the quality before the number does. The
+ * number is the delay the server was last measured at through its own tunnel, so the grades are
+ * those of a proxy's delay: good under 300 ms, usable to 1200, poor beyond. A server that failed
+ * its measurement reads as failed, apart from one never measured.
+ */
 @Composable
 private fun PingPill(ping: Long) {
     val color = when {
+        ping < 0 -> Color(0xFFF43F5E)
         ping <= 0 -> GhandGlass.TextDim
-        ping < 300 -> GhandGlass.NeonGreen
-        ping < 800 -> GhandGlass.Gold
+        ping < 700 -> GhandGlass.NeonGreen
+        ping < 1200 -> GhandGlass.Gold
         else -> Color(0xFFF43F5E)
     }
     val filled = when {
         ping <= 0 -> 0
         ping < 300 -> 4
-        ping < 800 -> 3
+        ping < 700 -> 3
+        ping < 1200 -> 2
         else -> 1
     }
     Row(
@@ -337,7 +344,11 @@ private fun PingPill(ping: Long) {
         }
         Spacer(Modifier.width(8.dp))
         Text(
-            text = if (ping > 0) "$ping ms" else "—",
+            text = when {
+                ping > 0 -> "$ping ms"
+                ping < 0 -> "✕"
+                else -> "—"
+            },
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = color

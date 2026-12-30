@@ -28,6 +28,32 @@ class TrafficSpeedCalculatorTest {
     }
 
     @Test
+    fun `a reading splits into proxy and direct bytes as the speed notification shows them`() {
+        val stats = listOf(
+            OutboundTrafficStat(tag = "proxy", direction = AppConfig.UPLINK, value = 100),
+            OutboundTrafficStat(tag = "proxy", direction = AppConfig.DOWNLINK, value = 700),
+            OutboundTrafficStat(tag = AppConfig.TAG_DIRECT, direction = AppConfig.UPLINK, value = 20),
+            OutboundTrafficStat(tag = AppConfig.TAG_DIRECT, direction = AppConfig.DOWNLINK, value = 30),
+            OutboundTrafficStat(tag = AppConfig.TAG_EXIT_NODE, direction = AppConfig.DOWNLINK, value = 5_000),
+            OutboundTrafficStat(tag = AppConfig.TAG_BLOCKED, direction = AppConfig.DOWNLINK, value = 5_000),
+        )
+        val totals = TrafficSpeedCalculator.split(stats)
+        assertEquals(TrafficSpeedCalculator.Totals(proxyUplink = 100, proxyDownlink = 700, directUplink = 20, directDownlink = 30), totals)
+    }
+
+    @Test
+    fun `readings add up for the notification and turn into speeds per second`() {
+        val first = TrafficSpeedCalculator.Totals(proxyUplink = 100, proxyDownlink = 300)
+        val second = TrafficSpeedCalculator.Totals(directDownlink = 100)
+        val sum = first + second
+        assertEquals(300, sum.proxyDownlink)
+        assertEquals(100, sum.directDownlink)
+        val speed = TrafficSpeedCalculator.fromTotals(sum, seconds = 2.0)
+        assertEquals(200, speed.downBytesPerSecond)
+        assertEquals(50, speed.upBytesPerSecond)
+    }
+
+    @Test
     fun `megabits per second and the on-screen text`() {
         assertEquals(8.0, TrafficSpeedCalculator.mbps(1_000_000), 1e-9)
         assertEquals("—", TrafficSpeedCalculator.format(0))

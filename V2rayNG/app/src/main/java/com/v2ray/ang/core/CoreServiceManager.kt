@@ -79,6 +79,12 @@ object CoreServiceManager {
 
     private val connectionTestScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /**
+     * Ghand Sheckan: holds the core's delay measurements one at a time, the screen's own test and the
+     * periodic check of SmartSwitchManager, so two never overlap on the running core.
+     */
+    private val delayMeasureLock = Any()
+
     /** Owns the Aether warm-up wait; cancelled on every start and stop so a stale wait cannot report. */
     private val aetherScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var aetherWarmUpJob: Job? = null
@@ -709,7 +715,7 @@ object CoreServiceManager {
             var errorStr = ""
 
             try {
-                time = coreController.measureDelay(SettingsManager.getDelayTestUrl())
+                time = measureDelayLocked(SettingsManager.getDelayTestUrl())
             } catch (e: Exception) {
                 LogUtil.e(AppConfig.TAG, "StartCore-Manager: Failed to measure delay", e)
                 errorStr = e.message?.substringAfter("\":").orEmpty()
@@ -717,7 +723,7 @@ object CoreServiceManager {
             if (time == -1L) {
                 ensureActive()
                 try {
-                    time = coreController.measureDelay(SettingsManager.getDelayTestUrl(true))
+                    time = measureDelayLocked(SettingsManager.getDelayTestUrl(true))
                 } catch (e: Exception) {
                     LogUtil.e(AppConfig.TAG, "StartCore-Manager: Failed to measure delay", e)
                     errorStr = e.message?.substringAfter("\":").orEmpty()
@@ -763,6 +769,35 @@ object CoreServiceManager {
         }.invokeOnCompletion { cause ->
             if (cause is CancellationException) {
                 MessageHelper.sendMsg2UI(service, AppConfig.MSG_MEASURE_DELAY_CANCEL, "", requestId)
+            }
+        }
+    }
+
+    /** One delay measurement through the running core, one caller at a time, see [delayMeasureLock]. */
+    private fun measureDelayLocked(url: String): Long = synchronized(delayMeasureLock) {
+        coreController.measureDelay(url)
+    }
+
+    /**
+     * Ghand Sheckan: whether the running tunnel answers, the delay of fetching the test URL through
+     * the core as the screen's own test measures it, for the periodic check of
+     * com.v2ray.ang.handler.SmartSwitchManager.
+     *
+     * @return The delay in milliseconds when the tunnel answered; negative when it did not, the test
+     * URL's fallback included; null while nothing can be said: no core, a reload under way, or an
+     * Aether session still warming up. Meant for the caller's coroutine, off the service's main thread.
+     */
+    suspend fun measureRunningDelay(): Long? {
+        if (!isRunning() || isReloading) return null
+        // The same budget every other profile's probe gets: a session still connecting is not a dead tunnel.
+        if (currentAether != null && !AetherCoreManager.awaitListening(AetherDelayTester.TEST_BUDGET_MS)) return null
+        return withContext(Dispatchers.IO) {
+            try {
+                val first = measureDelayLocked(SettingsManager.getDelayTestUrl())
+                if (first >= 0L) first else measureDelayLocked(SettingsManager.getDelayTestUrl(true))
+            } catch (e: Exception) {
+                LogUtil.e(AppConfig.TAG, "StartCore-Manager: the running tunnel's delay could not be measured", e)
+                -1L
             }
         }
     }
