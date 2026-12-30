@@ -180,7 +180,7 @@ fun MainHomeTab(
                     .padding(bottom = 22.dp)
             )
             TestSpeedPill(
-                text = stringResource(R.string.telemetry_test_speed),
+                text = "LIVE TRAFFIC",
                 onClick = onTestSpeed,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
