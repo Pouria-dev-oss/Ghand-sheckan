@@ -1,4 +1,4 @@
-# PattNG
+# Ghand Sheckan
 
 **v2rayNG fork for Iranians**
 
@@ -12,6 +12,6 @@
 
 `TON (TON)`: UQAc-mZB3y7uxWHKiMmq0ORZEYgycWDWZ4V1k73HsXvTJx-i
 
-ID: @patterniha
+ID: @H1TLERW
 
-Telegram Channel: https://t.me/patt_channel_x
+Telegram Channel: https://t.me/H1TLERW
