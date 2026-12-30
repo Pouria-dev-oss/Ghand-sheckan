@@ -38,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -414,6 +415,7 @@ private fun GlassIconButton(iconRes: Int, label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(46.dp)
+            .shadow(14.dp, RoundedCornerShape(17.dp), clip = false)
             .background(
                 Brush.linearGradient(
                     listOf(
@@ -458,6 +460,7 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp)
+                    .shadow(20.dp, RoundedCornerShape(999.dp), clip = false)
                     .background(
                         Brush.verticalGradient(
                             listOf(
