@@ -20,11 +20,14 @@ android {
     ndkVersion = providers.gradleProperty("NDK_VERSION").getOrElse("30.0.16248370")
 
     defaultConfig {
-        applicationId = "com.patterniha.pattng"
-        minSdk = 29
+        // Ghand Sheckan: its own package, so a rebrand installs beside the app it came from, and a
+        // signature the old one never conflicts with.
+        applicationId = "com.ghandsheckan.app"
+        // Ghand Sheckan: matches upstream v2rayNG, so phones on Android 7 and 8 install too.
+        minSdk = 24
         targetSdk = 37
-        versionCode = 769
-        versionName = providers.gradleProperty("pattngVersion").orNull?.takeIf { it.isNotBlank() } ?: "1.0.0"
+        versionCode = 770
+        versionName = providers.gradleProperty("pattngVersion").orNull?.takeIf { it.isNotBlank() } ?: "1.10"
 
         val abiFilterList = providers.gradleProperty("ABI_FILTERS").orNull?.split(';')
         splits {
@@ -66,6 +69,12 @@ android {
         }
         create("playstore") {
             dimension = "distribution"
+        }
+        // Ghand Sheckan: the TV build, with its own package and the leanback launcher, so a TV box
+        // installs it beside nothing else and the remote-driven screen is the one it opens.
+        create("tv") {
+            dimension = "distribution"
+            applicationIdSuffix = ".tv"
         }
     }
 
@@ -133,7 +142,12 @@ kotlin {
 androidComponents {
     onVariants { variant ->
         val isFdroid = variant.productFlavors.any { it.first == "distribution" && it.second == "fdroid" }
-        val distribution = if (isFdroid) "F-Droid" else "Play Store"
+        val isTv = variant.productFlavors.any { it.first == "distribution" && it.second == "tv" }
+        val distribution = when {
+            isFdroid -> "F-Droid"
+            isTv -> "Android TV"
+            else -> "Play Store"
+        }
         checkNotNull(variant.buildConfigFields) { "BuildConfig must be enabled for ${variant.name}" }.put(
             "DISTRIBUTION",
             BuildConfigField("String", "\"$distribution\"", null)
@@ -148,16 +162,23 @@ androidComponents {
             output.outputFileName.set(output.versionName.map { versionName ->
                 // PattNG: GitHub lists a release's files by name, and a version starts with a digit, which sorts
                 // before "fdroid": the F-Droid files come after the others. The app's update check finds its file
-                // by "fdroid" and the ABI anywhere in the name, see UpdateCheckerManager.getDownloadUrl.
-                if (isFdroid) "GhandSheckan_fdroid_${versionName}_${abi}.apk" else "GhandSheckan_${versionName}_${abi}.apk"
+                // by its distribution marker and the ABI anywhere in the name, see UpdateCheckerManager.getDownloadUrl.
+                when {
+                    isFdroid -> "GhandSheckan_fdroid_${versionName}_${abi}.apk"
+                    isTv -> "GhandSheckan_tv_${versionName}_${abi}.apk"
+                    else -> "GhandSheckan_${versionName}_${abi}.apk"
+                }
             })
 
             val abiVersionCode = abiVersionCodes[abi] ?: return@forEach
             val baseVersionCode = output.versionCode.get()
-            // Preserve the published version-code ranges for in-place updates.
+            // Preserve the published version-code ranges for in-place updates; the TV range is its own.
             output.versionCode.set(
-                if (isFdroid) 5_000_000 + 100 * baseVersionCode + abiVersionCode
-                else 4_000_000 + baseVersionCode
+                when {
+                    isFdroid -> 5_000_000 + 100 * baseVersionCode + abiVersionCode
+                    isTv -> 6_000_000 + 100 * baseVersionCode + abiVersionCode
+                    else -> 4_000_000 + baseVersionCode
+                }
             )
         }
     }

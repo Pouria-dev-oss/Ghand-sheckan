@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -8,11 +9,12 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +37,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,11 +49,14 @@ import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 
 /** Ghand Sheckan brand gradients: the button rests blue, works amber, runs green. */
-private val GhandIdleGradient = Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)))
-private val GhandWorkingGradient = Brush.linearGradient(listOf(Color(0xFFF59E0B), Color(0xFFD97706)))
-private val GhandConnectedGradient = Brush.linearGradient(listOf(Color(0xFF22C55E), Color(0xFF15803D)))
+private const val GHAND_IDLE_TOP = 0xFF3B82F6
+private const val GHAND_IDLE_BOTTOM = 0xFF1D4ED8
+private const val GHAND_WORK_TOP = 0xFFF59E0B
+private const val GHAND_WORK_BOTTOM = 0xFFD97706
+private const val GHAND_RUN_TOP = 0xFF22C55E
+private const val GHAND_RUN_BOTTOM = 0xFF15803D
 
-private val BUTTON_SIZE = 200.dp
+private val BUTTON_SIZE = 210.dp
 private const val TEXT_MAX_SP = 18f
 
 /**
@@ -56,8 +64,8 @@ private const val TEXT_MAX_SP = 18f
  * anyone connects with a single touch; the server it uses, and its delay, sit in a chip above it,
  * and the server list and every setting stay one tap away in their own tabs.
  *
- * While the smart connect updates the subscriptions or tests the servers, the button pulses inside
- * a spinning ring; connected, it rests green.
+ * The state changes are animated: the button color melts from blue to amber to green, the working
+ * state pulses inside a spinning ring, and the connected state breathes a soft green halo.
  */
 @Composable
 fun MainHomeTab(
@@ -72,6 +80,7 @@ fun MainHomeTab(
     modifier: Modifier = Modifier
 ) {
     val busy = isTesting && !isRunning
+    val haptics = LocalHapticFeedback.current
 
     val infiniteTransition = rememberInfiniteTransition(label = "homePulse")
     val pulse by infiniteTransition.animateFloat(
@@ -82,6 +91,44 @@ fun MainHomeTab(
             repeatMode = RepeatMode.Reverse
         ),
         label = "homePulseScale"
+    )
+    val haloAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.22f,
+        targetValue = if (isRunning) 0.45f else 0.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1600, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "homeHalo"
+    )
+
+    // The two gradient colors melt into the next state instead of snapping.
+    val topColor by animateColorAsState(
+        targetValue = when {
+            isRunning -> Color(GHAND_RUN_TOP)
+            busy -> Color(GHAND_WORK_TOP)
+            else -> Color(GHAND_IDLE_TOP)
+        },
+        animationSpec = tween(durationMillis = 450),
+        label = "buttonTop"
+    )
+    val bottomColor by animateColorAsState(
+        targetValue = when {
+            isRunning -> Color(GHAND_RUN_BOTTOM)
+            busy -> Color(GHAND_WORK_BOTTOM)
+            else -> Color(GHAND_IDLE_BOTTOM)
+        },
+        animationSpec = tween(durationMillis = 450),
+        label = "buttonBottom"
+    )
+    val haloColor by animateColorAsState(
+        targetValue = when {
+            isRunning -> Color(GHAND_RUN_TOP)
+            busy -> Color(GHAND_WORK_TOP)
+            else -> Color(GHAND_IDLE_TOP)
+        },
+        animationSpec = tween(durationMillis = 450),
+        label = "haloColor"
     )
 
     Box(
@@ -100,12 +147,20 @@ fun MainHomeTab(
                     shadowElevation = 2.dp,
                     modifier = Modifier.clickable(onClick = onChangeServer)
                 ) {
-                    Box(
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .padding(horizontal = 6.dp, vertical = 6.dp)
-                            .widthIn(max = 320.dp),
-                        contentAlignment = Alignment.Center
+                            .padding(horizontal = 8.dp, vertical = 8.dp)
+                            .widthIn(max = 340.dp)
                     ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_server_24dp),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .size(18.dp)
+                        )
                         Text(
                             text = selectedServerName,
                             style = MaterialTheme.typography.bodyMedium,
@@ -113,22 +168,21 @@ fun MainHomeTab(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
-                                .align(Alignment.CenterStart)
-                                .padding(start = 16.dp, end = if (selectedServerDelay > 0) 64.dp else 16.dp)
+                                .padding(start = 8.dp, end = 10.dp)
+                                .weight(1f, fill = false)
                         )
                         if (selectedServerDelay > 0) {
                             val badgeColor = when {
-                                selectedServerDelay < 300 -> MaterialTheme.colorScheme.tertiary
-                                selectedServerDelay < 800 -> MaterialTheme.colorScheme.secondary
-                                else -> MaterialTheme.colorScheme.error
+                                selectedServerDelay < 300 -> Color(0xFF10B981)
+                                selectedServerDelay < 800 -> Color(0xFFF59E0B)
+                                else -> Color(0xFFF43F5E)
                             }
                             Text(
                                 text = stringResource(R.string.server_test_delay_value, selectedServerDelay),
                                 style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 color = badgeColor,
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .padding(end = 4.dp)
+                                modifier = Modifier.padding(end = 6.dp)
                             )
                         }
                     }
@@ -148,15 +202,24 @@ fun MainHomeTab(
             Spacer(Modifier.height(28.dp))
 
             Box(contentAlignment = Alignment.Center) {
+                // The connected halo: a soft, breathing ring of the same color.
+                Box(
+                    modifier = Modifier
+                        .size(BUTTON_SIZE + 44.dp)
+                        .graphicsLayer { alpha = haloAlpha }
+                        .clip(CircleShape)
+                        .background(haloColor)
+                )
                 if (busy) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(BUTTON_SIZE + 16.dp),
+                        modifier = Modifier.size(BUTTON_SIZE + 18.dp),
                         strokeWidth = 4.dp,
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = Color.Transparent
                     )
                 }
                 // The connect button itself: one touch, the whole smart flow runs behind it.
+                val interaction = remember { MutableInteractionSource() }
                 Box(
                     modifier = Modifier
                         .size(BUTTON_SIZE)
@@ -164,16 +227,16 @@ fun MainHomeTab(
                             scaleX = pulse
                             scaleY = pulse
                         }
-                        .shadow(elevation = 16.dp, shape = CircleShape, clip = false)
+                        .shadow(elevation = 18.dp, shape = CircleShape, clip = false)
                         .clip(CircleShape)
-                        .background(
-                            when {
-                                isRunning -> GhandConnectedGradient
-                                busy -> GhandWorkingGradient
-                                else -> GhandIdleGradient
-                            }
-                        )
-                        .clickable(onClick = onConnectToggle),
+                        .background(Brush.linearGradient(listOf(topColor, bottomColor)))
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null
+                        ) {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onConnectToggle()
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -183,7 +246,7 @@ fun MainHomeTab(
                             if (isRunning) R.string.acc_stop else R.string.acc_start
                         ),
                         tint = Color.White,
-                        modifier = Modifier.size(72.dp)
+                        modifier = Modifier.size(76.dp)
                     )
                 }
             }
@@ -199,7 +262,11 @@ fun MainHomeTab(
                     lineHeight = (TEXT_MAX_SP * 1.3f).sp
                 ),
                 textAlign = TextAlign.Center,
-                color = if (isRunning) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
+                color = when {
+                    isRunning -> MaterialTheme.colorScheme.tertiary
+                    busy -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 32.dp)

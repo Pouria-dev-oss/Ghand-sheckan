@@ -92,15 +92,22 @@ object UpdateCheckerManager {
 
     private fun getDownloadUrl(release: GitHubRelease, abi: String): String {
         val fDroid = "fdroid"
+        // Ghand Sheckan: the TV files carry "_tv_" in their names, so each distribution finds its own APK.
+        val tv = "_tv_"
 
         val assetsByAbi = release.assets.filter {
             (it.name.contains(abi, true))
         }
 
-        val asset = if (BuildConfig.APPLICATION_ID.contains(fDroid, ignoreCase = true)) {
-            assetsByAbi.firstOrNull { it.name.contains(fDroid) }
-        } else {
-            assetsByAbi.firstOrNull { !it.name.contains(fDroid) }
+        val asset = when {
+            BuildConfig.APPLICATION_ID.endsWith(".fdroid") ->
+                assetsByAbi.firstOrNull { it.name.contains(fDroid) }
+
+            BuildConfig.APPLICATION_ID.endsWith(".tv") ->
+                assetsByAbi.firstOrNull { it.name.contains(tv) }
+
+            else ->
+                assetsByAbi.firstOrNull { !it.name.contains(fDroid) && !it.name.contains(tv) }
         }
 
         return asset?.browserDownloadUrl

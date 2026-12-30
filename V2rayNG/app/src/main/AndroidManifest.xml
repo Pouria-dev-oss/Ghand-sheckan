@@ -3,6 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="MissingLeanbackLauncher">
 
+    <!-- Ghand Sheckan: the Xray core AAR declares minSdk 29, but its Go runtime runs on older
+         Androids too, the way upstream v2rayNG ships it on Android 7; this override lets the app
+         install below 29. Reevaluate if the core ever fails on an Android below 29. -->
+    <uses-sdk tools:overrideLibrary="go.libv2ray.gojni" />
+
     <supports-screens
         android:anyDensity="true"
         android:largeScreens="true"
