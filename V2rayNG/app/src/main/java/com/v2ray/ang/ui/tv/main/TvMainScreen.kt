@@ -35,6 +35,7 @@ import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainStatus
 import com.v2ray.ang.ui.mobile.main.component.MainDestination
+import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 import com.v2ray.ang.ui.tv.compose.rememberDpadFocusTargets
 import com.v2ray.ang.ui.tv.compose.rememberLazyDpadFocus
 import com.v2ray.ang.ui.tv.compose.requestFocusWhenReady
@@ -209,6 +210,7 @@ internal fun TvMainScreen(
             onNavigate = onNavigate
         ) {
             Scaffold(
+                containerColor = GhandGlass.CanvasTop,
                 contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
                 topBar = {
                     TvMainTopBar(
