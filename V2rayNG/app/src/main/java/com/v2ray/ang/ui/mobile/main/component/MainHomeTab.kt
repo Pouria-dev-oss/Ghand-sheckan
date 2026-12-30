@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -102,11 +103,16 @@ fun MainHomeTab(
     telemetry: HomeTelemetry,
     modifier: Modifier = Modifier
 ) {
-    val accent = when {
+    val targetAccent = when {
         heroState.connected -> GhandGlass.NeonGreen
         heroState.busy -> GhandGlass.Gold
         else -> GhandGlass.Cyan
     }
+    val accent by animateColorAsState(
+        targetValue = targetAccent,
+        animationSpec = tween(durationMillis = 650),
+        label = "connectionAccent"
+    )
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
