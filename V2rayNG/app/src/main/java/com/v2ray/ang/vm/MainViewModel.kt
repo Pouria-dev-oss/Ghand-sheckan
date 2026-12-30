@@ -221,7 +221,7 @@ class MainViewModel(
      * update itself is a blocking download that cannot be cut short, so it goes on in the background
      * when this passes, and connecting does not wait on it, see [smartConnect].
      */
-    private val smartSubUpdateTimeoutMs = 10_000L
+    private val smartSubUpdateTimeoutMs = 3_000L
 
     /** Ghand Sheckan: a connect does not fetch the subscriptions again when an update ran within this long. */
     private val connectSubUpdateMinGapMs = 60_000L
@@ -1183,7 +1183,7 @@ class MainViewModel(
         viewModelScope.launch {
             try {
                 // 1) The subscriptions, so the group holds what the server shares now. The download
-                // cannot be interrupted, so the flow waits for its job at most ten seconds and goes
+                // cannot be interrupted, so the flow waits for its job at most three seconds and goes
                 // on while it finishes in the background.
                 val update = updateSubscriptions(connectSubUpdateMinGapMs)
                 if (update != null) {
