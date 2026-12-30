@@ -153,8 +153,6 @@ fun MainScreen(
     // The live numbers of the telemetry card: the core's speeds from the daemon, once a second,
     // and the ping the last test measured; the download's recent samples draw the sparkline.
     val liveSpeed by mainViewModel.liveSpeed.collectAsStateWithLifecycle()
-    val speedTestPhase by mainViewModel.speedTestPhase.collectAsStateWithLifecycle()
-    val speedTestHistory by mainViewModel.speedTestHistory.collectAsStateWithLifecycle()
     val downloadHistory = remember { androidx.compose.runtime.mutableStateListOf<Long>() }
     LaunchedEffect(liveSpeed.downBytesPerSecond) {
         val sample = liveSpeed.downBytesPerSecond
@@ -163,15 +161,13 @@ fun MainScreen(
             while (downloadHistory.size > PING_HISTORY_MAX) downloadHistory.removeAt(0)
         }
     }
-    val speedTestRunning = speedTestPhase is com.v2ray.ang.handler.SpeedTestManager.Phase.Downloading ||
-            speedTestPhase is com.v2ray.ang.handler.SpeedTestManager.Phase.Uploading
     val telemetry = HomeTelemetry(
         downloadBytesPerSecond = liveSpeed.downBytesPerSecond,
         uploadBytesPerSecond = liveSpeed.upBytesPerSecond,
         pingMillis = selectedServerDelay,
         protocol = selectedServerType,
         downloadHistory = downloadHistory.toList(),
-        testing = isTesting || speedTestRunning
+        testing = isTesting
     )
 
     // What the hero says: the smart connect narrates its steps, the service status otherwise.
@@ -295,7 +291,6 @@ fun MainScreen(
                         onConnectToggle = { onAction(MainAction.ToggleService) },
                         onTestSpeed = {
                             selectedTab = TAB_SPEED
-                            mainViewModel.startSpeedTest()
                         },
                         telemetry = telemetry
                     )
@@ -327,12 +322,10 @@ fun MainScreen(
                         }
                     )
                     TAB_SPEED -> MainSpeedTab(
-                        phase = speedTestPhase,
-                        history = speedTestHistory,
-                        onStart = { mainViewModel.startSpeedTest() },
-                        currentPingMs = selectedServerDelay,
-                        pingTesting = isTesting,
-                        onTestPing = { onAction(MainAction.TestCurrentServer) }
+                        downloadBytesPerSecond = liveSpeed.downBytesPerSecond,
+                        uploadBytesPerSecond = liveSpeed.upBytesPerSecond,
+                        pingMillis = selectedServerDelay,
+                        protocol = selectedServerType
                     )
                     else -> MainSettingsTab(
                         onNavigate = onNavigate,
