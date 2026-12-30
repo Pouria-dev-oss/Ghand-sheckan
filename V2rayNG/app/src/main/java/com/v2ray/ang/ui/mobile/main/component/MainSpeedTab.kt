@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,123 +52,156 @@ import com.v2ray.ang.R
 import com.v2ray.ang.handler.SpeedTestManager
 import java.util.Locale
 
-/**
- * Ghand Sheckan speed tab: a real throughput test. The gauge sweeps while the streams run, the
- * live number counts the bytes moved, and a finished run lands in the three columns and the
- * history below. The measurement goes over the tunnel when the VPN is up.
- */
 @Composable
 fun MainSpeedTab(
     phase: SpeedTestManager.Phase,
     history: List<SpeedTestManager.Phase.Done>,
     onStart: () -> Unit,
+    currentPingMs: Long,
+    pingTesting: Boolean,
+    onTestPing: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val running = phase is SpeedTestManager.Phase.Downloading || phase is SpeedTestManager.Phase.Uploading
-    val infinite = rememberInfiniteTransition(label = "gauge")
+    val infinite = rememberInfiniteTransition(label = "speedScreen")
     val sweep by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
-        label = "sweep"
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
+        label = "speedSweep"
     )
+    val done = phase as? SpeedTestManager.Phase.Done
+    val accent = when (phase) {
+        is SpeedTestManager.Phase.Downloading -> GhandGlass.NeonGreen
+        is SpeedTestManager.Phase.Uploading -> GhandGlass.Cyan
+        is SpeedTestManager.Phase.Failed -> Color(0xFFFF5875)
+        else -> GhandGlass.Cyan
+    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.speed_tab_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = GhandGlass.TextBright
-        )
-        Text(
-            text = stringResource(R.string.speed_tab_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = GhandGlass.TextDim,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
-        )
-        Spacer(Modifier.height(24.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f)) {
+                Text("NETWORK DIAGNOSTICS", color = GhandGlass.CyanSoft,
+                    style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.speed_tab_title), color = GhandGlass.TextBright,
+                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("Live connection performance", color = GhandGlass.TextDim,
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            Box(Modifier.size(52.dp).clip(CircleShape)
+                .background(GhandGlass.Cyan.copy(alpha = 0.12f))
+                .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.3f), CircleShape),
+                contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_gauge_24dp), null, tint = GhandGlass.CyanSoft,
+                    modifier = Modifier.size(27.dp))
+            }
+        }
+        Spacer(Modifier.height(18.dp))
 
-        SpeedGauge(phase = phase, sweep = if (running) sweep else 0f, running = running)
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF1A354A), Color(0xFF1B2941), Color(0xFF25233E))))
+                .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.24f), RoundedCornerShape(26.dp))
+                .padding(vertical = 22.dp, horizontal = 16.dp)
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    when (phase) {
+                        is SpeedTestManager.Phase.Downloading -> "DOWNLOADING"
+                        is SpeedTestManager.Phase.Uploading -> "UPLOADING"
+                        is SpeedTestManager.Phase.Done -> "TEST COMPLETE"
+                        is SpeedTestManager.Phase.Failed -> "TEST FAILED"
+                        else -> "READY TO TEST"
+                    },
+                    color = accent, style = MaterialTheme.typography.labelMedium,
+                    letterSpacing = 2.sp, fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(14.dp))
+                SpeedGauge(phase = phase, sweep = if (running) sweep else 0f, running = running)
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = when (phase) {
+                        is SpeedTestManager.Phase.Downloading -> stringResource(R.string.speed_tab_downloading)
+                        is SpeedTestManager.Phase.Uploading -> stringResource(R.string.speed_tab_uploading)
+                        is SpeedTestManager.Phase.Failed -> stringResource(R.string.speed_tab_failed)
+                        else -> stringResource(R.string.speed_tab_subtitle)
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = GhandGlass.TextDim,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
 
-        Spacer(Modifier.height(24.dp))
-
-        val done = phase as? SpeedTestManager.Phase.Done
-        ResultColumns(done)
-
-        Spacer(Modifier.height(20.dp))
-
-        when (phase) {
-            is SpeedTestManager.Phase.Failed -> Text(
-                text = stringResource(R.string.speed_tab_failed),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFF43F5E),
-                textAlign = TextAlign.Center
-            )
-            is SpeedTestManager.Phase.Downloading -> PhaseCaption(stringResource(R.string.speed_tab_downloading))
-            is SpeedTestManager.Phase.Uploading -> PhaseCaption(stringResource(R.string.speed_tab_uploading))
-            else -> Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+            ResultTile(stringResource(R.string.telemetry_download), done?.let { "${fmt(it.downloadMbps)} Mbps" } ?: "—",
+                GhandGlass.NeonGreen, R.drawable.ic_cloud_download_24dp, Modifier.weight(1f))
+            ResultTile(stringResource(R.string.telemetry_upload), done?.let { "${fmt(it.uploadMbps)} Mbps" } ?: "—",
+                GhandGlass.Cyan, R.drawable.ic_file_24dp, Modifier.weight(1f))
+            ResultTile(stringResource(R.string.telemetry_ping), currentPingMs.takeIf { it > 0 }?.let { "$it ms" }
+                ?: done?.let { "${it.pingMs} ms" } ?: "—",
+                GhandGlass.Gold, R.drawable.ic_stopwatch_24dp, Modifier.weight(1f))
         }
 
-        Spacer(Modifier.height(8.dp))
-
-        GoldPill(
-            text = stringResource(if (running) R.string.speed_tab_running else R.string.speed_tab_start),
+        Spacer(Modifier.height(16.dp))
+        ActionButton(
+            title = stringResource(if (running) R.string.speed_tab_running else R.string.speed_tab_start),
+            subtitle = "Measure download, upload and latency",
+            icon = "⚡",
+            accent = GhandGlass.Gold,
             enabled = !running,
-            onClick = onStart
+            onClick = onStart,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(10.dp))
+        ActionButton(
+            title = if (pingTesting) "CHECKING SERVER PING…" else "TEST SERVER PING",
+            subtitle = "Measure latency to the selected VPN server",
+            icon = "◉",
+            accent = GhandGlass.Cyan,
+            enabled = !pingTesting && !running,
+            onClick = onTestPing,
+            modifier = Modifier.fillMaxWidth()
         )
 
         if (history.isNotEmpty()) {
-            Spacer(Modifier.height(26.dp))
-            Text(
-                text = stringResource(R.string.speed_tab_history),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = GhandGlass.TextDim,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .glassPanel(RoundedCornerShape(GhandGlass.RadiusCard))
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                    history.forEach { run ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_gauge_24dp),
-                                contentDescription = null,
-                                tint = GhandGlass.Cyan,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Text(
-                                text = stringResource(
-                                    R.string.speed_tab_history_row,
-                                    fmt(run.downloadMbps), fmt(run.uploadMbps), run.pingMs
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = GhandGlass.TextBright
-                            )
+            Spacer(Modifier.height(24.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.speed_tab_history), color = GhandGlass.TextBright,
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                Text("LAST 8 TESTS", color = GhandGlass.TextDim, style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            Column(Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(20.dp), alpha = 0.62f)
+                .padding(horizontal = 14.dp, vertical = 6.dp)) {
+                history.forEachIndexed { index, run ->
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp)) {
+                        Box(Modifier.size(34.dp).clip(CircleShape)
+                            .background(GhandGlass.NeonGreen.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                            Text("✓", color = GhandGlass.NeonGreen, fontWeight = FontWeight.Bold)
                         }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("${fmt(run.downloadMbps)} Mbps ↓", color = GhandGlass.TextBright,
+                                fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("${fmt(run.uploadMbps)} Mbps ↑  •  ${run.pingMs} ms",
+                                color = GhandGlass.TextDim, style = MaterialTheme.typography.labelSmall)
+                        }
+                        Text("#${index + 1}", color = GhandGlass.TextDim, style = MaterialTheme.typography.labelSmall)
+                    }
+                    if (index != history.lastIndex) {
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(GhandGlass.Hairline))
                     }
                 }
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(22.dp))
     }
 }
 
@@ -175,122 +209,92 @@ private fun fmt(mbps: Double): String =
     if (mbps >= 100.0) mbps.toInt().toString() else String.format(Locale.US, "%.1f", mbps)
 
 @Composable
-private fun PhaseCaption(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = GhandGlass.Gold
-    )
-    Spacer(Modifier.height(20.dp))
-}
-
-/** The gauge: a dark disc, a sweeping arc while a phase runs, and the live number in the middle. */
-@Composable
 private fun SpeedGauge(phase: SpeedTestManager.Phase, sweep: Float, running: Boolean) {
     val accent = when (phase) {
         is SpeedTestManager.Phase.Downloading -> GhandGlass.NeonGreen
         is SpeedTestManager.Phase.Uploading -> GhandGlass.Cyan
-        is SpeedTestManager.Phase.Done -> GhandGlass.NeonGreen
-        is SpeedTestManager.Phase.Failed -> Color(0xFFF43F5E)
+        is SpeedTestManager.Phase.Failed -> Color(0xFFFF5875)
         else -> GhandGlass.Cyan
     }
     val centerText = when (phase) {
-        is SpeedTestManager.Phase.Downloading -> "${phase.bytesSoFar / 1_000_000} MB"
-        is SpeedTestManager.Phase.Uploading -> "${phase.bytesSoFar / 1_000_000} MB"
+        is SpeedTestManager.Phase.Downloading -> "${phase.bytesSoFar / 1_000_000}"
+        is SpeedTestManager.Phase.Uploading -> "${phase.bytesSoFar / 1_000_000}"
         is SpeedTestManager.Phase.Done -> fmt(phase.downloadMbps)
         else -> "—"
     }
-    val centerUnit = when (phase) {
+    val unit = when (phase) {
+        is SpeedTestManager.Phase.Downloading -> "MB ↓"
+        is SpeedTestManager.Phase.Uploading -> "MB ↑"
         is SpeedTestManager.Phase.Done -> "Mbps ↓"
-        is SpeedTestManager.Phase.Downloading -> "↓"
-        is SpeedTestManager.Phase.Uploading -> "↑"
-        else -> ""
+        else -> "Mbps"
     }
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(220.dp)) {
-        Canvas(modifier = Modifier.size(220.dp)) {
-            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.22f), Color.Transparent)))
-            drawCircle(GhandGlass.Panel.copy(alpha = 0.75f), radius = size.minDimension / 2 - 14.dp.toPx())
-            drawCircle(
-                GhandGlass.Hairline,
-                radius = size.minDimension / 2 - 14.dp.toPx(),
-                style = Stroke(1.dp.toPx())
-            )
-            val arcSize = Size(size.minDimension - 12.dp.toPx() * 2, size.minDimension - 12.dp.toPx() * 2)
-            val arcTopLeft = Offset(6.dp.toPx(), 6.dp.toPx())
-            drawCircle(accent.copy(alpha = 0.18f), radius = size.minDimension / 2 - 6.dp.toPx(), style = Stroke(6.dp.toPx()))
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(224.dp)) {
+        Canvas(Modifier.size(224.dp)) {
+            val center = Offset(size.width / 2, size.height / 2)
+            val radius = size.minDimension / 2 - 12.dp.toPx()
+            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.22f), Color.Transparent)), radius = radius + 10.dp.toPx(), center = center)
+            drawCircle(GhandGlass.Panel.copy(alpha = 0.8f), radius = radius - 7.dp.toPx(), center = center)
+            drawCircle(GhandGlass.Hairline, radius = radius - 7.dp.toPx(), center = center, style = Stroke(1.dp.toPx()))
+            drawCircle(accent.copy(alpha = 0.14f), radius = radius, center = center, style = Stroke(7.dp.toPx()))
             if (running) {
-                drawArc(
-                    brush = Brush.sweepGradient(listOf(Color.Transparent, accent, accent, Color.Transparent)),
-                    startAngle = sweep,
-                    sweepAngle = 270f,
-                    useCenter = false,
-                    topLeft = arcTopLeft,
-                    size = arcSize,
-                    style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
-            if (phase is SpeedTestManager.Phase.Done) {
-                drawArc(
-                    color = accent,
-                    startAngle = -90f,
-                    sweepAngle = 300f,
-                    useCenter = false,
-                    topLeft = arcTopLeft,
-                    size = arcSize,
-                    style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
-                )
+                drawArc(Brush.sweepGradient(listOf(Color.Transparent, accent, accent, Color.Transparent)),
+                    sweep, 285f, false, Offset(center.x - radius, center.y - radius),
+                    Size(radius * 2, radius * 2), style = Stroke(7.dp.toPx(), cap = StrokeCap.Round))
+            } else if (phase is SpeedTestManager.Phase.Done) {
+                drawArc(accent, -90f, 290f, false, Offset(center.x - radius, center.y - radius),
+                    Size(radius * 2, radius * 2), style = Stroke(7.dp.toPx(), cap = StrokeCap.Round))
+            } else {
+                for (i in 0 until 36) {
+                    val angle = Math.toRadians((i * 10.0) - 90.0)
+                    val inner = radius - if (i % 3 == 0) 13.dp.toPx() else 9.dp.toPx()
+                    drawLine(GhandGlass.Cyan.copy(alpha = if (i % 3 == 0) 0.8f else 0.25f),
+                        Offset(center.x + inner * kotlin.math.cos(angle).toFloat(), center.y + inner * kotlin.math.sin(angle).toFloat()),
+                        Offset(center.x + radius * kotlin.math.cos(angle).toFloat(), center.y + radius * kotlin.math.sin(angle).toFloat()),
+                        strokeWidth = if (i % 3 == 0) 2.dp.toPx() else 1.dp.toPx(), cap = StrokeCap.Round)
+                }
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 34.sp, fontFeatureSettings = "tnum")) { append(centerText) }
-                    if (centerUnit.isNotEmpty()) withStyle(SpanStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp)) { append(" $centerUnit") }
-                },
-                color = GhandGlass.TextBright,
-                textAlign = TextAlign.Center
-            )
+            Text(centerText, color = GhandGlass.TextBright, fontSize = 39.sp,
+                fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
+            Text(unit, color = GhandGlass.TextDim, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
 
 @Composable
-private fun ResultColumns(done: SpeedTestManager.Phase.Done?) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        ResultColumn(stringResource(R.string.telemetry_download), done?.let { "${fmt(it.downloadMbps)} Mbps" } ?: "—", GhandGlass.NeonGreen, Modifier.weight(1f))
-        ResultColumn(stringResource(R.string.telemetry_upload), done?.let { "${fmt(it.uploadMbps)} Mbps" } ?: "—", GhandGlass.Cyan, Modifier.weight(1f))
-        ResultColumn(stringResource(R.string.telemetry_ping), done?.let { "${it.pingMs} ms" } ?: "—", GhandGlass.Gold, Modifier.weight(1f))
+private fun ResultTile(label: String, value: String, accent: Color, icon: Int, modifier: Modifier) {
+    Column(modifier.glassPanel(RoundedCornerShape(18.dp), alpha = 0.62f).padding(horizontal = 10.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(painterResource(icon), null, tint = accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.height(7.dp))
+        Text(label, color = GhandGlass.TextDim, style = MaterialTheme.typography.labelSmall, letterSpacing = 0.7.sp)
+        Spacer(Modifier.height(5.dp))
+        Text(value, color = GhandGlass.TextBright, style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
 @Composable
-private fun ResultColumn(label: String, value: String, color: Color, modifier: Modifier) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, letterSpacing = 1.sp, color = GhandGlass.TextDim)
-        Spacer(Modifier.height(6.dp))
-        Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color)
-    }
-}
-
-/** The gold action pill of the tab. */
-@Composable
-private fun GoldPill(text: String, enabled: Boolean, onClick: () -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(999.dp))
-            .background(
-                if (enabled) Brush.verticalGradient(listOf(GhandGlass.Gold, GhandGlass.GoldDeep))
-                else Brush.verticalGradient(listOf(GhandGlass.Gold.copy(alpha = 0.4f), GhandGlass.GoldDeep.copy(alpha = 0.4f)))
-            )
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 14.dp)
-    ) {
-        Text(text = "⚡", fontSize = 15.sp)
-        Spacer(Modifier.width(8.dp))
-        Text(text = text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color(0xFF062033))
+private fun ActionButton(
+    title: String, subtitle: String, icon: String, accent: Color,
+    enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier
+        .clip(RoundedCornerShape(18.dp))
+        .background(Brush.horizontalGradient(listOf(accent.copy(alpha = if (enabled) 0.19f else 0.08f), GhandGlass.Panel.copy(alpha = 0.82f))))
+        .border(1.dp, accent.copy(alpha = if (enabled) 0.42f else 0.16f), RoundedCornerShape(18.dp))
+        .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 15.dp, vertical = 13.dp)) {
+        Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center) {
+            Text(icon, color = accent, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = if (enabled) GhandGlass.TextBright else GhandGlass.TextDim,
+                fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+            Text(subtitle, color = GhandGlass.TextDim, style = MaterialTheme.typography.labelSmall)
+        }
+        Text("›", color = accent, fontSize = 25.sp, fontWeight = FontWeight.Bold)
     }
 }
