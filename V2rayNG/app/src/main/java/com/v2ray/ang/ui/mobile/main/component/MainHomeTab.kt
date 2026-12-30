@@ -263,6 +263,8 @@ internal fun ServerSelectorCard(
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(Modifier.width(8.dp))
+                    LocationPinGlyph()
+                    Spacer(Modifier.width(4.dp))
                     CountryFlag(serverName = serverName)
                     Spacer(Modifier.width(9.dp))
                     Text(
