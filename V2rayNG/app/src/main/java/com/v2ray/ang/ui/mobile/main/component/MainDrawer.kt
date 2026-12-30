@@ -3,6 +3,12 @@ package com.v2ray.ang.ui.mobile.main.component
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.compose.AppDivider
 import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
@@ -67,37 +74,36 @@ fun MainDrawerContent(drawerState: DrawerState, onNavigate: (MainDestination) ->
     ModalDrawerSheet(
         drawerState = drawerState,
         modifier = Modifier.fillMaxWidth(0.75f),
-        drawerContainerColor = MaterialTheme.colorScheme.surface
+        drawerContainerColor = GhandGlass.CanvasTop
     ) {
         Column(
             modifier = Modifier
                 .verticalScroll(drawerScrollState)
                 .verticalScrollbar(drawerScrollState)
         ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
+            Box(
+                modifier = Modifier.fillMaxWidth().height(190.dp)
+                    .background(Brush.linearGradient(listOf(Color(0xFF12364A), Color(0xFF1D2946), Color(0xFF29213D))))
+                    .padding(16.dp)
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
+                    modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    // PattNG: full-color circular logo, no dark-mode tint (tinting a photo logo
-                    // would flatten it into a white disc)
                     Image(
                         painter = painterResource(R.drawable.ic_emblem),
                         contentDescription = null,
-                        modifier = Modifier.size(110.dp)
+                        modifier = Modifier.size(102.dp)
                     )
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        fontWeight = FontWeight.Bold,
+                        color = GhandGlass.TextBright
                     )
+                    Text("SECURE VPN", color = GhandGlass.CyanSoft,
+                        style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                 }
             }
             drawerItems.forEachIndexed { index, item ->
@@ -107,7 +113,15 @@ fun MainDrawerContent(drawerState: DrawerState, onNavigate: (MainDestination) ->
                     selected = false,
                     onClick = { onNavigate(item) },
                     icon = { Icon(painterResource(item.iconRes), contentDescription = null) },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                    colors = NavigationDrawerItemDefaults.colors(
+                        selectedContainerColor = GhandGlass.Cyan.copy(alpha = 0.18f),
+                        unselectedContainerColor = Color.Transparent,
+                        selectedIconColor = GhandGlass.CyanSoft,
+                        unselectedIconColor = GhandGlass.TextDim,
+                        selectedTextColor = GhandGlass.TextBright,
+                        unselectedTextColor = GhandGlass.TextBright
+                    )
                 )
             }
         }
