@@ -238,7 +238,7 @@ jobs:
       if: ${{ success() }}
       with:
         name: Ghand-Sheckan-FDroid-arm64-v8a
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/fdroid/debug/*arm64-v8a*.apk
+        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/**/GhandSheckan_fdroid_*_arm64-v8a.apk
 
   sign-and-release:
     needs: build
