@@ -331,7 +331,10 @@ fun MainScreen(
                     TAB_SPEED -> MainSpeedTab(
                         phase = speedTestPhase,
                         history = speedTestHistory,
-                        onStart = { mainViewModel.startSpeedTest() }
+                        onStart = { mainViewModel.startSpeedTest() },
+                        currentPingMs = selectedServerDelay,
+                        pingTesting = isTesting,
+                        onTestPing = { onAction(MainAction.TestCurrentServer) }
                     )
                     else -> MainSettingsTab(
                         onNavigate = onNavigate,
