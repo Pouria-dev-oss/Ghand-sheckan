@@ -132,6 +132,9 @@ sealed class MainServiceEvent {
     data class MeasureConfigCancelled(val requestId: String) : MainServiceEvent()
     data object SubUpdateFinish : MainServiceEvent()
 
+    /** Ghand Sheckan: the live up and down speeds of the running core, once a second. */
+    data class TrafficSpeed(val speed: com.v2ray.ang.dto.TrafficSpeed) : MainServiceEvent()
+
     /** Servers, subscriptions or test results changed away from this screen. */
     data object ServersChanged : MainServiceEvent()
 

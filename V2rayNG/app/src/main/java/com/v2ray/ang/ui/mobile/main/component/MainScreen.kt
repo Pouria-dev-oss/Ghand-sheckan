@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -148,30 +149,28 @@ fun MainScreen(
         stringResource(R.string.days_left, days.toInt())
     }
 
-    // The live numbers of the telemetry card; the ping history grows with every measured ping.
-    val pingHistory = remember { androidx.compose.runtime.mutableStateListOf<Long>() }
-    LaunchedEffect(selectedServerDelay) {
-        if (selectedServerDelay > 0 && (pingHistory.isEmpty() || pingHistory.last() != selectedServerDelay)) {
-            pingHistory.add(selectedServerDelay)
-            while (pingHistory.size > PING_HISTORY_MAX) pingHistory.removeAt(0)
+    // The live numbers of the telemetry card: the core's speeds from the daemon, once a second,
+    // and the ping the last test measured; the download's recent samples draw the sparkline.
+    val liveSpeed by mainViewModel.liveSpeed.collectAsStateWithLifecycle()
+    val speedTestPhase by mainViewModel.speedTestPhase.collectAsStateWithLifecycle()
+    val speedTestHistory by mainViewModel.speedTestHistory.collectAsStateWithLifecycle()
+    val downloadHistory = remember { androidx.compose.runtime.mutableStateListOf<Long>() }
+    LaunchedEffect(liveSpeed.downBytesPerSecond) {
+        val sample = liveSpeed.downBytesPerSecond
+        if (sample > 0) {
+            downloadHistory.add(sample)
+            while (downloadHistory.size > PING_HISTORY_MAX) downloadHistory.removeAt(0)
         }
     }
-    val pingText = if (selectedServerDelay > 0) {
-        stringResource(R.string.server_test_delay_value, selectedServerDelay)
-    } else {
-        stringResource(R.string.telemetry_no_data)
-    }
-    val usageInfoText = usageInfo
-    val downloadText = usageInfoText?.download?.takeIf { it > 0 }?.toTrafficString()
-        ?: stringResource(R.string.telemetry_no_data)
-    val uploadText = usageInfoText?.upload?.takeIf { it > 0 }?.toTrafficString()
-        ?: stringResource(R.string.telemetry_no_data)
+    val speedTestRunning = speedTestPhase is com.v2ray.ang.handler.SpeedTestManager.Phase.Downloading ||
+            speedTestPhase is com.v2ray.ang.handler.SpeedTestManager.Phase.Uploading
     val telemetry = HomeTelemetry(
-        downloadText = downloadText,
-        uploadText = uploadText,
-        pingText = pingText,
-        pingHistory = pingHistory.toList(),
-        testing = isTesting
+        downloadBytesPerSecond = liveSpeed.downBytesPerSecond,
+        uploadBytesPerSecond = liveSpeed.upBytesPerSecond,
+        pingMillis = selectedServerDelay,
+        protocol = selectedServerType,
+        downloadHistory = downloadHistory.toList(),
+        testing = isTesting || speedTestRunning
     )
 
     // What the hero says: the smart connect narrates its steps, the service status otherwise.
@@ -339,12 +338,16 @@ fun MainScreen(
                         daysLeftText = daysLeftText,
                         onChangeServer = { showServerSheet = true },
                         onConnectToggle = { onAction(MainAction.ToggleService) },
-                        onOpenSpeedTest = { selectedTab = TAB_SPEED },
+                        onTestSpeed = {
+                            selectedTab = TAB_SPEED
+                            mainViewModel.startSpeedTest()
+                        },
                         telemetry = telemetry
                     )
                     TAB_SPEED -> MainSpeedTab(
-                        telemetry = telemetry,
-                        onTestSpeed = { onAction(MainAction.TestCurrentServer) }
+                        phase = speedTestPhase,
+                        history = speedTestHistory,
+                        onStart = { mainViewModel.startSpeedTest() }
                     )
                     else -> MainSettingsTab(
                         onNavigate = onNavigate,
@@ -356,7 +359,10 @@ fun MainScreen(
     }
 }
 
-/** The compact header: menu, the emblem, the brand, and only the two buttons it needs. */
+/**
+ * The compact header of the reference, left to right in every language: the menu, the emblem, the
+ * brand name with its SECURE VPN pill beneath, and on the right only the add button and settings.
+ */
 @Composable
 private fun GhandHeader(
     onMenuClick: () -> Unit,
@@ -364,164 +370,152 @@ private fun GhandHeader(
     importMenu: @Composable () -> Unit,
     onSettingsClick: () -> Unit
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
     ) {
-        Box(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .size(40.dp)
-                .glassPanel(RoundedCornerShape(12.dp), alpha = 0.55f)
-                .clickable(onClick = onMenuClick),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_menu_24dp),
-                contentDescription = stringResource(R.string.acc_open_menu),
-                tint = GhandGlass.TextBright,
-                modifier = Modifier.size(20.dp)
+            GlassIconButton(R.drawable.ic_menu_24dp, stringResource(R.string.acc_open_menu), onMenuClick)
+            Spacer(Modifier.width(10.dp))
+            Image(
+                painter = painterResource(R.drawable.ic_emblem),
+                contentDescription = null,
+                modifier = Modifier.size(42.dp)
             )
-        }
-        Spacer(Modifier.size(10.dp))
-        Image(
-            painter = painterResource(R.drawable.ic_emblem),
-            contentDescription = null,
-            modifier = Modifier.size(38.dp)
-        )
-        Spacer(Modifier.size(10.dp))
-        Column {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = GhandGlass.TextBright
-            )
-            Box(
-                modifier = Modifier
-                    .background(GhandGlass.Gold.copy(alpha = 0.16f), RoundedCornerShape(999.dp))
-                    .padding(horizontal = 8.dp, vertical = 1.dp)
-            ) {
+            Spacer(Modifier.width(10.dp))
+            Column {
                 Text(
-                    text = stringResource(R.string.header_secure_tag),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = GhandGlass.Gold
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = GhandGlass.TextBright
                 )
+                Spacer(Modifier.height(2.dp))
+                Box(
+                    modifier = Modifier
+                        .background(GhandGlass.Cyan.copy(alpha = 0.16f), RoundedCornerShape(6.dp))
+                        .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 7.dp, vertical = 1.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.header_secure_tag),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.sp,
+                        color = GhandGlass.CyanSoft
+                    )
+                }
             }
-        }
-        Spacer(Modifier.weight(1f))
-        Box {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .glassPanel(RoundedCornerShape(12.dp), alpha = 0.55f)
-                    .clickable(onClick = onAddClick),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_add_24dp),
-                    contentDescription = stringResource(R.string.acc_add),
-                    tint = GhandGlass.TextBright,
-                    modifier = Modifier.size(20.dp)
-                )
+            Spacer(Modifier.weight(1f))
+            Box {
+                GlassIconButton(R.drawable.ic_add_24dp, stringResource(R.string.acc_add), onAddClick)
+                importMenu()
             }
-            importMenu()
-        }
-        Spacer(Modifier.size(8.dp))
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .glassPanel(RoundedCornerShape(12.dp), alpha = 0.55f)
-                .clickable(onClick = onSettingsClick),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_settings_24dp),
-                contentDescription = stringResource(R.string.title_settings),
-                tint = GhandGlass.TextBright,
-                modifier = Modifier.size(20.dp)
-            )
+            Spacer(Modifier.width(8.dp))
+            GlassIconButton(R.drawable.ic_settings_24dp, stringResource(R.string.title_settings), onSettingsClick)
         }
     }
 }
 
-/** The liquid-glass dock: three tabs and a sliding capsule behind the active one. */
+/** A 40dp glass square with a rounded rim, the header's button. */
+@Composable
+private fun GlassIconButton(iconRes: Int, label: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .glassPanel(RoundedCornerShape(12.dp), alpha = 0.55f)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = label,
+            tint = GhandGlass.TextBright,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
+/**
+ * The liquid-glass dock of the reference, left to right in every language: Home, Speed Test and
+ * Settings, a translucent capsule sliding behind the active tab, and the home indicator beneath.
+ */
 @Composable
 private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
     val tabs = listOf(
         Triple(TAB_HOME, R.drawable.ic_home_24dp, R.string.tab_home),
-        Triple(TAB_SPEED, R.drawable.ic_stopwatch_24dp, R.string.tab_speed),
+        Triple(TAB_SPEED, R.drawable.ic_gauge_24dp, R.string.tab_speed),
         Triple(TAB_SETTINGS, R.drawable.ic_settings_24dp, R.string.tab_settings),
     )
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp)
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .glassPanel(RoundedCornerShape(999.dp), alpha = 0.62f)
-                .padding(6.dp)
-        ) {
-            val itemWidth = maxWidth / tabs.size
-            val indicatorX by animateDpAsState(targetValue = itemWidth * selectedTab, label = "dockSlide")
-            Box(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            BoxWithConstraints(
                 modifier = Modifier
-                    .offset(x = indicatorX)
-                    .width(itemWidth)
-                    .height(52.dp)
-                    .background(
-                        GhandGlass.Cyan.copy(alpha = 0.16f),
-                        RoundedCornerShape(999.dp)
-                    )
-                    .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
-            )
-            Row(modifier = Modifier.fillMaxWidth()) {
-                tabs.forEach { (tab, iconRes, labelRes) ->
-                    val active = tab == selectedTab
-                    val tint by animateColorAsState(
-                        targetValue = if (active) GhandGlass.TextBright else GhandGlass.TextDim,
-                        label = "dockTint"
-                    )
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable { onSelectTab(tab) }
-                            .padding(vertical = 8.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(iconRes),
-                            contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(22.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp)
+                    .glassPanel(RoundedCornerShape(999.dp), alpha = 0.72f)
+                    .padding(6.dp)
+            ) {
+                val itemWidth = maxWidth / tabs.size
+                val indicatorX by animateDpAsState(targetValue = itemWidth * selectedTab, label = "dockSlide")
+                Box(
+                    modifier = Modifier
+                        .offset(x = indicatorX)
+                        .width(itemWidth)
+                        .height(54.dp)
+                        .background(GhandGlass.Cyan.copy(alpha = 0.18f), RoundedCornerShape(999.dp))
+                        .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
+                )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    tabs.forEach { (tab, iconRes, labelRes) ->
+                        val active = tab == selectedTab
+                        val tint by animateColorAsState(
+                            targetValue = if (active) GhandGlass.TextBright else GhandGlass.TextDim,
+                            label = "dockTint"
                         )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(labelRes),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                            color = tint
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { onSelectTab(tab) }
+                                .padding(vertical = 8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(iconRes),
+                                contentDescription = null,
+                                tint = tint,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(labelRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                color = tint
+                            )
+                        }
                     }
                 }
             }
+            // The iOS-style home indicator, a quiet bar under the dock.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 134.dp, height = 5.dp)
+                        .background(GhandGlass.TextBright.copy(alpha = 0.3f), RoundedCornerShape(999.dp))
+                )
+            }
         }
-    }
-    // The home indicator, a quiet finishing touch under the dock.
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 6.dp, bottom = 4.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(width = 134.dp, height = 5.dp)
-                .background(GhandGlass.TextBright.copy(alpha = 0.25f), RoundedCornerShape(999.dp))
-        )
     }
 }

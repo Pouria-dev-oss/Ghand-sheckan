@@ -287,6 +287,12 @@ object AppConfig {
      */
     const val MSG_SERVERS_CHANGED = 9
 
+    /**
+     * Ghand Sheckan: the live up and down speeds of the running core, a [com.v2ray.ang.dto.TrafficSpeed]
+     * sampled once a second while the core runs, see com.v2ray.ang.handler.LiveSpeedManager.
+     */
+    const val MSG_TRAFFIC_SPEED = 10
+
     /** Notification channel IDs and names. */
     // Use a new ID because Android does not let an app raise an existing channel's importance.
     const val RAY_NG_CHANNEL_ID = "CORE_M_CH_ID_V2"

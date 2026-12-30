@@ -77,6 +77,9 @@ class MainRepository(
                 AppConfig.MSG_MEASURE_CONFIG_CANCEL -> MainServiceEvent.MeasureConfigCancelled(requestId)
                 AppConfig.MSG_SERVERS_CHANGED -> MainServiceEvent.ServersChanged
                 AppConfig.MSG_SUB_UPDATE_FINISH -> MainServiceEvent.SubUpdateFinish
+                AppConfig.MSG_TRAFFIC_SPEED -> safeIntent
+                    .serializable<com.v2ray.ang.dto.TrafficSpeed>("content")
+                    ?.let { MainServiceEvent.TrafficSpeed(it) }
 
                 else -> null
             }

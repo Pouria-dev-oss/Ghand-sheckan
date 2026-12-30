@@ -4,12 +4,11 @@ import android.app.Service
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.helper.MessageHelper
 import com.v2ray.ang.util.LogUtil
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -43,15 +42,13 @@ object SmartSwitchManager {
     /** TCP ping timeout per server, in milliseconds. */
     private const val PING_TIMEOUT_MS = 3000
 
-    /** Where the periodic work runs; a fresh scope per run, cancelled on stop. */
-    private var scope: CoroutineScope? = null
+    /** The loop of the current run, a child of the scope the core run owns. */
+    private var job: Job? = null
 
-    /** Starts, or restarts, the periodic re-test loop for an up and running core. */
-    fun start(service: Service) {
+    /** Starts, or restarts, the periodic re-test loop for an up and running core, in the core run's [scope]. */
+    fun start(service: Service, scope: CoroutineScope) {
         stop()
-        val runScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        scope = runScope
-        runScope.launch {
+        job = scope.launch {
             LogUtil.i(AppConfig.TAG, "SmartSwitch: loop started, interval=${SWITCH_INTERVAL_MS / 60000}min")
             while (isActive) {
                 delay(SWITCH_INTERVAL_MS)
@@ -66,8 +63,8 @@ object SmartSwitchManager {
 
     /** Stops the loop; called when the core stops, so a dead tunnel tests nothing. */
     fun stop() {
-        scope?.cancel()
-        scope = null
+        job?.cancel()
+        job = null
     }
 
     /**
@@ -108,8 +105,7 @@ object SmartSwitchManager {
         if (bestGuid == currentGuid) return
 
         val currentDelay = results.firstOrNull { it.first == currentGuid }?.second
-        val shouldSwitch = currentDelay == null || best.second + SWITCH_MARGIN_MS < currentDelay
-        if (!shouldSwitch) {
+        if (!shouldSwitch(currentDelay, best.second, SWITCH_MARGIN_MS)) {
             LogUtil.i(
                 AppConfig.TAG,
                 "SmartSwitch: current ${currentDelay}ms, best ${best.second}ms, within margin, no switch"
@@ -126,4 +122,11 @@ object SmartSwitchManager {
         // The restart picks the newly selected profile up, just like a manual switch on the screen.
         MessageHelper.sendMsg2Service(service, AppConfig.MSG_STATE_RESTART, "")
     }
+
+    /**
+     * Whether the connection moves to the best server: when the running one stopped answering
+     * ([currentDelay] null), or when the best one beats it by more than [marginMs].
+     */
+    internal fun shouldSwitch(currentDelay: Long?, bestDelay: Long, marginMs: Long = SWITCH_MARGIN_MS): Boolean =
+        currentDelay == null || bestDelay + marginMs < currentDelay
 }

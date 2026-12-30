@@ -25,6 +25,7 @@ import com.v2ray.ang.extension.isNotNullEmpty
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.NotificationManager
 import com.v2ray.ang.handler.SettingsManager
+import com.v2ray.ang.handler.LiveSpeedManager
 import com.v2ray.ang.handler.SmartSwitchManager
 import com.v2ray.ang.handler.SpeedtestManager
 import com.v2ray.ang.helper.MessageHelper
@@ -109,6 +110,9 @@ object CoreServiceManager {
      */
     fun isRunning() = coreController.isRunning
 
+    /** Ghand Sheckan: the parent of the loops that live exactly as long as one core run. */
+    private var loopJob: Job? = null
+
     /**
      * Whether the service is up; see [ReloadOutcome.serviceRuns]. [isRunning] is Xray alone, which a
      * reload has stopped for a moment. What answers a state query, or decides between a start and a
@@ -186,8 +190,14 @@ object CoreServiceManager {
         launchCore(service, vpnInterface)
         startNetworkMonitor(service)
         // Ghand Sheckan: while the tunnel is up, the group is re-tested every ten minutes and the
-        // connection moves to the fastest server, see SmartSwitchManager.
-        SmartSwitchManager.start(service)
+        // connection moves to the fastest server, see SmartSwitchManager, and the live speeds reach
+        // the screen once a second, see LiveSpeedManager. Both run in one scope this manager owns
+        // for the core's run, cancelled in stopCoreLoop, so neither outlives the core.
+        val runJob = SupervisorJob()
+        loopJob = runJob
+        val runScope = CoroutineScope(runJob + Dispatchers.Default)
+        SmartSwitchManager.start(service, runScope)
+        LiveSpeedManager.start(service, runScope)
     }
 
     /**
@@ -450,8 +460,11 @@ object CoreServiceManager {
      */
     fun stopCoreLoop(): Boolean {
         connectionTestScope.coroutineContext.cancelChildren()
-        // Ghand Sheckan: a stopped tunnel re-tests no servers.
+        // Ghand Sheckan: a stopped tunnel re-tests no servers and reports no speed.
         SmartSwitchManager.stop()
+        LiveSpeedManager.stop()
+        loopJob?.cancel()
+        loopJob = null
         val service = getService() ?: return false
 
         networkMonitor?.unregister()

@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- speed gauge: an arc with a needle and a base tick -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,4C6.48,4 2,8.48 2,14c0,2.76 1.12,5.26 2.93,7.07l1.42,-1.42C4.9,18.2 4,16.2 4,14c0,-4.42 3.58,-8 8,-8s8,3.58 8,8c0,2.2 -0.9,4.2 -2.35,5.65l1.42,1.42C20.88,19.26 22,16.76 22,14c0,-5.52 -4.48,-10 -10,-10z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,14.5c-0.83,0 -1.5,0.67 -1.5,1.5s0.67,1.5 1.5,1.5 1.5,-0.67 1.5,-1.5 -0.67,-1.5 -1.5,-1.5z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M15.5,8.5l-2.2,5.1 -1.6,-0.7 2.2,-5.1z" />
+</vector>

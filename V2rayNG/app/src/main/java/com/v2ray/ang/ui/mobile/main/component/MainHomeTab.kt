@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,12 +22,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,16 +40,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
@@ -58,12 +69,23 @@ data class HeroState(
     val subtitle: String,
 )
 
-private val HERO_SIZE = 264.dp
+/** One snapshot of the live numbers under the hero; the speeds come from the core, once a second. */
+data class HomeTelemetry(
+    val downloadBytesPerSecond: Long = 0,
+    val uploadBytesPerSecond: Long = 0,
+    val pingMillis: Long = 0,
+    val protocol: String = "",
+    /** The recent download samples, oldest first, drawn as the sparkline. */
+    val downloadHistory: List<Long> = emptyList(),
+    val testing: Boolean = false,
+)
+
+private val HERO_SIZE = 280.dp
 
 /**
- * Ghand Sheckan home: the server card on top, the orbital connect core in the middle — the crystal
- * cube and golden G breathing inside concentric rings — and the status under it. One touch on the
- * core runs the whole smart flow; everything else is one tap away.
+ * Ghand Sheckan home, the reference design: the server card, the orbital connect core with the
+ * crystal-and-bolt emblem breathing inside it, the status, and the live telemetry. The column
+ * scrolls, so the proportions hold on a short phone as on a tall one.
  */
 @Composable
 fun MainHomeTab(
@@ -75,47 +97,21 @@ fun MainHomeTab(
     daysLeftText: String?,
     onChangeServer: () -> Unit,
     onConnectToggle: () -> Unit,
-    onOpenSpeedTest: () -> Unit,
+    onTestSpeed: () -> Unit,
     telemetry: HomeTelemetry,
     modifier: Modifier = Modifier
 ) {
-    val haptics = LocalHapticFeedback.current
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-
-    val infinite = rememberInfiniteTransition(label = "hero")
-    val orbitAngle by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = if (heroState.connected) 360f else 60f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (heroState.connected) 9000 else 14000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "orbitAngle"
-    )
-    val breathe by infinite.animateFloat(
-        initialValue = 1f,
-        targetValue = if (heroState.connected) 1.03f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2600, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "breathe"
-    )
-    val glowAlpha by infinite.animateFloat(
-        initialValue = if (heroState.connected) 0.30f else 0.12f,
-        targetValue = if (heroState.connected) 0.55f else 0.22f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glow"
-    )
+    val accent = when {
+        heroState.connected -> GhandGlass.NeonGreen
+        heroState.busy -> GhandGlass.Gold
+        else -> GhandGlass.Cyan
+    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
     ) {
         Spacer(Modifier.height(6.dp))
@@ -129,118 +125,30 @@ fun MainHomeTab(
             onChangeServer = onChangeServer
         )
 
-        Spacer(Modifier.weight(0.12f))
-
-        // The connect core: press it, the whole smart connect flow runs behind it.
-        val accent = when {
-            heroState.connected -> GhandGlass.NeonGreen
-            heroState.busy -> GhandGlass.Gold
-            else -> GhandGlass.Cyan
-        }
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(HERO_SIZE)
-                .graphicsLayer {
-                    scaleX = if (pressed) 0.96f else breathe
-                    scaleY = if (pressed) 0.96f else breathe
-                }
-                .clickable(
-                    interactionSource = interaction,
-                    indication = null
-                ) {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onConnectToggle()
-                }
-        ) {
-            // Soft radial bloom behind everything, tinted by the state.
-            Box(
-                modifier = Modifier
-                    .size(HERO_SIZE)
-                    .graphicsLayer { alpha = glowAlpha }
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(accent.copy(alpha = 0.5f), Color.Transparent)
-                        ),
-                        CircleShape
-                    )
-            )
-            androidx.compose.foundation.Canvas(
-                modifier = Modifier.size(HERO_SIZE)
-            ) {
-                // Outer segmented telemetry ring: node-dotted arcs, rotating when connected.
-                val stroke = 5.dp.toPx()
-                val radiusOuter = size.minDimension / 2 - stroke
-                val segments = 12
-                val gapDeg = 6f
-                val segDeg = 360f / segments - gapDeg
-                for (i in 0 until segments) {
-                    val start = orbitAngle + i * (segDeg + gapDeg)
-                    drawArc(
-                        color = if (i % 3 == 0) GhandGlass.CyanSoft else accent.copy(alpha = 0.85f),
-                        startAngle = start,
-                        sweepAngle = segDeg,
-                        useCenter = false,
-                        style = Stroke(width = stroke, cap = StrokeCap.Round)
-                    )
-                }
-                // Node dots on the ring.
-                val dotRadius = 3.4.dp.toPx()
-                for (i in 0 until segments) {
-                    val angleDeg = orbitAngle + i * (segDeg + gapDeg) + segDeg / 2
-                    val rad = Math.toRadians(angleDeg.toDouble())
-                    drawCircle(
-                        color = accent,
-                        radius = dotRadius,
-                        center = Offset(
-                            (size.width / 2 + radiusOuter * Math.cos(rad)).toFloat(),
-                            (size.height / 2 + radiusOuter * Math.sin(rad)).toFloat()
-                        )
-                    )
-                }
-                // Inner glowing ring.
-                val radiusInner = size.minDimension / 2 - 34.dp.toPx()
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color.Transparent, accent.copy(alpha = 0.9f)),
-                        center = center,
-                        radius = radiusInner
-                    ),
-                    radius = radiusInner,
-                    center = center,
-                    style = Stroke(width = 7.dp.toPx())
-                )
-            }
-            // The emblem, breathing in the middle.
-            Image(
-                painter = painterResource(R.drawable.ic_emblem),
-                contentDescription = stringResource(R.string.acc_start),
-                modifier = Modifier
-                    .size(148.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF0B1829).copy(alpha = 0.35f), CircleShape)
-            )
-        }
-
         Spacer(Modifier.height(18.dp))
+
+        HeroCore(
+            accent = accent,
+            connected = heroState.connected,
+            busy = heroState.busy,
+            onConnectToggle = onConnectToggle
+        )
+
+        Spacer(Modifier.height(16.dp))
 
         Text(
             text = heroState.title,
-            style = MaterialTheme.typography.titleMedium.copy(
+            style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
-                letterSpacing = 1.2.sp
+                fontSize = 24.sp,
+                letterSpacing = 0.5.sp
             ),
             textAlign = TextAlign.Center,
-            color = when {
-                heroState.connected -> GhandGlass.NeonGreen
-                heroState.busy -> GhandGlass.Gold
-                else -> GhandGlass.TextBright
-            }
+            color = accent
         )
         Text(
             text = heroState.subtitle,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = GhandGlass.TextDim,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -248,24 +156,64 @@ fun MainHomeTab(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
         )
 
-        Spacer(Modifier.weight(0.12f))
+        Spacer(Modifier.height(22.dp))
 
-        TelemetryCard(
-            downloadText = telemetry.downloadText,
-            uploadText = telemetry.uploadText,
-            pingText = telemetry.pingText,
-            compact = true,
-            onOpenSpeedTest = onOpenSpeedTest,
-            modifier = Modifier.fillMaxWidth()
+        // The telemetry card with the test pill riding its bottom edge, as the reference draws it.
+        Box(modifier = Modifier.fillMaxWidth()) {
+            TelemetryCard(
+                downloadText = speedText(telemetry.downloadBytesPerSecond),
+                uploadText = speedText(telemetry.uploadBytesPerSecond),
+                pingText = if (telemetry.pingMillis > 0) "${telemetry.pingMillis} ms" else "—",
+                pingSubLabel = telemetry.protocol.uppercase(Locale.ROOT),
+                downloadHistory = telemetry.downloadHistory,
+                testing = telemetry.testing,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 22.dp)
+            )
+            TestSpeedPill(
+                text = stringResource(R.string.telemetry_test_speed),
+                onClick = onTestSpeed,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 4.dp)
+            )
+        }
+
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** "48.2 Mbps" from bytes per second, "—" before anything moved; the same arithmetic as the daemon's. */
+internal fun speedText(bytesPerSecond: Long): String =
+    com.v2ray.ang.handler.TrafficSpeedCalculator.format(bytesPerSecond)
+
+/** The gold pill that starts the speed test, the one action under the telemetry. */
+@Composable
+private fun TestSpeedPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(Brush.verticalGradient(listOf(GhandGlass.Gold, GhandGlass.GoldDeep)))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 22.dp, vertical = 12.dp)
+    ) {
+        Text(text = "⚡", fontSize = 15.sp)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF062033)
         )
-
-        Spacer(Modifier.height(12.dp))
     }
 }
 
 /**
- * The active server card: what the tunnel uses, how fast it answers, what the plan still allows,
- * and the door to the server list.
+ * The active server card: what the tunnel uses, how fast it answers, what the plan still allows
+ * beside the name, and the door to the server list. The rows read left to right as the reference
+ * does, in every language.
  */
 @Composable
 internal fun ServerSelectorCard(
@@ -276,113 +224,124 @@ internal fun ServerSelectorCard(
     daysLeftText: String?,
     onChangeServer: () -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassPanel(RoundedCornerShape(GhandGlass.RadiusCard))
-            .clickable(onClick = onChangeServer)
-            .padding(horizontal = 14.dp, vertical = 12.dp)
-    ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(
-                    painter = painterResource(R.drawable.ic_emblem),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(26.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                )
-                Spacer(Modifier.size(10.dp))
-                Text(
-                    text = serverName.ifBlank { stringResource(R.string.home_pick_a_server) },
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = GhandGlass.TextBright,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (quotaText != null || daysLeftText != null) {
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        text = listOfNotNull(quotaText, daysLeftText).joinToString("  •  "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = GhandGlass.Gold,
-                        maxLines = 1
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassPanel(RoundedCornerShape(GhandGlass.RadiusCard))
+                .clickable(onClick = onChangeServer)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        ) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_server_24dp),
+                        contentDescription = null,
+                        tint = GhandGlass.Cyan,
+                        modifier = Modifier.size(20.dp)
                     )
-                }
-                Spacer(Modifier.size(6.dp))
-                Icon(
-                    painter = painterResource(R.drawable.ic_expand_more_24dp),
-                    contentDescription = stringResource(R.string.home_change_server),
-                    tint = GhandGlass.TextDim
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = protocol.uppercase(Locale.ROOT).ifBlank { "VPN" },
-                    style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 1.2.sp,
-                    color = GhandGlass.TextDim
-                )
-                Spacer(Modifier.size(10.dp))
-                Text("•", color = GhandGlass.TextDim.copy(alpha = 0.5f))
-                Spacer(Modifier.size(10.dp))
-                if (ping > 0) {
-                    val pingColor = when {
-                        ping < 300 -> GhandGlass.NeonGreen
-                        ping < 800 -> GhandGlass.Gold
-                        else -> Color(0xFFF43F5E)
-                    }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .background(pingColor.copy(alpha = 0.16f), RoundedCornerShape(999.dp))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                        // Signal bars: three steps of the measured latency.
-                        val filled = when {
-                            ping < 300 -> 3
-                            ping < 800 -> 2
-                            else -> 1
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            for (bar in 1..3) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(width = 3.dp, height = (4 + bar * 3).dp)
-                                        .background(
-                                            if (bar <= filled) pingColor else pingColor.copy(alpha = 0.25f),
-                                            RoundedCornerShape(1.dp)
-                                        )
-                                )
-                            }
-                        }
-                        Spacer(Modifier.size(6.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = serverName.ifBlank { stringResource(R.string.home_pick_a_server) },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = GhandGlass.TextBright,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    val plan = listOfNotNull(quotaText, daysLeftText)
+                    if (plan.isNotEmpty()) {
+                        Spacer(Modifier.width(10.dp))
                         Text(
-                            text = stringResource(R.string.server_test_delay_value, ping),
+                            text = plan.joinToString(" • "),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = pingColor
+                            color = GhandGlass.Gold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                     }
+                    Spacer(Modifier.width(6.dp))
+                    Icon(
+                        painter = painterResource(R.drawable.ic_expand_more_24dp),
+                        contentDescription = stringResource(R.string.home_change_server),
+                        tint = GhandGlass.TextDim
+                    )
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = protocol.uppercase(Locale.ROOT).ifBlank { "VPN" },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = GhandGlass.TextBright,
+                        letterSpacing = 0.5.sp
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(width = 1.dp, height = 16.dp)
+                            .background(GhandGlass.Hairline)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    PingPill(ping)
+                    Spacer(Modifier.weight(1f))
                     Text(
                         text = stringResource(R.string.home_change_server),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.2.sp,
-                        color = GhandGlass.Cyan
+                        letterSpacing = 1.sp,
+                        color = GhandGlass.TextBright
                     )
-                    Spacer(Modifier.size(4.dp))
-                    // The live wave beside the trigger.
+                    Spacer(Modifier.width(8.dp))
                     WaveGlyph(color = GhandGlass.Cyan)
                 }
             }
         }
+    }
+}
+
+/** The green latency pill with its signal bars; the color tells the quality before the number does. */
+@Composable
+private fun PingPill(ping: Long) {
+    val color = when {
+        ping <= 0 -> GhandGlass.TextDim
+        ping < 300 -> GhandGlass.NeonGreen
+        ping < 800 -> GhandGlass.Gold
+        else -> Color(0xFFF43F5E)
+    }
+    val filled = when {
+        ping <= 0 -> 0
+        ping < 300 -> 4
+        ping < 800 -> 3
+        else -> 1
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .background(color.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 5.dp)
+    ) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            for (bar in 1..4) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 3.dp, height = (4 + bar * 2.5).dp)
+                        .background(
+                            if (bar <= filled) color else color.copy(alpha = 0.25f),
+                            RoundedCornerShape(1.dp)
+                        )
+                )
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = if (ping > 0) "$ping ms" else "—",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = color
+        )
     }
 }
 
@@ -396,13 +355,13 @@ private fun WaveGlyph(color: Color) {
         animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
         label = "wavePhase"
     )
-    androidx.compose.foundation.Canvas(modifier = Modifier.size(width = 16.dp, height = 12.dp)) {
+    Canvas(modifier = Modifier.size(width = 20.dp, height = 14.dp)) {
         val bars = 4
-        val barWidth = 2.dp.toPx()
-        val gap = 2.dp.toPx()
+        val barWidth = 2.5.dp.toPx()
+        val gap = 2.5.dp.toPx()
         for (i in 0 until bars) {
             val t = (phase + i / bars.toFloat()) % 1f
-            val heightPx = size.height * (0.35f + 0.65f * kotlin.math.sin(t * Math.PI).toFloat().let { kotlin.math.abs(it) })
+            val heightPx = size.height * (0.35f + 0.65f * kotlin.math.abs(kotlin.math.sin(t * Math.PI)).toFloat())
             drawLine(
                 color = color,
                 start = Offset(i * (barWidth + gap) + barWidth / 2, size.height),
@@ -411,5 +370,143 @@ private fun WaveGlyph(color: Color) {
                 cap = StrokeCap.Round
             )
         }
+    }
+}
+
+/**
+ * The orbital connect core: a segmented telemetry ring with node dots that turns while connected,
+ * a faint dashed ring, a thick inner glow ring, and the emblem breathing in the middle. One touch
+ * runs the whole smart flow.
+ */
+@Composable
+private fun HeroCore(
+    accent: Color,
+    connected: Boolean,
+    busy: Boolean,
+    onConnectToggle: () -> Unit
+) {
+    val haptics = LocalHapticFeedback.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val infinite = rememberInfiniteTransition(label = "hero")
+    val orbit by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (connected) 12_000 else 26_000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "orbit"
+    )
+    val breathe by infinite.animateFloat(
+        initialValue = 1f,
+        targetValue = if (connected) 1.04f else 1.015f,
+        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse),
+        label = "breathe"
+    )
+    val bloom by infinite.animateFloat(
+        initialValue = if (connected) 0.35f else 0.14f,
+        targetValue = if (connected) 0.6f else 0.24f,
+        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Reverse),
+        label = "bloom"
+    )
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(HERO_SIZE)
+            .graphicsLayer {
+                val scale = if (pressed) 0.96f else breathe
+                scaleX = scale
+                scaleY = scale
+            }
+            .clickable(interactionSource = interaction, indication = null) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onConnectToggle()
+            }
+    ) {
+        // The radial bloom behind the rings, breathing with the state.
+        Box(
+            modifier = Modifier
+                .size(HERO_SIZE)
+                .graphicsLayer { alpha = bloom }
+                .background(
+                    Brush.radialGradient(
+                        listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.12f), Color.Transparent)
+                    ),
+                    CircleShape
+                )
+        )
+        Canvas(modifier = Modifier.size(HERO_SIZE)) {
+            val centerOffset = Offset(size.width / 2, size.height / 2)
+            // Outer segmented telemetry ring with node dots.
+            val rOuter = size.minDimension / 2 - 6.dp.toPx()
+            val segments = 14
+            val gapDeg = 7f
+            val segDeg = 360f / segments - gapDeg
+            val strokeOuter = 4.dp.toPx()
+            for (i in 0 until segments) {
+                val start = orbit + i * (segDeg + gapDeg)
+                val color = if (i % 3 == 0) GhandGlass.CyanSoft else accent
+                drawArc(
+                    color = color,
+                    startAngle = start,
+                    sweepAngle = segDeg,
+                    useCenter = false,
+                    topLeft = Offset(centerOffset.x - rOuter, centerOffset.y - rOuter),
+                    size = androidx.compose.ui.geometry.Size(rOuter * 2, rOuter * 2),
+                    style = Stroke(width = strokeOuter, cap = StrokeCap.Round)
+                )
+                val nodeRad = Math.toRadians((start + segDeg / 2).toDouble())
+                drawCircle(
+                    color = color.copy(alpha = 0.9f),
+                    radius = 4.dp.toPx(),
+                    center = Offset(
+                        (centerOffset.x + rOuter * kotlin.math.cos(nodeRad)).toFloat(),
+                        (centerOffset.y + rOuter * kotlin.math.sin(nodeRad)).toFloat()
+                    )
+                )
+            }
+            // Faint dashed ring between the two.
+            val rDash = size.minDimension / 2 - 26.dp.toPx()
+            drawCircle(
+                color = accent.copy(alpha = 0.25f),
+                radius = rDash,
+                center = centerOffset,
+                style = Stroke(
+                    width = 1.5.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 8.dp.toPx()), -orbit * 0.6f)
+                )
+            )
+            // The thick inner glow ring.
+            val rInner = size.minDimension / 2 - 40.dp.toPx()
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color.Transparent, accent.copy(alpha = 0.25f), accent),
+                    center = centerOffset,
+                    radius = rInner
+                ),
+                radius = rInner,
+                center = centerOffset,
+                style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
+            )
+            if (busy) {
+                drawArc(
+                    color = GhandGlass.Gold,
+                    startAngle = orbit * 4f,
+                    sweepAngle = 90f,
+                    useCenter = false,
+                    topLeft = Offset(centerOffset.x - rInner, centerOffset.y - rInner),
+                    size = androidx.compose.ui.geometry.Size(rInner * 2, rInner * 2),
+                    style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+        }
+        // The emblem, its edges faded into the bloom so no disc edge shows.
+        Image(
+            painter = painterResource(R.drawable.ic_emblem),
+            contentDescription = stringResource(R.string.acc_start),
+            modifier = Modifier.size(170.dp)
+        )
     }
 }

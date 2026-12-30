@@ -478,7 +478,7 @@
 
     <!-- Ghand Sheckan: خانه‌ی شبیه هیدیفای -->
     <string name="tab_home">خانه</string>
-    <string name="tab_speed">سرعت</string>
+    <string name="tab_speed">تست سرعت</string>
     <string name="tab_settings">تنظیمات</string>
     <string name="header_secure_tag">وی‌پی‌ان امن</string>
     <string name="home_pick_a_server">هنوز سروری انتخاب نشده — لمس کنید تا سریع‌ترین وصل شود.</string>
@@ -488,15 +488,22 @@
     <string name="home_state_connecting">در حال اتصال…</string>
     <string name="home_state_disconnected">قطع است</string>
     <string name="home_sub_disconnected">برای اتصال امن لمس کنید</string>
-    <string name="telemetry_download">مصرف ↓</string>
-    <string name="telemetry_upload">مصرف ↑</string>
+    <string name="telemetry_download">دانلود</string>
+    <string name="telemetry_upload">آپلود</string>
     <string name="telemetry_ping">پینگ</string>
     <string name="telemetry_no_data">—</string>
-    <string name="telemetry_test_speed">⚡ سنجش سرعت اتصال</string>
+    <string name="telemetry_test_speed">تست سرعت اتصال</string>
     <string name="telemetry_testing">در حال آزمایش…</string>
     <string name="telemetry_open_speed_test">باز کردن صفحه‌ی سرعت</string>
-    <string name="speed_tab_title">سنجش سرعت</string>
-    <string name="speed_tab_subtitle">تأخیر تونل را بسنجید و روند آن را ببینید.</string>
+    <string name="speed_tab_title">تست سرعت</string>
+    <string name="speed_tab_subtitle">اندازه‌گیری واقعی سرعت روی اتصال شما، هنگام اتصال از داخل تونل، با سرورهای سرعت Cloudflare.</string>
+    <string name="speed_tab_history_row">↓ %1$s Mbps   ↑ %2$s Mbps   %3$d ms</string>
+    <string name="speed_tab_history">نتایج اخیر</string>
+    <string name="speed_tab_failed">تست به سرور سرعت نرسید. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="speed_tab_uploading">در حال اندازه‌گیری آپلود…</string>
+    <string name="speed_tab_downloading">در حال اندازه‌گیری دانلود…</string>
+    <string name="speed_tab_running">در حال اندازه‌گیری…</string>
+    <string name="speed_tab_start">شروع تست</string>
     <string name="settings_tab_title">تنظیمات و ابزارها</string>
     <string name="settings_tab_update_subscriptions">به‌روزرسانی اشتراک‌ها</string>
     <string name="server_sheet_title">سرورها</string>

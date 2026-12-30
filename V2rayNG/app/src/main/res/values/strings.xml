@@ -481,7 +481,7 @@
 
     <!-- Ghand Sheckan: the Hiddify-like home -->
     <string name="tab_home">Home</string>
-    <string name="tab_speed">Speed</string>
+    <string name="tab_speed">Speed Test</string>
     <string name="tab_settings">Settings</string>
     <string name="header_secure_tag">SECURE VPN</string>
     <string name="home_pick_a_server">No server chosen yet — tap and the fastest one connects.</string>
@@ -491,15 +491,22 @@
     <string name="home_state_connecting">CONNECTING…</string>
     <string name="home_state_disconnected">DISCONNECTED</string>
     <string name="home_sub_disconnected">Tap to connect securely</string>
-    <string name="telemetry_download">USED ↓</string>
-    <string name="telemetry_upload">USED ↑</string>
+    <string name="telemetry_download">DOWNLOAD</string>
+    <string name="telemetry_upload">UPLOAD</string>
     <string name="telemetry_ping">PING</string>
     <string name="telemetry_no_data">—</string>
-    <string name="telemetry_test_speed">⚡ Test Connection Speed</string>
+    <string name="telemetry_test_speed">Test Connection Speed</string>
     <string name="telemetry_testing">Testing…</string>
     <string name="telemetry_open_speed_test">Open Speed Test</string>
     <string name="speed_tab_title">Speed Test</string>
-    <string name="speed_tab_subtitle">Measure the tunnel latency, watch it over time.</string>
+    <string name="speed_tab_subtitle">A real throughput measurement over your connection, through the tunnel when connected, to the Cloudflare speed servers.</string>
+    <string name="speed_tab_history_row">↓ %1$s Mbps   ↑ %2$s Mbps   %3$d ms</string>
+    <string name="speed_tab_history">Recent results</string>
+    <string name="speed_tab_failed">The test could not reach the speed server. Check the connection and try again.</string>
+    <string name="speed_tab_uploading">Measuring upload…</string>
+    <string name="speed_tab_downloading">Measuring download…</string>
+    <string name="speed_tab_running">Testing…</string>
+    <string name="speed_tab_start">Start Test</string>
     <string name="settings_tab_title">Settings &amp; Tools</string>
     <string name="settings_tab_update_subscriptions">Update subscriptions now</string>
     <string name="server_sheet_title">Servers</string>

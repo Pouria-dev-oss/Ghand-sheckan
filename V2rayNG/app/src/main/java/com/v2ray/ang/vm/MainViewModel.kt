@@ -25,6 +25,7 @@ import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.matchesPattern
 import com.v2ray.ang.extension.moveItem
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.handler.SpeedTestManager
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainServiceEvent
 import com.v2ray.ang.ui.mobile.main.MainStatus
@@ -166,6 +167,41 @@ class MainViewModel(
     private val testRequests = MainTestRequests()
     private var bulkTestJob: Job? = null
 
+    // ---------- Ghand Sheckan: speed test ----------
+    /** What the speed test is doing; a run lives in this ViewModel's scope and a new one replaces it. */
+    private val _speedTestPhase = MutableStateFlow<SpeedTestManager.Phase>(SpeedTestManager.Phase.Idle)
+    val speedTestPhase: StateFlow<SpeedTestManager.Phase> = _speedTestPhase.asStateFlow()
+    private var speedTestJob: Job? = null
+
+    /** The finished runs of this screen session, newest first, for the speed tab's history. */
+    private val _speedTestHistory = MutableStateFlow<List<SpeedTestManager.Phase.Done>>(emptyList())
+    val speedTestHistory: StateFlow<List<SpeedTestManager.Phase.Done>> = _speedTestHistory.asStateFlow()
+
+    /** Starts a real download, upload and ping measurement, see SpeedTestManager.run. */
+    fun startSpeedTest() {
+        speedTestJob?.cancel()
+        speedTestJob = viewModelScope.launch {
+            SpeedTestManager.run { phase ->
+                _speedTestPhase.value = phase
+                if (phase is SpeedTestManager.Phase.Done) {
+                    _speedTestHistory.value = (listOf(phase) + _speedTestHistory.value).take(8)
+                }
+            }
+        }
+    }
+
+    /** Puts the test back to idle, as the screen asks when it closes the result. */
+    fun resetSpeedTest() {
+        speedTestJob?.cancel()
+        speedTestJob = null
+        _speedTestPhase.value = SpeedTestManager.Phase.Idle
+    }
+
+    // ---------- Ghand Sheckan: live speed ----------
+    /** The core's live up and down speeds from the daemon, zero when nothing runs; see LiveSpeedManager. */
+    private val _liveSpeed = MutableStateFlow(com.v2ray.ang.dto.TrafficSpeed())
+    val liveSpeed: StateFlow<com.v2ray.ang.dto.TrafficSpeed> = _liveSpeed.asStateFlow()
+
     // ---------- Ghand Sheckan: smart connect ----------
     /** What the smart connect flow is doing; the screen watches it to know when to start the service. */
     private val _smartConnectPhase = MutableStateFlow<SmartConnectPhase>(SmartConnectPhase.Idle)
@@ -215,7 +251,10 @@ class MainViewModel(
     private fun handleServiceEvent(event: MainServiceEvent) {
         when (event) {
             MainServiceEvent.StateRunning -> updateRunningState(true, clearTestingText = false)
-            MainServiceEvent.StateNotRunning -> updateRunningState(false, clearTestingText = false)
+            MainServiceEvent.StateNotRunning -> {
+                _liveSpeed.value = com.v2ray.ang.dto.TrafficSpeed()
+                updateRunningState(false, clearTestingText = false)
+            }
             MainServiceEvent.StateStartSuccess -> {
                 toastSuccess(R.string.toast_services_success)
                 updateRunningState(true)
@@ -238,7 +277,12 @@ class MainViewModel(
                 }
             }
 
-            MainServiceEvent.StateStopSuccess -> updateRunningState(false)
+            MainServiceEvent.StateStopSuccess -> {
+                _liveSpeed.value = com.v2ray.ang.dto.TrafficSpeed()
+                updateRunningState(false)
+            }
+
+            is MainServiceEvent.TrafficSpeed -> _liveSpeed.value = event.speed
             is MainServiceEvent.MeasureDelayResult -> {
                 // PattNG: the delay, then the IP lookup, of this request only; a late reply to an older one changes nothing.
                 if (!uiState.value.isRunning || !testRequests.answerCurrent(event.requestId)) return

@@ -2,8 +2,6 @@ package com.v2ray.ang.ui.mobile.main.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,140 +19,87 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 
-/** One snapshot of live numbers: what the tunnel moved, how fast it answered. */
-data class HomeTelemetry(
-    val downloadText: String,
-    val uploadText: String,
-    val pingText: String,
-    /** The last ping samples, oldest first, drawn as the sparkline. */
-    val pingHistory: List<Long> = emptyList(),
-    val testing: Boolean = false,
-)
-
 /**
- * The telemetry panel: three tabular columns over the glass, a sparkline of the recent pings, and
- * the speed-test trigger; compact on the home, full on the speed tab.
+ * The telemetry card of the reference: DOWNLOAD, UPLOAD and PING side by side over the glass,
+ * the numbers big with a small unit, a sparkline under the download, and the protocol under the ping.
  */
 @Composable
 internal fun TelemetryCard(
     downloadText: String,
     uploadText: String,
     pingText: String,
-    pingHistory: List<Long> = emptyList(),
+    pingSubLabel: String,
+    downloadHistory: List<Long> = emptyList(),
     testing: Boolean = false,
-    compact: Boolean,
-    onOpenSpeedTest: (() -> Unit)? = null,
-    onTestSpeed: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
             .glassPanel(RoundedCornerShape(GhandGlass.RadiusPanel))
-            .padding(horizontal = 14.dp, vertical = 14.dp)
+            .padding(horizontal = 12.dp, vertical = 16.dp)
     ) {
         Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TelemetryColumn(
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                MetricColumn(
                     label = stringResource(R.string.telemetry_download),
-                    value = downloadText,
                     iconRes = R.drawable.ic_cloud_download_24dp,
                     iconColor = GhandGlass.NeonGreen,
-                    modifier = Modifier.weight(1f)
+                    value = downloadText,
+                    valueColor = GhandGlass.TextBright,
+                    modifier = Modifier.weight(1.25f)
                 )
                 VerticalDivider()
-                TelemetryColumn(
+                MetricColumn(
                     label = stringResource(R.string.telemetry_upload),
-                    value = uploadText,
                     iconRes = R.drawable.ic_file_24dp,
                     iconColor = GhandGlass.Cyan,
+                    value = uploadText,
+                    valueColor = GhandGlass.TextBright,
                     modifier = Modifier.weight(1f)
                 )
                 VerticalDivider()
-                TelemetryColumn(
+                MetricColumn(
                     label = stringResource(R.string.telemetry_ping),
-                    value = pingText,
                     iconRes = R.drawable.ic_stopwatch_24dp,
-                    iconColor = GhandGlass.Gold,
+                    iconColor = GhandGlass.NeonGreen,
+                    value = pingText,
+                    valueColor = GhandGlass.TextBright,
+                    subLabel = pingSubLabel,
                     modifier = Modifier.weight(1f)
                 )
             }
-
             Spacer(Modifier.height(10.dp))
-
-            Sparkline(pingHistory, testing)
-
-            if (!compact && onTestSpeed != null) {
-                Spacer(Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(goldGradient(), RoundedCornerShape(14.dp))
-                        .clickable(enabled = !testing, onClick = onTestSpeed)
-                        .padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = if (testing) stringResource(R.string.telemetry_testing)
-                            else stringResource(R.string.telemetry_test_speed),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = spCompat(),
-                            color = Color(0xFF062033)
-                        )
-                    }
-                }
-            }
-            if (compact && onOpenSpeedTest != null) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.telemetry_open_speed_test),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = GhandGlass.Cyan,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenSpeedTest)
-                        .padding(vertical = 6.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
-            }
+            // The download's recent samples as a smooth line beneath the three columns.
+            Sparkline(downloadHistory, testing)
         }
     }
 }
 
-private fun goldGradient(): Brush =
-    Brush.verticalGradient(listOf(GhandGlass.Gold, GhandGlass.GoldDeep))
-
-private fun spCompat(): androidx.compose.ui.unit.TextUnit =
-    androidx.compose.ui.unit.TextUnit(1.1f, androidx.compose.ui.unit.TextUnitType.Sp)
-
 @Composable
-private fun TelemetryColumn(
+private fun MetricColumn(
     label: String,
-    value: String,
     iconRes: Int,
     iconColor: Color,
-    modifier: Modifier = Modifier
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier,
+    subLabel: String? = null
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-    ) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painter = painterResource(iconRes),
@@ -161,49 +107,66 @@ private fun TelemetryColumn(
                 tint = iconColor,
                 modifier = Modifier.size(14.dp)
             )
-            Spacer(Modifier.size(4.dp))
+            Spacer(Modifier.width(5.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                letterSpacing = spCompat(),
+                letterSpacing = 1.sp,
                 color = GhandGlass.TextDim
             )
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontWeight = FontWeight.Bold,
-                fontFeatureSettings = "tnum"
-            ),
-            color = GhandGlass.TextBright,
-            maxLines = 1
-        )
+        Spacer(Modifier.height(8.dp))
+        ValueWithUnit(value, valueColor)
+        if (subLabel != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = subLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = GhandGlass.TextDim,
+                maxLines = 1
+            )
+        }
     }
+}
+
+/** "48.2 Mbps" as a big number and a small unit, tabular so the digits do not jump. */
+@Composable
+private fun ValueWithUnit(text: String, color: Color) {
+    val split = text.split(' ', limit = 2)
+    val number = split.firstOrNull().orEmpty()
+    val unit = split.getOrNull(1)
+    Text(
+        text = buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp, fontFeatureSettings = "tnum")) {
+                append(number)
+            }
+            if (unit != null) {
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp)) { append(" $unit") }
+            }
+        },
+        color = color,
+        maxLines = 1
+    )
 }
 
 @Composable
 private fun VerticalDivider() {
     Box(
         modifier = Modifier
-            .height(44.dp)
+            .height(52.dp)
+            .width(1.dp)
             .background(GhandGlass.Hairline)
-            .padding(0.5.dp)
     )
 }
 
-/** The recent pings as a smooth line, flat when nothing was measured yet. */
+/** The recent samples as a smooth line, flat and faint when nothing was measured yet. */
 @Composable
 private fun Sparkline(history: List<Long>, testing: Boolean) {
     val lineColor = if (testing) GhandGlass.Gold else GhandGlass.NeonGreen
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(34.dp)
-    ) {
+    Canvas(modifier = Modifier.fillMaxWidth().height(30.dp)) {
         if (history.size < 2) {
             drawLine(
-                color = lineColor.copy(alpha = 0.4f),
+                color = lineColor.copy(alpha = 0.35f),
                 start = Offset(0f, size.height / 2),
                 end = Offset(size.width, size.height / 2),
                 strokeWidth = 2.dp.toPx(),
@@ -216,7 +179,7 @@ private fun Sparkline(history: List<Long>, testing: Boolean) {
         val path = Path()
         history.forEachIndexed { index, value ->
             val x = index * stepX
-            val y = size.height - (value / maxVal.toFloat()) * size.height * 0.85f
+            val y = size.height - (value.toFloat() / maxVal) * size.height * 0.8f - 2.dp.toPx()
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         drawPath(path, color = lineColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))

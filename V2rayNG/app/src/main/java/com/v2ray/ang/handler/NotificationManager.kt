@@ -106,6 +106,9 @@ object NotificationManager {
 
         mBuilder = NotificationCompat.Builder(service, channelId)
             .setSmallIcon(R.drawable.ic_stat_name)
+            // Ghand Sheckan: the emblem, the crystal cube and the golden G, on the expanded notification;
+            // an Icon loaded by the system, so no bitmap is decoded on the service's main thread.
+            .setLargeIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(service, R.drawable.ic_emblem).toIcon())
             .setContentTitle(currentConfig?.remarks ?: service.getString(R.string.app_name))
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)

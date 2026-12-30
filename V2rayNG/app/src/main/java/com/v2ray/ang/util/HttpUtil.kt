@@ -1,6 +1,7 @@
 package com.v2ray.ang.util
 
 import com.v2ray.ang.AppConfig
+import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.AppConfig.LOOPBACK
 import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.dto.UrlContentRequest
@@ -236,6 +237,22 @@ object HttpUtil {
             requestBuilder.header("Authorization", Credentials.basic(user, pass))
         }
     }
+
+    /**
+     * Ghand Sheckan: the client the speed test measures through, the app's own local proxy when one
+     * runs, with the long timeouts a throughput measurement needs; see SpeedTestManager.
+     */
+    fun getSpeedTestClient(): OkHttpClient =
+        buildOkHttpClient(
+            timeout = SPEED_TEST_TIMEOUT_MS,
+            httpPort = SettingsManager.getHttpPort(),
+            proxyUsername = SettingsManager.getSocksUsername(),
+            proxyPassword = SettingsManager.getSocksPassword(),
+            followRedirects = true
+        )
+
+    /** Long enough for a 25 MB stream on a slow tunnel; the test caps its own duration besides. */
+    private const val SPEED_TEST_TIMEOUT_MS = 30_000
 
     private fun buildOkHttpClient(
         timeout: Int,
