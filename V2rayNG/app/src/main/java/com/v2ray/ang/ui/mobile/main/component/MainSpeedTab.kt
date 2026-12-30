@@ -41,10 +41,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
+
+private val GhandEnglishDisplay = FontFamily(Font(R.font.montserrat_thin, FontWeight.Thin))
 import com.v2ray.ang.handler.SpeedTestManager
 
 /**
@@ -70,7 +74,7 @@ fun MainSpeedTab(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
                 Text("LIVE NETWORK", color = GhandGlass.CyanSoft,
-                    style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.labelMedium, fontFamily = GhandEnglishDisplay, letterSpacing = 2.4.sp)
                 Text(stringResource(R.string.tab_speed), color = GhandGlass.TextBright,
                     style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("Actual VPN traffic • updated live",
@@ -91,7 +95,7 @@ fun MainSpeedTab(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("CURRENT THROUGHPUT", color = GhandGlass.CyanSoft,
-                style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.labelMedium, fontFamily = GhandEnglishDisplay, letterSpacing = 2.4.sp)
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 LiveRateTile("DOWNLOAD", speedText(downloadBytesPerSecond), "↓",
@@ -114,7 +118,7 @@ fun MainSpeedTab(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("INTERNET SPEED TEST", color = GhandGlass.Gold,
-                    style = MaterialTheme.typography.labelMedium, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.labelMedium, fontFamily = GhandEnglishDisplay, letterSpacing = 2.2.sp)
                 Text("Separate measurement", color = GhandGlass.TextBright,
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
