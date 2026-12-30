@@ -261,7 +261,9 @@ internal fun ServerSelectorCard(
                         tint = GhandGlass.Cyan,
                         modifier = Modifier.size(20.dp)
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
+                    CountryFlag(serverName = serverName)
+                    Spacer(Modifier.width(9.dp))
                     Text(
                         text = serverName.ifBlank { stringResource(R.string.home_pick_a_server) },
                         style = MaterialTheme.typography.titleMedium,
