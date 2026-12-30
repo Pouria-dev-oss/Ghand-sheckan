@@ -90,16 +90,26 @@ internal fun CountryFlag(serverName: String, modifier: Modifier = Modifier) {
                         Offset(cx + kotlin.math.cos(a).toFloat() * outer, cy + kotlin.math.sin(a).toFloat() * outer),
                         strokeWidth = h * .025f)
                 }
-                val lion = Path().apply {
-                    moveTo(w*.37f,h*.62f); lineTo(w*.39f,h*.49f); lineTo(w*.45f,h*.44f)
-                    lineTo(w*.51f,h*.47f); lineTo(w*.57f,h*.42f); lineTo(w*.62f,h*.46f)
-                    lineTo(w*.59f,h*.52f); lineTo(w*.55f,h*.54f); lineTo(w*.58f,h*.64f)
-                    lineTo(w*.53f,h*.68f); lineTo(w*.49f,h*.61f); lineTo(w*.44f,h*.67f)
-                    lineTo(w*.40f,h*.65f); close()
+                // Heraldic lion in profile, with mane, four legs, curved tail and raised sword.
+                drawOval(gold, Offset(w*.37f,h*.48f), Size(w*.24f,h*.17f))
+                drawCircle(gold, h*.095f, Offset(w*.60f,h*.46f))
+                val mane = Path().apply {
+                    moveTo(w*.54f,h*.42f); lineTo(w*.55f,h*.34f); lineTo(w*.60f,h*.39f)
+                    lineTo(w*.64f,h*.34f); lineTo(w*.65f,h*.43f); lineTo(w*.63f,h*.51f)
+                    lineTo(w*.57f,h*.53f); close()
                 }
-                drawPath(lion, gold)
-                drawLine(gold, Offset(w*.58f,h*.58f), Offset(w*.69f,h*.49f), h*.025f)
-                drawLine(gold, Offset(w*.69f,h*.49f), Offset(w*.72f,h*.45f), h*.02f)
+                drawPath(mane, gold)
+                drawLine(gold, Offset(w*.40f,h*.59f), Offset(w*.38f,h*.70f), h*.035f)
+                drawLine(gold, Offset(w*.47f,h*.60f), Offset(w*.46f,h*.70f), h*.035f)
+                drawLine(gold, Offset(w*.55f,h*.59f), Offset(w*.56f,h*.69f), h*.035f)
+                drawLine(gold, Offset(w*.59f,h*.56f), Offset(w*.62f,h*.65f), h*.035f)
+                val tail = Path().apply {
+                    moveTo(w*.39f,h*.50f); cubicTo(w*.28f,h*.48f,w*.31f,h*.34f,w*.39f,h*.36f)
+                }
+                drawPath(tail, gold, style = Stroke(width = h*.025f))
+                drawLine(gold, Offset(w*.61f,h*.39f), Offset(w*.68f,h*.24f), h*.025f)
+                drawLine(gold, Offset(w*.68f,h*.24f), Offset(w*.70f,h*.18f), h*.018f)
+                drawLine(gold, Offset(w*.64f,h*.33f), Offset(w*.71f,h*.36f), h*.018f)
             }
             "DE" -> { stripe(Color(0xFF171717),0); stripe(Color(0xFFDD2434),1); stripe(Color(0xFFFFCE45),2) }
             "NL" -> { stripe(Color(0xFFAE1C28),0); stripe(Color.White,1); stripe(Color(0xFF21468B),2) }
