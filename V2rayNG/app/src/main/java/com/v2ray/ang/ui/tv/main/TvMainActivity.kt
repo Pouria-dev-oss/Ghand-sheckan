@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import com.v2ray.ang.ui.mobile.main.component.GhandGlass
+import com.v2ray.ang.ui.mobile.compose.GhandTypography
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.v2ray.ang.core.LauncherManager
@@ -51,6 +52,7 @@ class TvMainActivity : MainActivity() {
         val scrollSpec = remember(platform) { PixelAlignedBringIntoViewSpec(platform) }
         CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
             MaterialTheme(
+                typography = GhandTypography,
                 colorScheme = darkColorScheme(
                     primary = GhandGlass.Cyan,
                     secondary = GhandGlass.NeonGreen,
