@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -412,8 +413,19 @@ private fun GhandHeader(
 private fun GlassIconButton(iconRes: Int, label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(40.dp)
-            .glassPanel(RoundedCornerShape(12.dp), alpha = 0.55f)
+            .size(46.dp)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xCC46627D).copy(alpha = 0.56f),
+                        Color(0xAA172A43).copy(alpha = 0.78f),
+                        Color(0xCC2B4664).copy(alpha = 0.58f)
+                    )
+                ),
+                RoundedCornerShape(17.dp)
+            )
+            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.38f), GhandGlass.Cyan.copy(alpha = 0.18f), Color.White.copy(alpha = 0.08f))), RoundedCornerShape(17.dp))
+            .border(1.dp, GhandGlass.CanvasTop.copy(alpha = 0.55f), RoundedCornerShape(17.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -446,7 +458,18 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp)
-                    .glassPanel(RoundedCornerShape(999.dp), alpha = 0.72f)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color(0xD94B607A).copy(alpha = 0.62f),
+                                Color(0xCC1C2C47).copy(alpha = 0.88f),
+                                Color(0xE6162035).copy(alpha = 0.82f)
+                            )
+                        ),
+                        RoundedCornerShape(999.dp)
+                    )
+                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.46f), GhandGlass.Cyan.copy(alpha = 0.20f), Color.White.copy(alpha = 0.10f))), RoundedCornerShape(999.dp))
+                    .border(1.dp, GhandGlass.CanvasTop.copy(alpha = 0.58f), RoundedCornerShape(999.dp))
                     .padding(6.dp)
             ) {
                 val itemWidth = maxWidth / tabs.size
@@ -455,9 +478,19 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     modifier = Modifier
                         .offset(x = indicatorX)
                         .width(itemWidth)
-                        .height(54.dp)
-                        .background(GhandGlass.Cyan.copy(alpha = 0.18f), RoundedCornerShape(999.dp))
-                        .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
+                        .height(56.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color(0xA65C809C).copy(alpha = 0.52f),
+                                    GhandGlass.Cyan.copy(alpha = 0.22f),
+                                    Color(0xAA142B45).copy(alpha = 0.64f)
+                                )
+                            ),
+                            RoundedCornerShape(999.dp)
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.38f), RoundedCornerShape(999.dp))
+                        .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.26f), RoundedCornerShape(999.dp))
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
                     tabs.forEach { (tab, iconRes, labelRes) ->
