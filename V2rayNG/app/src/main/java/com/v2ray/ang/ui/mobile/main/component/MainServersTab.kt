@@ -12,11 +12,15 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 
 @Composable
@@ -33,10 +37,57 @@ internal fun MainServersTab(
     var query by rememberSaveable { mutableStateOf("") }
     var showMore by remember { mutableStateOf(false) }
     val filtered = if (query.isBlank()) rows else rows.filter { it.name.contains(query, true) }
+    val selected = rows.firstOrNull { it.selected }
+
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Text(stringResource(R.string.server_sheet_title), style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold, color = GhandGlass.TextBright)
-        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("SECURE LOCATIONS", color = GhandGlass.CyanSoft,
+                    style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.server_sheet_title), color = GhandGlass.TextBright,
+                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("${rows.size} available profiles", color = GhandGlass.TextDim,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            Box(Modifier.size(50.dp).clip(CircleShape)
+                .background(GhandGlass.Cyan.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_server_24dp), null, tint = GhandGlass.CyanSoft,
+                    modifier = Modifier.size(26.dp))
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+
+        if (selected != null) {
+            Column(Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF17404B), Color(0xFF1C2C47), Color(0xFF242541))))
+                .padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(GhandGlass.NeonGreen, CircleShape))
+                    Spacer(Modifier.width(7.dp))
+                    Text("ACTIVE SERVER", color = GhandGlass.NeonGreen,
+                        style = MaterialTheme.typography.labelSmall, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text("CONNECTED PROFILE", color = GhandGlass.TextDim,
+                        style = MaterialTheme.typography.labelSmall)
+                }
+                Spacer(Modifier.height(9.dp))
+                Text(selected.name, color = GhandGlass.TextBright,
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(selected.type.uppercase(), color = GhandGlass.CyanSoft,
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    Text(if (selected.delayMillis > 0) "${selected.delayMillis} ms" else "PING NOT TESTED",
+                        color = if (selected.delayMillis in 1..299) GhandGlass.NeonGreen else GhandGlass.Gold,
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             ServerAction(stringResource(R.string.server_sheet_update), GhandGlass.NeonGreen, onUpdateSubscriptions)
             ServerAction(stringResource(R.string.server_sheet_test_all), GhandGlass.Cyan, onTestAll)
@@ -51,31 +102,69 @@ internal fun MainServersTab(
                 }
             }
         }
+        Spacer(Modifier.height(12.dp))
+        TextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.server_sheet_search), color = GhandGlass.TextDim) },
+            leadingIcon = { Text("⌕", color = GhandGlass.Cyan, fontSize = 23.sp) },
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = GhandGlass.Panel.copy(alpha = 0.75f),
+                unfocusedContainerColor = GhandGlass.Panel.copy(alpha = 0.58f),
+                focusedTextColor = GhandGlass.TextBright,
+                unfocusedTextColor = GhandGlass.TextBright,
+                cursorColor = GhandGlass.Cyan,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
+            )
+        )
         Spacer(Modifier.height(10.dp))
-        OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, placeholder = { Text(stringResource(R.string.server_sheet_search)) })
-        Spacer(Modifier.height(8.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(filtered, key = { it.guid }) { row ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(GhandGlass.RadiusCard))
-                        .clickable { onSelectServer(row.guid) }.padding(horizontal = 14.dp, vertical = 13.dp)
-                ) {
-                    Box(Modifier.size(9.dp).background(
-                        if (row.selected) GhandGlass.NeonGreen else GhandGlass.TextDim.copy(alpha = .35f), CircleShape))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(row.name, color = GhandGlass.TextBright,
-                            fontWeight = if (row.selected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(row.type.uppercase(), color = GhandGlass.TextDim, style = MaterialTheme.typography.labelSmall)
+        if (filtered.isEmpty()) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Text("No matching servers", color = GhandGlass.TextDim)
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 12.dp)
+            ) {
+                items(filtered, key = { it.guid }) { row ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                            .glassPanel(RoundedCornerShape(18.dp), alpha = if (row.selected) 0.88f else 0.58f)
+                            .clickable { onSelectServer(row.guid) }
+                            .padding(horizontal = 13.dp, vertical = 12.dp)
+                    ) {
+                        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
+                            .background(if (row.selected) GhandGlass.NeonGreen.copy(alpha = 0.16f)
+                            else GhandGlass.Cyan.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                            Icon(painterResource(R.drawable.ic_server_24dp), null,
+                                tint = if (row.selected) GhandGlass.NeonGreen else GhandGlass.CyanSoft,
+                                modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(row.name, color = GhandGlass.TextBright,
+                                fontWeight = if (row.selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(row.type.uppercase(), color = GhandGlass.TextDim,
+                                style = MaterialTheme.typography.labelSmall)
+                        }
+                        if (row.delayMillis != 0L) {
+                            Text(if (row.delayMillis < 0) "FAIL" else "${row.delayMillis} ms",
+                                color = if (row.delayMillis in 1..299) GhandGlass.NeonGreen else GhandGlass.Gold,
+                                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(end = 7.dp))
+                        }
+                        IconButton(onClick = { onEditServer(row.guid) }, modifier = Modifier.size(34.dp)) {
+                            Icon(painterResource(R.drawable.ic_edit_24dp), null,
+                                tint = GhandGlass.TextDim, modifier = Modifier.size(17.dp))
+                        }
                     }
-                    if (row.delayMillis > 0) Text("${row.delayMillis} ms",
-                        color = if (row.delayMillis < 300) GhandGlass.NeonGreen else GhandGlass.Gold,
-                        style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(end = 10.dp))
-                    Text("✎", color = GhandGlass.Cyan,
-                        modifier = Modifier.clickable { onEditServer(row.guid) }.padding(6.dp))
                 }
             }
         }
