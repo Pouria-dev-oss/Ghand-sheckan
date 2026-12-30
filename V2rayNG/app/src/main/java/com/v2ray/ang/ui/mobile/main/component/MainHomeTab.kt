@@ -332,42 +332,54 @@ internal fun ServerSelectorCard(
 @Composable
 private fun PingPill(ping: Long) {
     val color = when {
-        ping < 0 -> Color(0xFFF43F5E)
-        ping <= 0 -> GhandGlass.TextDim
-        ping < 700 -> GhandGlass.NeonGreen
-        ping < 1200 -> GhandGlass.Gold
-        else -> Color(0xFFF43F5E)
+        ping == -1L -> Color(0xFFFF4B55)
+        ping == 0L -> GhandGlass.TextDim
+        ping <= 200L -> Color(0xFF20D987)
+        ping <= 300L -> Color(0xFFF4D34E)
+        ping <= 400L -> Color(0xFFFF9B42)
+        else -> Color(0xFFFF4B55)
     }
     val filled = when {
-        ping <= 0 -> 0
-        ping < 300 -> 4
-        ping < 700 -> 3
-        ping < 1200 -> 2
+        ping <= 0L -> 0
+        ping <= 200L -> 4
+        ping <= 300L -> 3
+        ping <= 400L -> 2
         else -> 1
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(color.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 10.dp, vertical = 5.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Brush.verticalGradient(listOf(color.copy(alpha = 0.20f), color.copy(alpha = 0.08f))))
+            .border(1.dp, color.copy(alpha = 0.30f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            for (bar in 1..4) {
+        Box(contentAlignment = Alignment.Center) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                for (bar in 1..4) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 3.dp, height = (4 + bar * 2.5).dp)
+                            .background(
+                                if (bar <= filled) color else color.copy(alpha = 0.16f),
+                                RoundedCornerShape(2.dp)
+                            )
+                    )
+                }
+            }
+            if (ping == 0L) {
                 Box(
-                    modifier = Modifier
-                        .size(width = 3.dp, height = (4 + bar * 2.5).dp)
-                        .background(
-                            if (bar <= filled) color else color.copy(alpha = 0.25f),
-                            RoundedCornerShape(1.dp)
-                        )
+                    Modifier.width(22.dp).height(2.dp)
+                        .graphicsLayer { rotationZ = -32f }
+                        .background(GhandGlass.TextBright, RoundedCornerShape(99.dp))
                 )
             }
         }
         Spacer(Modifier.width(8.dp))
         Text(
             text = when {
-                ping > 0 -> "$ping ms"
-                ping < 0 -> "✕"
+                ping == -1L -> "FAILED"
+                ping > 0L -> "$ping ms"
                 else -> "—"
             },
             style = MaterialTheme.typography.labelLarge,
