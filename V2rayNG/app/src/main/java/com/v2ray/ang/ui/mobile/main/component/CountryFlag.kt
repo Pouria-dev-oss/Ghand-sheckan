@@ -43,7 +43,18 @@ internal fun countryCodeForServer(serverName: String): String? {
         listOf("australia", "استرالیا", "sydney").any(s::contains) -> "AU"
         listOf("hong kong", "هنگ کنگ").any(s::contains) -> "HK"
         listOf("south korea", "korea", "کره").any(s::contains) -> "KR"
-        else -> null
+        listOf("italy", "ایتالیا", "rome", "milan").any(s::contains) -> "IT"
+        listOf("spain", "اسپانیا", "madrid").any(s::contains) -> "ES"
+        listOf("norway", "نروژ", "oslo").any(s::contains) -> "NO"
+        listOf("denmark", "دانمارک", "copenhagen").any(s::contains) -> "DK"
+        listOf("belgium", "بلژیک", "brussels").any(s::contains) -> "BE"
+        listOf("austria", "اتریش", "vienna").any(s::contains) -> "AT"
+        listOf("portugal", "پرتغال", "lisbon").any(s::contains) -> "PT"
+        listOf("greece", "یونان", "athens").any(s::contains) -> "GR"
+        else -> {
+            val codes = listOf("ir", "de", "tr", "nl", "fr", "us", "gb", "jp", "sg", "fi", "se", "ca", "ru", "ua", "pl", "ch", "ae", "in", "br", "au", "hk", "kr", "it", "es", "no", "dk", "be", "at", "pt", "gr")
+            codes.firstOrNull { Regex("(^|[^a-z])$it([^a-z]|$)").containsMatchIn(s) }?.uppercase()
+        }
     }
 }
 
@@ -94,6 +105,13 @@ internal fun CountryFlag(serverName: String, modifier: Modifier = Modifier) {
             "NL" -> { stripe(Color(0xFFAE1C28),0); stripe(Color.White,1); stripe(Color(0xFF21468B),2) }
             "FR" -> { drawRect(Color(0xFF1B3F9B),size=Size(w/3,h)); drawRect(Color.White,Offset(w/3,0f),Size(w/3,h)); drawRect(Color(0xFFE43D4D),Offset(w*2/3,0f),Size(w/3,h)) }
             "IT" -> { drawRect(Color(0xFF16834B),size=Size(w/3,h)); drawRect(Color.White,Offset(w/3,0f),Size(w/3,h)); drawRect(Color(0xFFD83B43),Offset(w*2/3,0f),Size(w/3,h)) }
+            "ES" -> { stripe(Color(0xFFB91F32),0); drawRect(Color(0xFFFFC928),Offset(0f,h/3),Size(w,h/3)); stripe(Color(0xFFB91F32),2) }
+            "NO" -> { drawRect(Color(0xFFBA253A)); drawRect(Color.White,Offset(w*.27f,0f),Size(w*.18f,h)); drawRect(Color.White,Offset(0f,h*.39f),Size(w,h*.22f)); drawRect(Color(0xFF244477),Offset(w*.31f,0f),Size(w*.10f,h)); drawRect(Color(0xFF244477),Offset(0f,h*.44f),Size(w,h*.12f)) }
+            "DK" -> { drawRect(Color(0xFFC52A3A)); drawRect(Color.White,Offset(w*.30f,0f),Size(w*.12f,h)); drawRect(Color.White,Offset(0f,h*.42f),Size(w,h*.16f)) }
+            "BE" -> { drawRect(Color(0xFF171717),size=Size(w/3,h)); drawRect(Color(0xFFFFD447),Offset(w/3,0f),Size(w/3,h)); drawRect(Color(0xFFDC2945),Offset(w*2/3,0f),Size(w/3,h)) }
+            "AT" -> { stripe(Color(0xFFDC2945),0); stripe(Color.White,1); stripe(Color(0xFFDC2945),2) }
+            "PT" -> { drawRect(Color(0xFF16834B),size=Size(w*.42f,h)); drawRect(Color(0xFFDC2945),Offset(w*.42f,0f),Size(w*.58f,h)); drawCircle(Color(0xFFFFD447),h*.12f,Offset(w*.42f,h*.5f)) }
+            "GR" -> { drawRect(Color(0xFF2455A4)); for(i in 0..4) drawRect(Color.White,Offset(0f,h*i/9*2),Size(w,h/9)); drawRect(Color.White,Offset(w*.28f,0f),Size(w*.12f,h*.56f)); drawRect(Color.White,Offset(0f,h*.22f),Size(w*.56f,h*.12f)) }
             "TR" -> { drawRect(Color(0xFFE32636)); drawCircle(Color.White,h*.25f,Offset(w*.43f,h*.5f)); drawCircle(Color(0xFFE32636),h*.20f,Offset(w*.47f,h*.5f)); drawCircle(Color.White,h*.055f,Offset(w*.61f,h*.5f)) }
             "JP" -> { drawRect(Color.White); drawCircle(Color(0xFFBC002D),h*.27f,Offset(w*.5f,h*.5f)) }
             "US" -> { for(i in 0..6) drawRect(if(i%2==0) Color(0xFFB22234) else Color.White,Offset(0f,h*i/13),Size(w,h/13+1)); drawRect(Color(0xFF3C3B6E),Size(w*.43f,h*.54f)) }
