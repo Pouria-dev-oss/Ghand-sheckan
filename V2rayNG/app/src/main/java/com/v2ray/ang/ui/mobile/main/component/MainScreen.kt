@@ -52,6 +52,7 @@ import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.SpeedTestManager
 import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
@@ -82,6 +83,7 @@ fun MainScreen(
     val confirmRemove = uiState.confirmRemove
     val shareQRCodeBitmap = uiState.shareQRCodeBitmap
     val smartConnectPhase by mainViewModel.smartConnectPhase.collectAsStateWithLifecycle()
+    val speedTestPhase by mainViewModel.speedTestPhase.collectAsStateWithLifecycle()
     val isTesting = uiState.isTesting ||
             smartConnectPhase == SmartConnectPhase.UpdatingSubscriptions ||
             smartConnectPhase == SmartConnectPhase.TestingServers
@@ -326,7 +328,10 @@ fun MainScreen(
                         downloadBytesPerSecond = liveSpeed.downBytesPerSecond,
                         uploadBytesPerSecond = liveSpeed.upBytesPerSecond,
                         pingMillis = selectedServerDelay,
-                        protocol = selectedServerType
+                        protocol = selectedServerType,
+                        speedTestPhase = speedTestPhase,
+                        onStartSpeedTest = mainViewModel::startSpeedTest,
+                        onResetSpeedTest = mainViewModel::resetSpeedTest
                     )
                     else -> MainSettingsTab(
                         onNavigate = onNavigate,
