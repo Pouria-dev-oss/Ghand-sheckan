@@ -51,13 +51,16 @@ object GhandGlass {
  * translucency itself; a real backdrop blur is an API 31+ effect the panels do not depend on.
  */
 fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Modifier = this
-    .shadow(elevation = 12.dp, shape = shape, clip = false)
+    .shadow(elevation = 18.dp, shape = shape, clip = false)
+    // A brighter, highly translucent material with layered specular reflections, rather than
+    // the opaque dark card treatment. The real backdrop remains visible through the surface.
     .background(
         Brush.linearGradient(
             listOf(
-                Color(0xFF526C87).copy(alpha = alpha * 0.62f),
-                GhandGlass.Panel.copy(alpha = alpha),
-                GhandGlass.PanelLight.copy(alpha = alpha * 0.78f)
+                Color.White.copy(alpha = alpha * 0.22f),
+                Color(0xFFB8D9F5).copy(alpha = alpha * 0.10f),
+                Color(0xFF6D9FC8).copy(alpha = alpha * 0.16f),
+                Color(0xFF172B43).copy(alpha = alpha * 0.54f)
             )
         ),
         shape
@@ -65,7 +68,19 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
     .border(
         1.dp,
         Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.30f), GhandGlass.Cyan.copy(alpha = 0.18f), GhandGlass.Hairline)
+            listOf(
+                Color.White.copy(alpha = 0.62f),
+                Color(0xFFDDF2FF).copy(alpha = 0.22f),
+                GhandGlass.Cyan.copy(alpha = 0.24f),
+                Color.White.copy(alpha = 0.10f)
+            )
+        ),
+        shape
+    )
+    .border(
+        0.6.dp,
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.28f), Color.Transparent, Color.Black.copy(alpha = 0.10f))
         ),
         shape
     )
