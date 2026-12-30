@@ -3,6 +3,7 @@ package com.v2ray.ang.ui.mobile.main.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -50,5 +51,21 @@ object GhandGlass {
  * translucency itself; a real backdrop blur is an API 31+ effect the panels do not depend on.
  */
 fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Modifier = this
-    .background(GhandGlass.glassFill(alpha), shape)
-    .border(1.dp, GhandGlass.Hairline, shape)
+    .shadow(elevation = 12.dp, shape = shape, clip = false)
+    .background(
+        Brush.linearGradient(
+            listOf(
+                Color(0xFF526C87).copy(alpha = alpha * 0.62f),
+                GhandGlass.Panel.copy(alpha = alpha),
+                GhandGlass.PanelLight.copy(alpha = alpha * 0.78f)
+            )
+        ),
+        shape
+    )
+    .border(
+        1.dp,
+        Brush.linearGradient(
+            listOf(Color.White.copy(alpha = 0.30f), GhandGlass.Cyan.copy(alpha = 0.18f), GhandGlass.Hairline)
+        ),
+        shape
+    )
