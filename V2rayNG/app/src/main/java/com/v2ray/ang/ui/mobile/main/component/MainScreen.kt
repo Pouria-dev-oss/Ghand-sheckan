@@ -1,9 +1,11 @@
 package com.v2ray.ang.ui.mobile.main.component
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -285,7 +287,8 @@ fun MainScreen(
                     .padding(innerPadding)
             ) {
                 Box(Modifier.fillMaxSize().padding(top = 58.dp)) {
-                when (selectedTab) {
+                Crossfade(targetState = selectedTab, animationSpec = tween(280), label = "mainTabTransition") { activeTab ->
+                when (activeTab) {
                     TAB_HOME -> MainHomeTab(
                         heroState = heroState,
                         selectedServerName = selectedServerName,
@@ -340,6 +343,7 @@ fun MainScreen(
                         onNavigate = onNavigate,
                         onUpdateSubscriptions = { onAction(MainAction.UpdateSubscriptions) }
                     )
+                }
                 }
                 }
                 Row(
