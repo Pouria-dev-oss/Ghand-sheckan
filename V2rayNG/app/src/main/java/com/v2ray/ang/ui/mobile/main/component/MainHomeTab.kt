@@ -168,8 +168,8 @@ fun MainHomeTab(
         // The telemetry card with the test pill riding its bottom edge, as the reference draws it.
         Box(modifier = Modifier.fillMaxWidth()) {
             TelemetryCard(
-                downloadText = speedText(telemetry.downloadBytesPerSecond),
-                uploadText = speedText(telemetry.uploadBytesPerSecond),
+                downloadText = if (heroState.connected && telemetry.downloadBytesPerSecond <= 0L) "0.0 Mbps" else speedText(telemetry.downloadBytesPerSecond),
+                uploadText = if (heroState.connected && telemetry.uploadBytesPerSecond <= 0L) "0.0 Mbps" else speedText(telemetry.uploadBytesPerSecond),
                 pingText = if (telemetry.pingMillis > 0) "${telemetry.pingMillis} ms" else "—",
                 pingSubLabel = telemetry.protocol.uppercase(Locale.ROOT),
                 downloadHistory = telemetry.downloadHistory,
@@ -198,22 +198,36 @@ internal fun speedText(bytesPerSecond: Long): String =
 /** The gold pill that starts the speed test, the one action under the telemetry. */
 @Composable
 private fun TestSpeedPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val infinite = rememberInfiniteTransition(label = "speedActionGlow")
+    val glow by infinite.animateFloat(
+        initialValue = 0.12f,
+        targetValue = 0.28f,
+        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse),
+        label = "speedActionGlowAlpha"
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(Brush.verticalGradient(listOf(GhandGlass.Gold, GhandGlass.GoldDeep)))
+            .background(Brush.horizontalGradient(listOf(GhandGlass.Gold, GhandGlass.GoldDeep)))
             .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 12.dp)
+            .border(1.dp, GhandGlass.Gold.copy(alpha = 0.65f), RoundedCornerShape(999.dp))
+            .padding(horizontal = 22.dp, vertical = 13.dp)
     ) {
-        Text(text = "⚡", fontSize = 15.sp)
-        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier.size(26.dp).clip(CircleShape)
+                .background(Color.White.copy(alpha = glow)),
+            contentAlignment = Alignment.Center
+        ) { Text("⚡", fontSize = 15.sp) }
+        Spacer(Modifier.width(9.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             color = Color(0xFF062033)
         )
+        Spacer(Modifier.width(8.dp))
+        Text("›", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF062033))
     }
 }
 
@@ -418,8 +432,8 @@ private fun HeroCore(
     )
     val breathe by infinite.animateFloat(
         initialValue = 1f,
-        targetValue = if (connected) 1.04f else 1.015f,
-        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse),
+        targetValue = if (connected) 1.04f else if (busy) 1.025f else 1.012f,
+        animationSpec = infiniteRepeatable(tween(if (connected) 2200 else 3600, easing = LinearEasing), RepeatMode.Reverse),
         label = "breathe"
     )
     val bloom by infinite.animateFloat(
@@ -459,8 +473,8 @@ private fun HeroCore(
             val centerOffset = Offset(size.width / 2, size.height / 2)
             // Outer segmented telemetry ring with node dots.
             val rOuter = size.minDimension / 2 - 6.dp.toPx()
-            val segments = 14
-            val gapDeg = 7f
+            val segments = if (connected) 14 else 10
+            val gapDeg = if (connected) 7f else 13f
             val segDeg = 360f / segments - gapDeg
             val strokeOuter = 4.dp.toPx()
             for (i in 0 until segments) {
@@ -478,7 +492,7 @@ private fun HeroCore(
                 val nodeRad = Math.toRadians((start + segDeg / 2).toDouble())
                 drawCircle(
                     color = color.copy(alpha = 0.9f),
-                    radius = 4.dp.toPx(),
+                    radius = if (connected) 4.dp.toPx() else 2.5.dp.toPx(),
                     center = Offset(
                         (centerOffset.x + rOuter * kotlin.math.cos(nodeRad)).toFloat(),
                         (centerOffset.y + rOuter * kotlin.math.sin(nodeRad)).toFloat()
@@ -503,16 +517,18 @@ private fun HeroCore(
                 val tilt = orbit * (if (connected) 0.42f else 0.18f) + index * 60f
                 rotate(degrees = tilt, pivot = centerOffset) {
                     drawOval(
-                        color = if (index == 1) GhandGlass.NeonGreen.copy(alpha = 0.30f)
-                        else GhandGlass.Cyan.copy(alpha = 0.30f),
+                        color = if (connected && index == 1) GhandGlass.NeonGreen.copy(alpha = 0.34f)
+                        else if (connected) GhandGlass.Cyan.copy(alpha = 0.30f)
+                        else GhandGlass.Cyan.copy(alpha = 0.16f),
                         topLeft = Offset(centerOffset.x - orbitWidth / 2, centerOffset.y - orbitHeight / 2),
                         size = androidx.compose.ui.geometry.Size(orbitWidth, orbitHeight),
                         style = Stroke(width = 1.4.dp.toPx())
                     )
-                    val nodeAngle = Math.toRadians((orbit * 1.2f + index * 113f).toDouble())
+                    val nodeAngle = Math.toRadians((orbit * if (connected) 1.2f else 0.32f + index * 113f).toDouble())
                     drawCircle(
-                        color = if (index == 1) GhandGlass.NeonGreen else GhandGlass.CyanSoft,
-                        radius = 4.dp.toPx(),
+                        color = if (connected && index == 1) GhandGlass.NeonGreen
+                        else if (connected) GhandGlass.CyanSoft else GhandGlass.Gold.copy(alpha = 0.7f),
+                        radius = if (connected) 4.dp.toPx() else 2.5.dp.toPx(),
                         center = Offset(
                             (centerOffset.x + orbitWidth / 2 * kotlin.math.cos(nodeAngle)).toFloat(),
                             (centerOffset.y + orbitHeight / 2 * kotlin.math.sin(nodeAngle)).toFloat()
@@ -525,8 +541,10 @@ private fun HeroCore(
                 val angle = Math.toRadians((orbit * 0.7f + index * 20f).toDouble())
                 val radius = size.minDimension * (0.39f + (index % 3) * 0.025f)
                 drawCircle(
-                    color = GhandGlass.CyanSoft.copy(alpha = if (index % 3 == 0) 0.65f else 0.22f),
-                    radius = if (index % 3 == 0) 1.8.dp.toPx() else 1.dp.toPx(),
+                    color = GhandGlass.CyanSoft.copy(alpha = if (connected) {
+                        if (index % 3 == 0) 0.65f else 0.22f
+                    } else if (index % 5 == 0) 0.30f else 0.08f),
+                    radius = if (connected && index % 3 == 0) 1.8.dp.toPx() else 1.dp.toPx(),
                     center = Offset(
                         (centerOffset.x + radius * kotlin.math.cos(angle)).toFloat(),
                         (centerOffset.y + radius * kotlin.math.sin(angle)).toFloat()
