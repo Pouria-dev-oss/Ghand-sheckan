@@ -6,6 +6,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.v2ray.ang.core.LauncherManager
@@ -47,6 +50,20 @@ class TvMainActivity : MainActivity() {
         val platform = LocalBringIntoViewSpec.current
         val scrollSpec = remember(platform) { PixelAlignedBringIntoViewSpec(platform) }
         CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = GhandGlass.Cyan,
+                    secondary = GhandGlass.NeonGreen,
+                    background = GhandGlass.CanvasTop,
+                    surface = GhandGlass.Panel,
+                    surfaceVariant = GhandGlass.PanelLight,
+                    onPrimary = GhandGlass.CanvasTop,
+                    onSecondary = GhandGlass.CanvasTop,
+                    onBackground = GhandGlass.TextBright,
+                    onSurface = GhandGlass.TextBright,
+                    onSurfaceVariant = GhandGlass.TextDim
+                )
+            ) {
             TvMainScreen(mainViewModel, { action ->
                 val type = when (action) {
                     MainAction.ImportQRcode -> return@TvMainScreen qrScanner.launch(Unit)
@@ -74,6 +91,7 @@ class TvMainActivity : MainActivity() {
                     else -> return@TvMainScreen onNavigate(destination)
                 }
                 settingsActivityLauncher.launch(Intent(this, activityClass))
+            }
             }
         }
     }
