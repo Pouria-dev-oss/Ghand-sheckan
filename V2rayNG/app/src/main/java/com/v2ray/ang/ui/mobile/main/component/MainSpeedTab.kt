@@ -256,7 +256,7 @@ private fun SpeedGauge(phase: SpeedTestManager.Phase, sweep: Float, running: Boo
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(centerText, color = GhandGlass.TextBright, fontSize = 39.sp,
-                fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
+                fontWeight = FontWeight.Bold)
             Text(unit, color = GhandGlass.TextDim, style = MaterialTheme.typography.labelMedium)
         }
     }
