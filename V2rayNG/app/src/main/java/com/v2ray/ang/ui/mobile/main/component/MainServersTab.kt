@@ -139,6 +139,7 @@ internal fun MainServersTab(
                             .clickable { onSelectServer(row.guid) }
                             .padding(horizontal = 13.dp, vertical = 12.dp)
                     ) {
+                        CountryFlag(serverName = row.name, modifier = Modifier.padding(end = 9.dp))
                         Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
                             .background(if (row.selected) GhandGlass.NeonGreen.copy(alpha = 0.16f)
                             else GhandGlass.Cyan.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
