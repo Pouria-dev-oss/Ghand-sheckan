@@ -597,11 +597,48 @@ private fun HeroCore(
                 )
             }
         }
-        // The emblem, its edges faded into the bloom so no disc edge shows.
-        Image(
-            painter = painterResource(R.drawable.ic_emblem),
-            contentDescription = stringResource(R.string.acc_start),
-            modifier = Modifier.size(170.dp)
-        )
+        // Layered animated glass reactor around the primary connect action.
+        Box(
+            modifier = Modifier
+                .size(164.dp)
+                .graphicsLayer { rotationZ = orbit * 0.10f }
+                .background(
+                    Brush.sweepGradient(
+                        listOf(
+                            GhandGlass.CyanSoft.copy(alpha = 0.9f),
+                            Color.White.copy(alpha = 0.72f),
+                            accent.copy(alpha = 0.82f),
+                            GhandGlass.Gold.copy(alpha = 0.72f),
+                            GhandGlass.CyanSoft.copy(alpha = 0.9f)
+                        )
+                    ),
+                    CircleShape
+                )
+                .padding(2.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0xFF294766).copy(alpha = 0.92f), Color(0xFF101D32).copy(alpha = 0.96f))
+                    ),
+                    CircleShape
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.32f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.size(146.dp)
+                    .background(
+                        Brush.radialGradient(listOf(accent.copy(alpha = 0.24f), Color.Transparent)),
+                        CircleShape
+                    )
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_emblem),
+                    contentDescription = stringResource(R.string.acc_start),
+                    modifier = Modifier.size(132.dp)
+                )
+            }
+        }
     }
 }
