@@ -112,7 +112,7 @@ private val GhandPersianFont = FontFamily(
     Font(R.font.vazirmatn_regular, FontWeight.Normal),
     Font(R.font.vazirmatn_bold, FontWeight.Bold)
 )
-private val GhandTypography = Typography(defaultFontFamily = GhandPersianFont)
+val GhandTypography = Typography(defaultFontFamily = GhandPersianFont)
 
 // Semantic Colors
 val colorPing = Color(0xFF10B981) // Emerald Green
