@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -489,6 +490,43 @@ private fun HeroCore(
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 8.dp.toPx()), -orbit * 0.6f)
                 )
             )
+            // Three orbital ellipses and moving signal nodes, visible in both VPN states.
+            val orbitWidth = size.width * 0.88f
+            val orbitHeight = size.height * 0.34f
+            for (index in 0..2) {
+                val tilt = orbit * (if (connected) 0.42f else 0.18f) + index * 60f
+                rotate(degrees = tilt, pivot = centerOffset) {
+                    drawOval(
+                        color = if (index == 1) GhandGlass.NeonGreen.copy(alpha = 0.30f)
+                        else GhandGlass.Cyan.copy(alpha = 0.30f),
+                        topLeft = Offset(centerOffset.x - orbitWidth / 2, centerOffset.y - orbitHeight / 2),
+                        size = androidx.compose.ui.geometry.Size(orbitWidth, orbitHeight),
+                        style = Stroke(width = 1.4.dp.toPx())
+                    )
+                    val nodeAngle = Math.toRadians((orbit * 1.2f + index * 113f).toDouble())
+                    drawCircle(
+                        color = if (index == 1) GhandGlass.NeonGreen else GhandGlass.CyanSoft,
+                        radius = 4.dp.toPx(),
+                        center = Offset(
+                            (centerOffset.x + orbitWidth / 2 * kotlin.math.cos(nodeAngle)).toFloat(),
+                            (centerOffset.y + orbitHeight / 2 * kotlin.math.sin(nodeAngle)).toFloat()
+                        )
+                    )
+                }
+            }
+            // Fine circuit particles around the core.
+            for (index in 0 until 18) {
+                val angle = Math.toRadians((orbit * 0.7f + index * 20f).toDouble())
+                val radius = size.minDimension * (0.39f + (index % 3) * 0.025f)
+                drawCircle(
+                    color = GhandGlass.CyanSoft.copy(alpha = if (index % 3 == 0) 0.65f else 0.22f),
+                    radius = if (index % 3 == 0) 1.8.dp.toPx() else 1.dp.toPx(),
+                    center = Offset(
+                        (centerOffset.x + radius * kotlin.math.cos(angle)).toFloat(),
+                        (centerOffset.y + radius * kotlin.math.sin(angle)).toFloat()
+                    )
+                )
+            }
             // The thick inner glow ring.
             val rInner = size.minDimension / 2 - 40.dp.toPx()
             drawCircle(
