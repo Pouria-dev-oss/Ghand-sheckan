@@ -20,8 +20,8 @@ object GhandGlass {
 
     val Panel = Color(0xFF1C2438)
     val PanelLight = Color(0xFF263048)
-    val PanelAlpha = 0.72f
-    val PanelLightAlpha = 0.55f
+    val PanelAlpha = 0.80f
+    val PanelLightAlpha = 0.68f
     val Hairline = Color(0xFF9BC3EB).copy(alpha = 0.16f)
 
     val NeonGreen = Color(0xFF22D37A)
@@ -57,10 +57,10 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
     .background(
         Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = alpha * 0.22f),
-                Color(0xFFB8D9F5).copy(alpha = alpha * 0.10f),
-                Color(0xFF6D9FC8).copy(alpha = alpha * 0.16f),
-                Color(0xFF172B43).copy(alpha = alpha * 0.54f)
+                Color.White.copy(alpha = alpha * 0.34f),
+                Color(0xFFDCEEFF).copy(alpha = alpha * 0.20f),
+                Color(0xFF7FB9E8).copy(alpha = alpha * 0.23f),
+                Color(0xFF172B43).copy(alpha = alpha * 0.43f)
             )
         ),
         shape
@@ -69,8 +69,8 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
         1.dp,
         Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = 0.62f),
-                Color(0xFFDDF2FF).copy(alpha = 0.22f),
+                Color.White.copy(alpha = 0.78f),
+                Color(0xFFDDF2FF).copy(alpha = 0.34f),
                 GhandGlass.Cyan.copy(alpha = 0.24f),
                 Color.White.copy(alpha = 0.10f)
             )
