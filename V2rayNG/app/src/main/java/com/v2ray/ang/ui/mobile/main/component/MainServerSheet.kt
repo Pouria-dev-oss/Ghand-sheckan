@@ -204,7 +204,9 @@ private fun ServerSheetRowItem(row: ServerSheetRow, onSelect: () -> Unit, onEdit
                     CircleShape
                 )
         )
-        Spacer(Modifier.size(12.dp))
+        Spacer(Modifier.size(10.dp))
+        CountryFlag(serverName = row.name)
+        Spacer(Modifier.size(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = row.name,
