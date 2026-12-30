@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - master
+      - my-releases
 
 permissions:
   contents: read
@@ -208,7 +209,7 @@ jobs:
         else
           # Ghand Sheckan: no signing secrets on this fork yet — the debug signature installs and runs
           # the same; a fork that adds the secrets signs the release APKs again.
-          ./gradlew assembleDebug -PNDK_VERSION="$NDK_VERSION" -PpattngVersion="${{ inputs.release_tag }}"
+          ./gradlew assembleFdroidDebug -PNDK_VERSION="$NDK_VERSION" -PABI_FILTERS=arm64-v8a -PpattngVersion="${{ inputs.release_tag }}"
         fi
     
     - name: Check the native libraries in the APKs
@@ -232,33 +233,12 @@ jobs:
         done
         exit $status
 
-    - name: Upload arm64-v8a APK
-      uses: actions/upload-artifact@v7
-      if: ${{  success() }}
-      with:
-        name: arm64-v8a
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/*/*arm64-v8a*.apk
-
-    - name: Upload armeabi-v7a APK
-      uses: actions/upload-artifact@v7
-      if: ${{  success() }}
-      with:
-        name: armeabi-v7a
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/*/*armeabi-v7a*.apk
-
-    - name: Upload x86 APK
-      uses: actions/upload-artifact@v7
-      if: ${{  success() }}
-      with:
-        name: x86-apk
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/*/*x86*.apk
-
-    - name: Upload universal APK
+    - name: Upload F-Droid arm64-v8a APK
       uses: actions/upload-artifact@v7
       if: ${{ success() }}
       with:
-        name: universal-apk
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/*/*universal*.apk
+        name: Ghand-Sheckan-FDroid-arm64-v8a
+        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/fdroid/debug/*arm64-v8a*.apk
 
   sign-and-release:
     needs: build
