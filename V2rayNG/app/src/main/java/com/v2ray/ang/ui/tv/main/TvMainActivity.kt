@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.Modifier
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.Composable
@@ -90,7 +91,7 @@ class TvMainActivity : MainActivity() {
                     val state = mainViewModel.uiState.value
                     val guid = (action as? MainAction.EditServer)?.guid
                     val selected = guid != null && guid == state.selectedGuid
-                    outboundEditor.launch(TvOutboundEditorActivity.createIntent(this, type, guid, state.selectedGroupId, selected, state.isRunning))
+                    outboundEditor.launch(TvOutboundEditorActivity.createIntent(this@TvMainActivity, type, guid, state.selectedGroupId, selected, state.isRunning))
                 } else onAction(action)
             }) { destination ->
                 val activityClass = when (destination) {
@@ -105,7 +106,7 @@ class TvMainActivity : MainActivity() {
                     MainDestination.CheckUpdate -> TvCheckUpdateActivity::class.java
                     else -> return@TvMainScreen onNavigate(destination)
                 }
-                settingsActivityLauncher.launch(Intent(this, activityClass))
+                settingsActivityLauncher.launch(Intent(this@TvMainActivity, activityClass))
             }
             }
             }
