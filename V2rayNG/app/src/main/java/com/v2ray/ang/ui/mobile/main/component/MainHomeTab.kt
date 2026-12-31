@@ -597,47 +597,63 @@ private fun HeroCore(
                 )
             }
         }
-        // Layered animated glass reactor around the primary connect action.
-        Box(
-            modifier = Modifier
-                .size(188.dp)
-                .graphicsLayer { rotationZ = orbit }
-                .background(
-                    Brush.sweepGradient(
-                        listOf(
-                            GhandGlass.CyanSoft.copy(alpha = 0.9f),
-                            Color.White.copy(alpha = 0.72f),
-                            accent.copy(alpha = 0.82f),
-                            GhandGlass.Gold.copy(alpha = 0.72f),
-                            GhandGlass.CyanSoft.copy(alpha = 0.9f)
-                        )
-                    ),
-                    CircleShape
-                )
-                .padding(2.dp)
-                .background(
-                    Brush.radialGradient(
-                        listOf(Color(0xFF294766).copy(alpha = 0.92f), Color(0xFF101D32).copy(alpha = 0.96f))
-                    ),
-                    CircleShape
-                )
-                .border(1.dp, Color.White.copy(alpha = 0.32f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                Modifier.size(166.dp)
-                    .background(
-                        Brush.radialGradient(listOf(accent.copy(alpha = 0.24f), Color.Transparent)),
-                        CircleShape
+        // The emblem remains upright; only the fine optical rings orbit around it.
+        Box(Modifier.size(196.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(196.dp)) {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val radius = size.minDimension / 2f - 3.dp.toPx()
+                rotate(orbit, center) {
+                    drawArc(
+                        brush = Brush.sweepGradient(
+                            listOf(Color.Transparent, GhandGlass.CyanSoft, Color.White, accent, GhandGlass.Gold, Color.Transparent)
+                        ),
+                        startAngle = 12f,
+                        sweepAngle = 286f,
+                        useCenter = false,
+                        topLeft = Offset(center.x - radius, center.y - radius),
+                        size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
+                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
                     )
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
+                    drawArc(
+                        color = Color.White.copy(alpha = 0.48f),
+                        startAngle = 195f,
+                        sweepAngle = 42f,
+                        useCenter = false,
+                        topLeft = Offset(center.x - radius + 7.dp.toPx(), center.y - radius + 7.dp.toPx()),
+                        size = androidx.compose.ui.geometry.Size((radius - 7.dp.toPx()) * 2f, (radius - 7.dp.toPx()) * 2f),
+                        style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+            }
+            Box(
+                modifier = Modifier.size(180.dp)
+                    .background(
+                        Brush.sweepGradient(
+                            listOf(GhandGlass.CyanSoft.copy(alpha = 0.9f), Color.White.copy(alpha = 0.72f),
+                                accent.copy(alpha = 0.82f), GhandGlass.Gold.copy(alpha = 0.72f),
+                                GhandGlass.CyanSoft.copy(alpha = 0.9f))
+                        ), CircleShape
+                    )
+                    .padding(2.dp)
+                    .background(
+                        Brush.radialGradient(listOf(Color(0xFF294766).copy(alpha = 0.92f),
+                            Color(0xFF101D32).copy(alpha = 0.96f))), CircleShape
+                    )
+                    .border(1.dp, Color.White.copy(alpha = 0.32f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_emblem),
-                    contentDescription = stringResource(R.string.acc_start),
-                    modifier = Modifier.size(150.dp)
-                )
+                Box(
+                    Modifier.size(166.dp)
+                        .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.24f), Color.Transparent)), CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_emblem),
+                        contentDescription = stringResource(R.string.acc_start),
+                        modifier = Modifier.size(150.dp)
+                    )
+                }
             }
         }
     }
