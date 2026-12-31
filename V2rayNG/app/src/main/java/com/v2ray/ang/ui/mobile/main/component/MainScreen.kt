@@ -480,16 +480,16 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color(0xFFF8FCFF).copy(alpha = 0.34f),
-                                Color(0xFFD9EDFF).copy(alpha = 0.22f),
-                                Color(0xFF91B8D9).copy(alpha = 0.24f),
-                                Color(0xFF385572).copy(alpha = 0.52f)
+                                Color(0xFFFFFFFF).copy(alpha = 0.48f),
+                                Color(0xFFEAF7FF).copy(alpha = 0.30f),
+                                Color(0xFFB8D9F2).copy(alpha = 0.27f),
+                                Color(0xFF6D91B2).copy(alpha = 0.42f)
                             )
                         )
                     )
                     .background(
                         Brush.linearGradient(
-                            listOf(Color.White.copy(alpha = 0.14f), Color.Transparent, Color(0xFFB8DFFF).copy(alpha = 0.08f))
+                            listOf(Color.White.copy(alpha = 0.30f), Color(0xFFE9F7FF).copy(alpha = 0.12f), Color.Transparent, Color(0xFF8FC8F2).copy(alpha = 0.13f))
                         )
                     )
                     .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.82f), Color(0xFFD5EDFF).copy(alpha = 0.38f), Color.White.copy(alpha = 0.16f))), RoundedCornerShape(32.dp))
@@ -499,7 +499,7 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                 tabs.forEach { (tab, iconRes, labelRes) ->
                     val active = tab == selectedTab
                     val tint by animateColorAsState(
-                        targetValue = if (active) Color(0xFF132B43) else Color(0xFFE5F1FC).copy(alpha = 0.88f),
+                        targetValue = if (active) Color(0xFF10263E) else Color(0xFFF4FAFF).copy(alpha = 0.96f),
                         animationSpec = tween(260),
                         label = "dockTint"
                     )
