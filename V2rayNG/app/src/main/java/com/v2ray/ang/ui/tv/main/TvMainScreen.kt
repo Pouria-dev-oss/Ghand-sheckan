@@ -276,7 +276,7 @@ internal fun TvMainScreen(
                                 connected = uiState.isRunning,
                                 busy = uiState.status is MainStatus.Connecting,
                                 title = if (uiState.isRunning) "VPN CONNECTED" else if (uiState.status is MainStatus.Connecting) "CONNECTING" else "VPN DISCONNECTED",
-                                subtitle = mainViewModel.formatStatus(uiState.status).replace('\\n', ' ')
+                                subtitle = mainViewModel.formatStatus(uiState.status).replace('\n', ' ')
                             ),
                             selectedServerName = selectedGroup?.remarks.orEmpty(),
                             selectedServerType = "",
