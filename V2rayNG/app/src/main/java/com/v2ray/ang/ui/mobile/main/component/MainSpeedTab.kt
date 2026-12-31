@@ -75,7 +75,18 @@ fun MainSpeedTab(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(Brush.linearGradient(listOf(
+                    Color.White.copy(alpha = 0.075f),
+                    GhandGlass.Panel.copy(alpha = 0.34f),
+                    Color(0xFF0D1928).copy(alpha = 0.42f)
+                )))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        ) {
             Column(Modifier.weight(1f)) {
                 Text("LIVE NETWORK", color = GhandGlass.CyanSoft,
                     style = MaterialTheme.typography.labelMedium, fontFamily = GhandEnglishDisplay, letterSpacing = 2.4.sp)

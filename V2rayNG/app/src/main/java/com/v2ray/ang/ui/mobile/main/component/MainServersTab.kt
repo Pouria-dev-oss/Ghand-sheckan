@@ -59,7 +59,7 @@ internal fun MainServersTab(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             ServerMetricChip("TOTAL", rows.size.toString(), GhandGlass.Cyan, Modifier.weight(1f))
-            ServerMetricChip("ONLINE", rows.count { it.delayMillis > 0L }.toString(), GhandGlass.NeonGreen, Modifier.weight(1f))
+            ServerMetricChip("RESPONDING", rows.count { it.delayMillis > 0L }.toString(), GhandGlass.NeonGreen, Modifier.weight(1f))
             ServerMetricChip("FAILED", rows.count { it.delayMillis < 0L }.toString(), Color(0xFFFF8292), Modifier.weight(1f))
         }
         Spacer(Modifier.height(12.dp))
@@ -67,7 +67,16 @@ internal fun MainServersTab(
         if (selected != null) {
             Column(Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF25364A), Color(0xFF172638), Color(0xFF121D2C))))
+                .background(Brush.verticalGradient(listOf(
+                    Color(0xFF30465D).copy(alpha = 0.96f),
+                    Color(0xFF1C3045).copy(alpha = 0.98f),
+                    Color(0xFF111E2D)
+                )))
+                .border(1.dp, Brush.verticalGradient(listOf(
+                    Color.White.copy(alpha = 0.24f),
+                    GhandGlass.Cyan.copy(alpha = 0.12f),
+                    Color.White.copy(alpha = 0.06f)
+                )), RoundedCornerShape(22.dp))
                 .padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).background(GhandGlass.NeonGreen, CircleShape))
