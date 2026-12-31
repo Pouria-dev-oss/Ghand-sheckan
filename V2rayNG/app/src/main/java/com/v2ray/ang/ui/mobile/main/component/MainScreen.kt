@@ -474,17 +474,17 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.20f),
-                                Color(0xFFB9DFFF).copy(alpha = 0.10f),
-                                Color(0xFF315574).copy(alpha = 0.22f),
-                                Color(0xFF152A40).copy(alpha = 0.42f)
+                                Color.White.copy(alpha = 0.24f),
+                                Color(0xFFDCEEFF).copy(alpha = 0.13f),
+                                Color(0xFF8CB8D8).copy(alpha = 0.13f),
+                                Color(0xFF172B43).copy(alpha = 0.36f)
                             )
                         ),
                         RoundedCornerShape(999.dp)
                     )
                     .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.46f), GhandGlass.Cyan.copy(alpha = 0.20f), Color.White.copy(alpha = 0.10f))), RoundedCornerShape(999.dp))
                     .border(1.dp, GhandGlass.CanvasTop.copy(alpha = 0.58f), RoundedCornerShape(999.dp))
-                    .padding(6.dp)
+                     .padding(5.dp)
             ) {
                 val itemWidth = maxWidth / tabs.size
                 val indicatorX by animateDpAsState(targetValue = itemWidth * selectedTab, animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f), label = "dockSlide")
@@ -492,15 +492,15 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     modifier = Modifier
                         .offset(x = indicatorX)
                         .width(itemWidth)
-                        .height(56.dp)
-                        .shadow(12.dp, RoundedCornerShape(999.dp), clip = false, ambientColor = GhandGlass.Cyan.copy(alpha = 0.24f), spotColor = GhandGlass.Cyan.copy(alpha = 0.18f))
+                         .height(58.dp)
+                        .shadow(16.dp, RoundedCornerShape(999.dp), clip = false, ambientColor = Color.White.copy(alpha = 0.18f), spotColor = GhandGlass.Cyan.copy(alpha = 0.20f))
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    Color.White.copy(alpha = 0.34f),
-                                    Color(0xFFBDE6FF).copy(alpha = 0.19f),
-                                    GhandGlass.Cyan.copy(alpha = 0.14f),
-                                    Color(0xFF234461).copy(alpha = 0.30f)
+                                    Color.White.copy(alpha = 0.44f),
+                                    Color(0xFFD8EEFF).copy(alpha = 0.25f),
+                                    GhandGlass.Cyan.copy(alpha = 0.16f),
+                                    Color(0xFF234461).copy(alpha = 0.24f)
                                 )
                             ), RoundedCornerShape(999.dp)
                         )
@@ -523,7 +523,7 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable { onSelectTab(tab) }
-                                .padding(vertical = 8.dp)
+                                 .padding(vertical = 9.dp)
                         ) {
                             Icon(
                                 painter = painterResource(iconRes),
