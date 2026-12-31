@@ -1,6 +1,7 @@
 package com.v2ray.ang.ui.tv.main
 
-import androidx.compose.foundation.background\nimport androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
@@ -29,7 +30,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp\nimport androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.GroupMapItem
@@ -60,7 +62,8 @@ internal fun TvGroupTabBar(
         state = listState,
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF101A29).copy(alpha = 0.96f))\n            .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(0.dp)),
+            .background(Color(0xFF101A29).copy(alpha = 0.96f))
+            .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(0.dp)),
         contentPadding = PaddingValues(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
