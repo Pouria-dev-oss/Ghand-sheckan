@@ -92,11 +92,11 @@ fun MainSpeedTab(
         }
         Spacer(Modifier.height(16.dp))
         Column(
-            Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(30.dp), alpha = 0.42f)
+            Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(28.dp), alpha = 0.36f)
                 .border(1.dp, Brush.linearGradient(listOf(
-                    GhandGlass.Cyan.copy(alpha = 0.48f),
+                    GhandGlass.Cyan.copy(alpha = 0.24f),
                     Color.White.copy(alpha = 0.08f),
-                    GhandGlass.NeonGreen.copy(alpha = 0.22f)
+                    GhandGlass.NeonGreen.copy(alpha = 0.12f)
                 )), RoundedCornerShape(30.dp))
                 .padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -138,7 +138,7 @@ fun MainSpeedTab(
         }
         Spacer(Modifier.height(10.dp))
         Column(
-            Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(26.dp), alpha = 0.42f)
+            Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(26.dp), alpha = 0.36f)
                 .animateContentSize(animationSpec = tween(420, easing = FastOutSlowInEasing))
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -183,7 +183,7 @@ fun MainSpeedTab(
                 enabled = true,
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (running) Color(0xFF34445C) else GhandGlass.GoldDeep,
+                    containerColor = if (running) Color(0xFF34445C) else Color(0xFFB88C4B),
                     contentColor = Color.White
                 ),
                 modifier = Modifier.fillMaxWidth().height(54.dp)

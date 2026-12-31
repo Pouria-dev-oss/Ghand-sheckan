@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,8 +45,8 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
                 .padding(horizontal = 24.dp, vertical = 7.dp)
                 .clip(RoundedCornerShape(18.dp))
                 .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
-                .height(50.dp),
-            color = GhandGlass.Panel,
+                .height(58.dp)\n                .background(Brush.verticalGradient(listOf(Color(0xFF26384B), Color(0xFF142437), Color(0xFF101A29))), RoundedCornerShape(22.dp)),
+            color = Color.Transparent,
             tonalElevation = 0.dp
         ) {
             Row(

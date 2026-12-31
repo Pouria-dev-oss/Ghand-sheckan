@@ -3,6 +3,8 @@ package com.v2ray.ang.ui.tv.main
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -36,6 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -144,7 +149,7 @@ internal fun TvMainTopBar(
     else listOf(focusRequesters.start, searchInputFocus, searchClearFocus)
     Column {
         TopAppBar(
-            modifier = Modifier.padding(horizontal = 48.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 48.dp, vertical = 12.dp)\n                .clip(RoundedCornerShape(26.dp))\n                .background(Brush.verticalGradient(listOf(Color(0xFF26384B), Color(0xFF172638), Color(0xFF111C2B))))\n                .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(26.dp)),
             title = {
                 if (showSearch) {
                     val editor = rememberTvTextFieldState(searchInputFocus)
@@ -223,7 +228,7 @@ internal fun TvMainTopBar(
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = GhandGlass.Panel.copy(alpha = 0.94f),
+                containerColor = Color.Transparent,
                 titleContentColor = GhandGlass.TextBright,
                 navigationIconContentColor = GhandGlass.TextBright,
                 actionIconContentColor = GhandGlass.TextBright
