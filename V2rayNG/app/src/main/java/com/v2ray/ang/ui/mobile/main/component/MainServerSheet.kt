@@ -155,6 +155,7 @@ internal fun MainServerSheet(
                         onEdit = { onEditServer(row.guid) }
                     )
                     }
+                }
             }
             Spacer(Modifier.height(24.dp))
         }
