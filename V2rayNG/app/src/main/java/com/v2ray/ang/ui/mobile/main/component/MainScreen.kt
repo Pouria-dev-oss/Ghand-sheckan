@@ -321,6 +321,9 @@ fun MainScreen(
                     )
                     TAB_SERVERS -> MainServersTab(
                         rows = sheetRows,
+                        groupOptions = groups.map { it.id to it.remarks.ifBlank { "Subscription" } },
+                        selectedGroupId = uiState.selectedGroupId,
+                        onSelectGroup = { onAction(MainAction.SelectGroup(it)) },
                         onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
                         onEditServer = { guid ->
                             allRows.firstOrNull { it.guid == guid }?.let { row ->

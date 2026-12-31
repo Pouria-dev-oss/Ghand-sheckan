@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +29,9 @@ import com.v2ray.ang.R
 @Composable
 internal fun MainServersTab(
     rows: List<ServerSheetRow>,
+    groupOptions: List<Pair<String, String>>,
+    selectedGroupId: String,
+    onSelectGroup: (String) -> Unit,
     onSelectServer: (String) -> Unit,
     onEditServer: (String) -> Unit,
     onTestAll: () -> Unit,
@@ -37,7 +42,8 @@ internal fun MainServersTab(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var showMore by remember { mutableStateOf(false) }
-    val filtered = if (query.isBlank()) rows else rows.filter {
+    val groupRows = rows.filter { it.subscriptionId == selectedGroupId }
+    val filtered = if (query.isBlank()) groupRows else groupRows.filter {
         it.name.contains(query, true) || it.subscriptionName.contains(query, true)
     }
     val selected = rows.firstOrNull { it.selected }
@@ -50,7 +56,7 @@ internal fun MainServersTab(
                     style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.server_sheet_title), color = GhandGlass.TextBright,
                     style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("${rows.size} available profiles", color = GhandGlass.TextDim,
+                Text("${groupRows.size} profiles in this group", color = GhandGlass.TextDim,
                     style = MaterialTheme.typography.bodySmall)
             }
             Box(Modifier.size(50.dp).clip(CircleShape)
@@ -59,12 +65,21 @@ internal fun MainServersTab(
                     modifier = Modifier.size(26.dp))
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
+        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            groupOptions.forEach { (groupId, groupName) ->
+                val active = groupId == selectedGroupId
+                Box(Modifier.clip(RoundedCornerShape(999.dp)).background(if (active) GhandGlass.Cyan.copy(alpha = 0.22f) else GhandGlass.Panel.copy(alpha = 0.48f)).border(1.dp, if (active) GhandGlass.Cyan else Color.White.copy(alpha = 0.13f), RoundedCornerShape(999.dp)).clickable { onSelectGroup(groupId) }.padding(horizontal = 15.dp, vertical = 10.dp)) {
+                    Text(groupName.ifBlank { "Subscription" }, color = if (active) GhandGlass.CyanSoft else GhandGlass.TextDim, style = MaterialTheme.typography.labelLarge, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            ServerMetricChip("TOTAL", rows.size.toString(), GhandGlass.Cyan, Modifier.weight(1f))
-            ServerMetricChip("RESPONDING", rows.count { it.delayMillis > 0L }.toString(), GhandGlass.NeonGreen, Modifier.weight(1f))
-            ServerMetricChip("FAILED", rows.count { it.delayMillis < 0L }.toString(), Color(0xFFFF8292), Modifier.weight(1f))
+            ServerMetricChip("TOTAL", groupRows.size.toString(), GhandGlass.Cyan, Modifier.weight(1f))
+            ServerMetricChip("RESPONDING", groupRows.count { it.delayMillis > 0L }.toString(), GhandGlass.NeonGreen, Modifier.weight(1f))
+            ServerMetricChip("FAILED", groupRows.count { it.delayMillis < 0L }.toString(), Color(0xFFFF8292), Modifier.weight(1f))
         }
         Spacer(Modifier.height(12.dp))
 

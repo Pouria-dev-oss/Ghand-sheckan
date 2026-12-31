@@ -736,13 +736,7 @@ private fun HeroCore(
                 }
                 .background(
                     Brush.linearGradient(
-                        listOf(
-                            Color(0xFFFFFFFF).copy(alpha = 0.99f),
-                            Color(0xFFF0FAFF).copy(alpha = 0.96f),
-                            Color(0xFFB9D9F0).copy(alpha = 0.94f),
-                            Color(0xFFE5F5FF).copy(alpha = 0.98f),
-                            Color(0xFF7FA8C8).copy(alpha = 0.96f)
-                        )
+                        if (connected) listOf(Color(0xFFB9FFE0), Color(0xFF42D9A0), Color(0xFF087B69), Color(0xFF31BFA0), Color(0xFF06483F)) else listOf(Color(0xFF26394F), Color(0xFF142338), Color(0xFF081321), Color(0xFF1B2B40), Color(0xFF050B14))
                     ),
                     CircleShape
                 )
@@ -750,7 +744,7 @@ private fun HeroCore(
                 .padding(2.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFFEAF7FF), Color(0xFF9FC4E1), Color(0xFF426B8D))
+                        if (connected) listOf(Color(0xFF9CFFDA), Color(0xFF1A9F83), Color(0xFF06463F)) else listOf(Color(0xFF30445D), Color(0xFF17283E), Color(0xFF070F1B))
                     ),
                     CircleShape
                 )
@@ -758,7 +752,7 @@ private fun HeroCore(
                 .padding(8.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFFD9EEFC), Color(0xFF85ADD0), Color(0xFF315777))
+                        if (connected) listOf(Color(0xFF65E8B8), Color(0xFF087D6D), Color(0xFF04372F)) else listOf(Color(0xFF1B2C43), Color(0xFF0C1B2D), Color(0xFF030914))
                     ),
                     CircleShape
                 )
@@ -780,7 +774,7 @@ private fun HeroCore(
                     style = Stroke(width = 1.3.dp.toPx(), cap = StrokeCap.Round)
                 )
                 drawArc(
-                    color = accent.copy(alpha = if (connected) 0.72f else 0.38f),
+                    color = if (connected) Color(0xFFB9FFE0).copy(alpha = 0.95f) else Color(0xFFFF7185).copy(alpha = 0.82f),
                     startAngle = 25f,
                     sweepAngle = if (busy) 112f else 48f,
                     useCenter = false,
