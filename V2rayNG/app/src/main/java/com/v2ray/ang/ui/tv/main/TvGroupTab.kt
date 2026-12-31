@@ -1,6 +1,6 @@
 package com.v2ray.ang.ui.tv.main
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.background\nimport androidx.compose.foundation.border
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box

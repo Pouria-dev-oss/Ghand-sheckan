@@ -67,7 +67,7 @@ internal fun MainServersTab(
         if (selected != null) {
             Column(Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF17404B), Color(0xFF1C2C47), Color(0xFF242541))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF25364A), Color(0xFF172638), Color(0xFF121D2C))))
                 .padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).background(GhandGlass.NeonGreen, CircleShape))
@@ -146,12 +146,12 @@ internal fun MainServersTab(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
-                            .glassPanel(RoundedCornerShape(20.dp), alpha = if (row.selected) 0.94f else 0.62f)
+                            .clip(RoundedCornerShape(20.dp))\n                            .background(Brush.verticalGradient(if (row.selected) listOf(Color(0xFF26394D), Color(0xFF1A2A3D)) else listOf(Color(0xFF1C2939).copy(alpha = 0.92f), Color(0xFF151F2D).copy(alpha = 0.92f))))
                             .border(
                                 width = if (row.selected) 1.2.dp else 0.7.dp,
                                 brush = Brush.linearGradient(
-                                    if (row.selected) listOf(GhandGlass.NeonGreen.copy(alpha = 0.78f), GhandGlass.Cyan.copy(alpha = 0.30f))
-                                    else listOf(Color.White.copy(alpha = 0.12f), GhandGlass.Cyan.copy(alpha = 0.10f))
+                                    if (row.selected) listOf(GhandGlass.Cyan.copy(alpha = 0.48f), Color.White.copy(alpha = 0.14f))
+                                    else listOf(Color.White.copy(alpha = 0.11f), Color.White.copy(alpha = 0.05f))
                                 ),
                                 shape = RoundedCornerShape(20.dp)
                             )
@@ -163,7 +163,7 @@ internal fun MainServersTab(
                             .background(if (row.selected) GhandGlass.NeonGreen.copy(alpha = 0.16f)
                             else GhandGlass.Cyan.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
                             Icon(painterResource(R.drawable.ic_server_24dp), null,
-                                tint = if (row.selected) GhandGlass.NeonGreen else GhandGlass.CyanSoft,
+                                tint = if (row.selected) GhandGlass.CyanSoft else GhandGlass.TextDim,
                                 modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.width(11.dp))
