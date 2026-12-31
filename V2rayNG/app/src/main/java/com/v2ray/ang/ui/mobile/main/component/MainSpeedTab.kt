@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -80,22 +84,29 @@ fun MainSpeedTab(
                 Text("Actual VPN traffic • updated live",
                     color = GhandGlass.TextDim, style = MaterialTheme.typography.bodyMedium)
             }
-            Box(Modifier.size(52.dp).clip(CircleShape)
-                .background(GhandGlass.Cyan.copy(alpha = 0.12f))
-                .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.3f), CircleShape),
-                contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_gauge_24dp), null, tint = GhandGlass.CyanSoft,
-                    modifier = Modifier.size(27.dp))
-            }
+            NetworkRadarBadge(
+                active = speedTestPhase is SpeedTestManager.Phase.Downloading ||
+                    speedTestPhase is SpeedTestManager.Phase.Uploading,
+                modifier = Modifier.size(66.dp)
+            )
         }
         Spacer(Modifier.height(16.dp))
         Column(
-            Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(26.dp), alpha = 0.34f)
+            Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(30.dp), alpha = 0.42f)
+                .border(1.dp, Brush.linearGradient(listOf(
+                    GhandGlass.Cyan.copy(alpha = 0.48f),
+                    Color.White.copy(alpha = 0.08f),
+                    GhandGlass.NeonGreen.copy(alpha = 0.22f)
+                )), RoundedCornerShape(30.dp))
                 .padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("CURRENT THROUGHPUT", color = GhandGlass.CyanSoft,
-                style = MaterialTheme.typography.labelMedium, fontFamily = GhandEnglishDisplay, letterSpacing = 2.4.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("CURRENT THROUGHPUT", color = GhandGlass.CyanSoft,
+                    style = MaterialTheme.typography.labelMedium, fontFamily = GhandEnglishDisplay, letterSpacing = 2.4.sp)
+                Spacer(Modifier.weight(1f))
+                LiveStatusPip(active = downloadBytesPerSecond > 0L || uploadBytesPerSecond > 0L)
+            }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 LiveRateTile("DOWNLOAD", speedText(downloadBytesPerSecond), "↓",
@@ -250,5 +261,85 @@ private fun LiveRateTile(
         Spacer(Modifier.height(7.dp))
         Text(value, color = GhandGlass.TextBright, style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+
+@Composable
+private fun NetworkRadarBadge(active: Boolean, modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "networkRadar")
+    val rotation by transition.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(7200, easing = FastOutSlowInEasing)),
+        label = "radarRotation"
+    )
+    val breathe by transition.animateFloat(
+        initialValue = 0.68f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1500), RepeatMode.Reverse),
+        label = "radarBreathe"
+    )
+    Box(
+        modifier.clip(CircleShape)
+            .background(Brush.radialGradient(listOf(
+                GhandGlass.Cyan.copy(alpha = 0.28f),
+                GhandGlass.Cyan.copy(alpha = 0.08f),
+                Color.Transparent
+            )))
+            .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.42f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.fillMaxSize().padding(5.dp)) {
+            val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+            val radius = size.minDimension * 0.43f
+            drawCircle(GhandGlass.Cyan.copy(alpha = 0.22f), radius, center, style = Stroke(width = 1.dp.toPx()))
+            drawCircle(GhandGlass.Cyan.copy(alpha = 0.12f), radius * 0.62f, center, style = Stroke(width = 1.dp.toPx()))
+            rotate(rotation) {
+                drawArc(
+                    brush = Brush.sweepGradient(listOf(Color.Transparent, GhandGlass.Cyan, GhandGlass.NeonGreen)),
+                    startAngle = -82f,
+                    sweepAngle = 92f,
+                    useCenter = false,
+                    topLeft = androidx.compose.ui.geometry.Offset(center.x - radius, center.y - radius),
+                    size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+            drawCircle(
+                color = (if (active) GhandGlass.NeonGreen else GhandGlass.CyanSoft).copy(alpha = breathe),
+                radius = 3.2.dp.toPx(),
+                center = center
+            )
+        }
+        Icon(
+            painterResource(R.drawable.ic_gauge_24dp),
+            contentDescription = "Network monitor",
+            tint = GhandGlass.TextBright,
+            modifier = Modifier.size(24.dp)
+        )
+    }
+}
+
+@Composable
+private fun LiveStatusPip(active: Boolean) {
+    val transition = rememberInfiniteTransition(label = "liveStatus")
+    val alpha by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = if (active) 1f else 0.58f,
+        animationSpec = infiniteRepeatable(tween(950), RepeatMode.Reverse),
+        label = "liveStatusAlpha"
+    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clip(RoundedCornerShape(999.dp))
+            .background((if (active) GhandGlass.NeonGreen else GhandGlass.Cyan).copy(alpha = 0.12f))
+            .border(1.dp, (if (active) GhandGlass.NeonGreen else GhandGlass.Cyan).copy(alpha = 0.28f), RoundedCornerShape(999.dp))
+            .padding(horizontal = 10.dp, vertical = 5.dp)
+    ) {
+        Box(Modifier.size(6.dp).clip(CircleShape)
+            .background((if (active) GhandGlass.NeonGreen else GhandGlass.CyanSoft).copy(alpha = alpha)))
+        Spacer(Modifier.size(6.dp))
+        Text(if (active) "ACTIVE" else "MONITORING",
+            color = if (active) GhandGlass.NeonGreen else GhandGlass.CyanSoft,
+            fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
     }
 }
