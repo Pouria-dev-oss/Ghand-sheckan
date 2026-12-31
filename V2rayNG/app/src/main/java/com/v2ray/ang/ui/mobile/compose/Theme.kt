@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -18,10 +19,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material3.Typography
 import com.v2ray.ang.R
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -35,94 +36,93 @@ import kotlinx.coroutines.flow.asStateFlow
 
 // Ghand Sheckan: a Hiddify-like blue-led scheme, clean in the light, deep in the dark.
 private val LightColor = lightColorScheme(
-    primary = Color(0xFF2563EB), // Ghand Blue
-    onPrimary = Color(0xFFFFFFFF), // White
-    primaryContainer = Color(0xFFDBEAFE), // Pale Blue
-    onPrimaryContainer = Color(0xFF0B3A8C), // Deep Blue
-    secondary = Color(0xFF6366F1), // Indigo
-    onSecondary = Color(0xFFFFFFFF), // White
-    secondaryContainer = Color(0xFFE0E7FF), // Pale Indigo
-    onSecondaryContainer = Color(0xFF1E1B75), // Deep Indigo
-    tertiary = Color(0xFF10B981), // Emerald
-    onTertiary = Color(0xFFFFFFFF), // White
-    tertiaryContainer = Color(0xFFD1FAE5), // Pale Emerald
-    onTertiaryContainer = Color(0xFF064E3B), // Deep Emerald
-    error = Color(0xFFBA1A1A), // Red
-    errorContainer = Color(0xFFFFDAD6), // Light Red
-    onError = Color(0xFFFFFFFF), // White
-    onErrorContainer = Color(0xFF410002), // Dark Red
-    background = Color(0xFFF6F7FB), // Off-white Blue-tinted
-    onBackground = Color(0xFF1A1C22), // Near Black
-    surface = Color(0xFFFFFFFF), // White
-    onSurface = Color(0xFF1A1C22), // Near Black
-    surfaceVariant = Color(0xFFE3E6EF), // Light Blue-gray
-    onSurfaceVariant = Color(0xFF44474F), // Dark Gray
-    outline = Color(0xFF74777F), // Medium Gray
-    outlineVariant = Color(0xFFC4C6D0), // Light Gray
-    inverseSurface = Color(0xFF2F3033), // Dark Gray
-    inverseOnSurface = Color(0xFFF1F0F4), // Very Light Gray
-    inversePrimary = Color(0xFFA6C8FF), // Light Blue
-    scrim = Color(0xFF000000), // Black
-    surfaceTint = Color(0xFF2563EB), // Ghand Blue
-    surfaceContainerLowest = Color(0xFFFFFFFF), // White
-    surfaceContainerLow = Color(0xFFF7F8FC), // Near White
-    surfaceContainer = Color(0xFFF1F2F6), // Light Gray
-    surfaceContainerHigh = Color(0xFFEBEDF2), // Light Gray
-    surfaceContainerHighest = Color(0xFFE5E7EC), // Light Gray
+    primary = Color(0xFF2563EB),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDBEAFE),
+    onPrimaryContainer = Color(0xFF0B3A8C),
+    secondary = Color(0xFF6366F1),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFE0E7FF),
+    onSecondaryContainer = Color(0xFF1E1B75),
+    tertiary = Color(0xFF10B981),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFD1FAE5),
+    onTertiaryContainer = Color(0xFF064E3B),
+    error = Color(0xFFBA1A1A),
+    errorContainer = Color(0xFFFFDAD6),
+    onError = Color(0xFFFFFFFF),
+    onErrorContainer = Color(0xFF410002),
+    background = Color(0xFFF6F7FB),
+    onBackground = Color(0xFF1A1C22),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF1A1C22),
+    surfaceVariant = Color(0xFFE3E6EF),
+    onSurfaceVariant = Color(0xFF44474F),
+    outline = Color(0xFF74777F),
+    outlineVariant = Color(0xFFC4C6D0),
+    inverseSurface = Color(0xFF2F3033),
+    inverseOnSurface = Color(0xFFF1F0F4),
+    inversePrimary = Color(0xFFA6C8FF),
+    scrim = Color(0xFF000000),
+    surfaceTint = Color(0xFF2563EB),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF7F8FC),
+    surfaceContainer = Color(0xFFF1F2F6),
+    surfaceContainerHigh = Color(0xFFEBEDF2),
+    surfaceContainerHighest = Color(0xFFE5E7EC),
 )
 
 private val DarkColor = darkColorScheme(
-    primary = Color(0xFF38BDF8), // Light Ghand Blue
-    onPrimary = Color(0xFF062033), // Deep Blue
-    primaryContainer = Color(0xFF1D4ED8), // Ghand Blue
-    onPrimaryContainer = Color(0xFFDBEAFE), // Pale Blue
-    secondary = Color(0xFF22D37A), // Light Indigo
-    onSecondary = Color(0xFF1E1B75), // Deep Indigo
-    secondaryContainer = Color(0xFF174B3A), // Indigo
-    onSecondaryContainer = Color(0xFFD1FAE5), // Pale Indigo
-    tertiary = Color(0xFFF5C451), // Light Emerald
-    onTertiary = Color(0xFF064E3B), // Deep Emerald
-    tertiaryContainer = Color(0xFF065F46), // Emerald
-    onTertiaryContainer = Color(0xFFD1FAE5), // Pale Emerald
-    error = Color(0xFFFFB4AB), // Light Red
-    errorContainer = Color(0xFF93000A), // Dark Red
-    onError = Color(0xFF690005), // Deep Red
-    onErrorContainer = Color(0xFFFFDAD6), // Light Red
-    background = Color(0xFF0B1829), // Deep Blue-black
-    onBackground = Color(0xFFE8F1FB), // Light Gray
-    surface = Color(0xFF1C2438), // Dark Blue-gray
-    onSurface = Color(0xFFE8F1FB), // Light Gray
-    surfaceVariant = Color(0xFF263048), // Dark Gray
-    onSurfaceVariant = Color(0xFF9FB2C8), // Light Gray
-    outline = Color(0xFF7890AA), // Grayish
-    outlineVariant = Color(0xFF3A4B63), // Dark Gray
-    inverseSurface = Color(0xFFE4E6EB), // Light Gray
-    inverseOnSurface = Color(0xFF2F3033), // Dark Gray
-    inversePrimary = Color(0xFF2563EB), // Ghand Blue
-    scrim = Color(0xFF000000), // Black
-    surfaceTint = Color(0xFF38BDF8), // Light Ghand Blue
-    surfaceContainerLowest = Color(0xFF081321), // Near Black
-    surfaceContainerLow = Color(0xFF111E31), // Dark Blue-gray
-    surfaceContainer = Color(0xFF1C2438), // Dark Blue-gray
-    surfaceContainerHigh = Color(0xFF263048), // Dark Blue-gray
-    surfaceContainerHighest = Color(0xFF33415A), // Dark Blue-gray
+    primary = Color(0xFF38BDF8),
+    onPrimary = Color(0xFF062033),
+    primaryContainer = Color(0xFF1D4ED8),
+    onPrimaryContainer = Color(0xFFDBEAFE),
+    secondary = Color(0xFF22D37A),
+    onSecondary = Color(0xFF1E1B75),
+    secondaryContainer = Color(0xFF174B3A),
+    onSecondaryContainer = Color(0xFFD1FAE5),
+    tertiary = Color(0xFFF5C451),
+    onTertiary = Color(0xFF064E3B),
+    tertiaryContainer = Color(0xFF065F46),
+    onTertiaryContainer = Color(0xFFD1FAE5),
+    error = Color(0xFFFFB4AB),
+    errorContainer = Color(0xFF93000A),
+    onError = Color(0xFF690005),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF0B1829),
+    onBackground = Color(0xFFE8F1FB),
+    surface = Color(0xFF1C2438),
+    onSurface = Color(0xFFE8F1FB),
+    surfaceVariant = Color(0xFF263048),
+    onSurfaceVariant = Color(0xFF9FB2C8),
+    outline = Color(0xFF7890AA),
+    outlineVariant = Color(0xFF3A4B63),
+    inverseSurface = Color(0xFFE4E6EB),
+    inverseOnSurface = Color(0xFF2F3033),
+    inversePrimary = Color(0xFF2563EB),
+    scrim = Color(0xFF000000),
+    surfaceTint = Color(0xFF38BDF8),
+    surfaceContainerLowest = Color(0xFF081321),
+    surfaceContainerLow = Color(0xFF111E31),
+    surfaceContainer = Color(0xFF1C2438),
+    surfaceContainerHigh = Color(0xFF263048),
+    surfaceContainerHighest = Color(0xFF33415A),
 )
 
 private val GhandPersianFont = FontFamily(
     Font(R.font.vazirmatn_regular, FontWeight.Normal),
     Font(R.font.vazirmatn_bold, FontWeight.Bold)
 )
-val GhandTypography = Typography(defaultFontFamily = GhandPersianFont)
 
 // Semantic Colors
-val colorPing = Color(0xFF10B981) // Emerald Green
-val colorPingRed = Color(0xFFF43F5E) // Rose Red
-val colorConfigType = Color(0xFF6366F1) // Indigo
-val colorFabActive = Color(0xFF22C55E) // Connected Green
-val colorFabInactiveLight = Color(0xFF94A3B8) // Slate Gray
-val colorFabInactiveDark = Color(0xFF64748B) // Dark Slate Gray
-val dividerColorLight = Color(0xFFE3E6EF) // Light Blue-gray
-val dividerColorDark = Color(0xFF303642) // Dark Blue-gray
+val colorPing = Color(0xFF10B981)
+val colorPingRed = Color(0xFFF43F5E)
+val colorConfigType = Color(0xFF6366F1)
+val colorFabActive = Color(0xFF22C55E)
+val colorFabInactiveLight = Color(0xFF94A3B8)
+val colorFabInactiveDark = Color(0xFF64748B)
+val dividerColorLight = Color(0xFFE3E6EF)
+val dividerColorDark = Color(0xFF303642)
 
 object ThemeManager {
     private val _themeMode = MutableStateFlow(
@@ -130,8 +130,6 @@ object ThemeManager {
     )
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
-    // Ghand Sheckan: the brand palette leads, so the look stays the one the app was made with;
-    // the system colors stay a choice in the settings.
     private val _dynamicColorEnabled = MutableStateFlow(
         MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, false)
     )
@@ -178,7 +176,6 @@ fun AppTheme(
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColor
         else -> LightColor
     }
@@ -198,13 +195,12 @@ fun AppTheme(
         LocalDarkTheme provides darkTheme,
         LocalAppNotification provides AppNotificationManager
     ) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = GhandTypography
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                AppNotificationBridge()
-                content()
+        MaterialTheme(colorScheme = colorScheme) {
+            ProvideTextStyle(value = TextStyle(fontFamily = GhandPersianFont)) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AppNotificationBridge()
+                    content()
+                }
             }
         }
     }
