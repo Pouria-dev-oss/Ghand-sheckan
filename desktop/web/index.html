@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghand Sheckan</title>
+<style>
+  :root { --canvas-top:#0B1829; --canvas-mid:#0F2238; --canvas-bottom:#111026; --panel:rgba(28,36,56,.74);
+          --hair:rgba(155,195,235,.18); --text:#EAF2FB; --dim:#8FA3BC; --green:#22D37A; --cyan:#38BDF8; --gold:#F5C451; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body {
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif; color:#EAF2FB;
+    background: #0B1829;
+    background-image: linear-gradient(180deg, #0B1829 0%, #0F2238 55%, #111026 100%);
+    background-attachment: fixed;
+  }
+  .shell { max-width: 520px; margin: 0 auto; padding: 18px 16px 28px; }
+  .glass { background: rgba(28,36,56,.74); border:1px solid rgba(155,195,235,.18); border-radius:18px;
+           box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .row { display:flex; align-items:center; }
+  .grow { flex:1; min-width:0; }
+  .muted { color:#8FA3BC; font-size:13px; }
+  .header { display:flex; align-items:center; padding:10px 12px; }
+  .header .emblem { width:44px; height:44px; flex:none; }
+  .header .title { font-weight:700; font-size:19px; line-height:1.1; }
+  .pill { display:inline-block; font-size:11px; letter-spacing:.6px; color:#7DD3FC; background:rgba(56,189,248,.16);
+          border:1px solid rgba(56,189,248,.35); border-radius:6px; padding:1px 7px; margin-top:4px; }
+  .icon-btn { width:40px; height:40px; border-radius:12px; border:1px solid rgba(155,195,235,.18); background:rgba(28,36,56,.55);
+              color:#EAF2FB; font-size:20px; cursor:pointer; margin-right:8px; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .server-name { font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .latency { font-size:13px; font-weight:700; padding:4px 10px; border-radius:8px; white-space:nowrap; }
+  .latency.good { color:#22D37A; background:rgba(34,211,122,.18); }
+  .latency.mid  { color:#F5C451; background:rgba(245,196,81,.18); }
+  .latency.bad  { color:#F43F5E; background:rgba(244,63,94,.18); }
+  .latency.none { color:#8FA3BC; background:rgba(143,163,188,.14); }
+  .link-btn { background:none; border:0; color:#7DD3FC; font: inherit; font-size:13px; font-weight:600; cursor:pointer; padding:6px 0; }
+  .hero-wrap { text-align:center; padding:8px 0 6px; }
+  .hero { position:relative; width:240px; height:240px; margin:0 auto; border:0; background:none; cursor:pointer; padding:0; }
+  .hero .ring { position:absolute; left:0; top:0; width:240px; height:240px; border-radius:50%;
+                box-shadow: inset 0 0 0 2px rgba(155,195,235,.18), inset 0 0 60px rgba(56,189,248,.10); }
+  .hero.on .ring { box-shadow: inset 0 0 0 3px rgba(34,211,122,.55), inset 0 0 80px rgba(34,211,122,.22), 0 0 60px rgba(34,211,122,.25); }
+  .hero.busy .ring { box-shadow: inset 0 0 0 3px rgba(245,196,81,.55), inset 0 0 80px rgba(245,196,81,.18); }
+  .hero .core { position:absolute; left:34px; top:34px; width:172px; height:172px; border-radius:50%;
+                background: radial-gradient(circle at 50% 45%, rgba(56,189,248,.28), rgba(15,34,56,.9) 70%);
+                border:1px solid rgba(155,195,235,.22); display:flex; align-items:center; justify-content:center;
+                transition: transform .15s ease; }
+  .hero:active .core { transform: scale(.96); }
+  .hero svg { width:96px; height:96px; }
+  .status { text-align:center; margin-top:10px; }
+  .status .t { font-size:24px; font-weight:700; letter-spacing:.5px; }
+  .status .s { color:#8FA3BC; font-size:14px; min-height:20px; margin-top:2px; }
+  .c-green { color:#22D37A; } .c-gold { color:#F5C451; } .c-cyan { color:#38BDF8; }
+  .metrics { display:flex; }
+  .metric { flex:1; text-align:center; padding:6px 0; }
+  .metric .v { font-size:22px; font-weight:700; font-variant-numeric: tabular-nums; }
+  .metric .l { font-size:12px; color:#8FA3BC; letter-spacing:.8px; margin-top:4px; }
+  .sep { width:1px; background:rgba(155,195,235,.18); margin:6px 0; }
+  .gold-btn { display:block; width:100%; text-align:center; padding:13px; border-radius:999px; border:0; cursor:pointer;
+              font: inherit; font-weight:700; font-size:15px; color:#062033; background:linear-gradient(180deg,#F5C451,#D99B26); }
+  .ghost-btn { display:block; width:100%; text-align:center; padding:11px; border-radius:12px; cursor:pointer; font: inherit; font-size:14px;
+               color:#EAF2FB; background:rgba(28,36,56,.6); border:1px solid rgba(155,195,235,.22); margin-top:8px; }
+  input[type=text], input[type=number] { width:100%; padding:11px 12px; border-radius:12px; font: inherit; color:#EAF2FB;
+         background:rgba(11,24,41,.6); border:1px solid rgba(155,195,235,.22); }
+  label.check { display:flex; align-items:center; font-size:14px; padding:9px 0; cursor:pointer; }
+  label.check input { margin-left:10px; width:18px; height:18px; }
+  .tabs { display:flex; padding:6px; border-radius:999px; margin-bottom:14px; }
+  .tab { flex:1; text-align:center; padding:9px; border-radius:999px; cursor:pointer; font-size:14px; color:#8FA3BC; }
+  .tab.on { color:#EAF2FB; background:rgba(56,189,248,.18); border:1px solid rgba(56,189,248,.4); font-weight:700; }
+  .panel { display:none; } .panel.on { display:block; }
+  .list { max-height:330px; overflow:auto; }
+  .item { display:flex; align-items:center; padding:11px 12px; border-radius:12px; cursor:pointer; border-bottom:1px solid rgba(155,195,235,.10); }
+  .item:hover { background:rgba(56,189,248,.08); }
+  .item.sel { background:rgba(34,211,122,.12); }
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:rgba(17,16,38,.95); color:#EAF2FB;
+           border:1px solid rgba(155,195,235,.25); border-radius:12px; padding:10px 16px; font-size:14px; display:none; max-width:90%; }
+  .hint { font-size:12px; color:#8FA3BC; line-height:1.6; }
+  .danger { color:#F43F5E; }
+  .en .t-fa, .en .hint-fa { display:none; } html:not(.en) .t-en, html:not(.en) .hint-en { display:none; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <div class="emblem">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7DD3FC" stop-opacity=".95"/><stop offset="1" stop-color="#1E3A8A" stop-opacity=".95"/>
+          </linearGradient>
+          <linearGradient id="o" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#D99B26"/>
+          </linearGradient>
+        </defs>
+        <polygon points="32,3 58,17 58,47 32,61 6,47 6,17" fill="url(#g)" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>
+        <path d="M40 14 L24 34 H33 L28 50 L44 29 H34 Z" fill="url(#o)" stroke="#7C4A03" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="grow" style="margin-right:10px">
+      <div class="title">Ghand Sheckan</div>
+      <span class="pill">SECURE VPN</span>
+    </div>
+    <button class="icon-btn" id="langBtn" title="English">EN</button>
+  </div>
+
+  <div class="tabs glass">
+    <div class="tab on" data-tab="home"><span class="t-fa">خانه</span><span class="t-en">Home</span></div>
+    <div class="tab" data-tab="servers"><span class="t-fa">سرورها</span><span class="t-en">Servers</span></div>
+    <div class="tab" data-tab="settings"><span class="t-fa">تنظیمات</span><span class="t-en">Settings</span></div>
+  </div>
+
+  <div class="panel on" id="panel-home">
+    <div class="card glass row">
+      <div class="grow">
+        <div class="server-name" id="serverName">—</div>
+        <div class="muted" id="serverKind"></div>
+      </div>
+      <span class="latency none" id="latency">—</span>
+      <button class="link-btn" style="margin-right:10px" id="changeBtn"><span class="t-fa">تغییر سرور</span><span class="t-en">Change</span></button>
+    </div>
+
+    <div class="hero-wrap">
+      <button class="hero" id="hero">
+        <div class="ring"></div>
+        <div class="core">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient>
+              <linearGradient id="o2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#D99B26"/></linearGradient>
+            </defs>
+            <polygon points="32,3 58,17 58,47 32,61 6,47 6,17" fill="url(#g2)" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/>
+            <path d="M40 14 L24 34 H33 L28 50 L44 29 H34 Z" fill="url(#o2)" stroke="#7C4A03" stroke-width="1"/>
+          </svg>
+        </div>
+      </button>
+      <div class="status">
+        <div class="t c-cyan" id="statusTitle">—</div>
+        <div class="s" id="statusSub"></div>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="metrics">
+        <div class="metric"><div class="v c-green" id="down">—</div><div class="l"><span class="t-fa">دانلود</span><span class="t-en">DOWNLOAD</span></div></div>
+        <div class="sep"></div>
+        <div class="metric"><div class="v c-cyan" id="up">—</div><div class="l"><span class="t-fa">آپلود</span><span class="t-en">UPLOAD</span></div></div>
+        <div class="sep"></div>
+        <div class="metric"><div class="v c-gold" id="ping">—</div><div class="l"><span class="t-fa">پینگ</span><span class="t-en">PING</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-servers">
+    <div class="card glass">
+      <div class="t-fa" style="font-weight:700;margin-bottom:8px">ساب‌اسکریپشن</div>
+      <div class="t-en" style="font-weight:700;margin-bottom:8px">Subscription</div>
+      <input type="text" id="subUrl" placeholder="https://...">
+      <button class="ghost-btn" id="subAdd"><span class="t-fa">افزودن و دریافت سرورها</span><span class="t-en">Add and fetch servers</span></button>
+      <button class="ghost-btn" id="subRefresh"><span class="t-fa">به‌روزرسانی ساب‌اسکریپشن‌ها</span><span class="t-en">Update subscriptions</span></button>
+      <div class="hint" style="margin-top:8px">
+        <span class="hint-fa">لینک‌های vless، vmess، trojan و ss پشتیبانی می‌شوند.</span>
+        <span class="hint-en">vless, vmess, trojan and ss links are supported.</span>
+      </div>
+    </div>
+    <div class="card glass">
+      <div class="t-fa" style="font-weight:700;margin-bottom:8px">افزودن یک کانفیگ</div>
+      <div class="t-en" style="font-weight:700;margin-bottom:8px">Add one config</div>
+      <input type="text" id="linkInput" placeholder="vless://...">
+      <button class="ghost-btn" id="linkAdd"><span class="t-fa">افزودن</span><span class="t-en">Add</span></button>
+    </div>
+    <div class="card glass">
+      <div class="row" style="margin-bottom:4px">
+        <div class="grow" style="font-weight:700"><span class="t-fa">سرورها</span><span class="t-en">Servers</span></div>
+        <button class="link-btn" id="testBtn"><span class="t-fa">تست سرعت واقعی</span><span class="t-en">Test real delay</span></button>
+      </div>
+      <div class="list" id="serverList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-settings">
+    <div class="card glass">
+      <div class="t-fa" style="font-weight:700"><span>پروکسی محلی</span></div>
+      <div class="t-en" style="font-weight:700">Local proxy</div>
+      <div class="hint" style="margin:4px 0 10px"><span id="proxyAddr"></span></div>
+      <input type="number" id="portInput" min="1024" max="65535">
+      <div class="hint" style="margin-top:4px"><span class="t-fa">پورت پروکسی (برای تغییر، ابتدا قطع کنید)</span><span class="t-en">Proxy port (disconnect before changing it)</span></div>
+      <label class="check"><input type="checkbox" id="systemProxy"><span class="t-fa">پروکسی سیستم (مرورگر و برنامه‌ها از آن استفاده کنند)</span><span class="t-en">System proxy (browsers and apps use it)</span></label>
+      <label class="check"><input type="checkbox" id="lan"><span class="t-fa">دسترسی سایر دستگاه‌های شبکه</span><span class="t-en">Let other devices on the network use it</span></label>
+      <label class="check"><input type="checkbox" id="autoConnect"><span class="t-fa">اتصال خودکار هنگام باز شدن برنامه</span><span class="t-en">Connect when the app starts</span></label>
+      <label class="check"><input type="checkbox" id="autoUpdate"><span class="t-fa">به‌روزرسانی خودکار ساب‌اسکریپشن</span><span class="t-en">Update subscriptions automatically</span></label>
+      <button class="ghost-btn" id="saveSettings"><span class="t-fa">ذخیره</span><span class="t-en">Save</span></button>
+      <button class="ghost-btn" id="clearProxy"><span class="t-fa">خاموش کردن پروکسی سیستم</span><span class="t-en">Turn the system proxy off</span></button>
+    </div>
+    <div class="card glass">
+      <div class="hint"><span class="t-fa">نسخه</span><span class="t-en">Version</span> <span id="ver"></span></div>
+      <div class="hint"><span class="t-fa">فایل تنظیمات:</span><span class="t-en">Settings file:</span> <span id="cfgPath"></span></div>
+      <button class="ghost-btn" id="quitBtn"><span class="t-fa">خروج از برنامه</span><span class="t-en">Exit the app</span></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var state = null, busy = false, fa = true;
+  function $(id) { return document.getElementById(id); }
+  function text(id, t) { var e = $(id); if (e && e.innerHTML !== t) e.innerHTML = t; }
+  function api(path, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(body === undefined ? 'GET' : 'POST', '/api/' + path, true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      var data = null;
+      try { data = JSON.parse(x.responseText); } catch (e) {}
+      cb(x.status, data || {});
+    };
+    if (body !== undefined) { x.setRequestHeader('Content-Type', 'application/json'); x.send(JSON.stringify(body)); } else { x.send(); }
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast'); t.innerHTML = msg; t.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = 'none'; }, 3500);
+  }
+  function fmt(bps) { if (!bps || bps <= 0) return '—'; var m = bps * 8 / 1000000; return (m >= 100 ? Math.round(m) : m.toFixed(1)) + ' Mbps'; }
+  function latencyClass(ms) { if (ms < 0) return 'bad'; if (ms <= 0) return 'none'; if (ms < 700) return 'good'; if (ms < 1200) return 'mid'; return 'bad'; }
+  function latencyText(ms) { if (ms < 0) return '✕'; if (ms <= 0) return '—'; return ms + ' ms'; }
+
+  function render() {
+    if (!state) return;
+    var sel = null, i;
+    for (i = 0; i < state.servers.length; i++) if (state.servers[i].id === state.selected) sel = state.servers[i];
+    text('serverName', sel ? (sel.name || sel.kind) : (fa ? 'سروری انتخاب نشده' : 'No server selected'));
+    text('serverKind', sel ? (sel.kind.toUpperCase() + '  ·  ' + (state.proxyAddr || '')) : '');
+    var lat = $('latency'); var ms = sel ? sel.delayMs : 0;
+    lat.className = 'latency ' + latencyClass(ms); text('latency', latencyText(ms));
+    text('down', fmt(state.downBps)); text('up', fmt(state.upBps)); text('ping', latencyText(state.pingMs));
+    var hero = $('hero');
+    hero.className = 'hero' + (state.running ? ' on' : (state.testing || busy ? ' busy' : ''));
+    var title, color;
+    if (state.running) { title = fa ? '● متصل' : '● CONNECTED'; color = 'c-green'; }
+    else if (state.testing || busy) { title = fa ? 'در حال اتصال…' : 'CONNECTING…'; color = 'c-gold'; }
+    else { title = fa ? 'قطع' : 'DISCONNECTED'; color = 'c-cyan'; }
+    var st = $('statusTitle'); st.innerHTML = title; st.className = 't ' + color;
+    text('statusSub', state.running ? (fa ? 'ارتباط امن برقرار است' : 'Your connection is secure')
+            : (state.testing || busy) ? (fa ? 'در حال پیدا کردن سریع‌ترین سرور…' : 'Finding the fastest server…')
+            : (fa ? 'برای اتصال روی دکمه بزنید' : 'Tap the button to connect'));
+    if (state.systemProxySupported) text('proxyAddr', (fa ? 'نشانی پروکسی: ' : 'Proxy address: ') + state.proxyAddr);
+    else text('proxyAddr', (fa ? 'این میزتوان پروکسی سیستم ندارد؛ پروکسی را دستی وارد کنید: ' : 'This desktop has no system proxy setting; enter the proxy by hand: ') + state.proxyAddr);
+    if (!busy) {
+      $('portInput').value = state.port; $('systemProxy').checked = state.systemProxy; $('lan').checked = state.lan;
+      $('autoConnect').checked = state.autoConnect; $('autoUpdate').checked = state.autoUpdate;
+    }
+    text('ver', state.version + ' (' + state.platform + ')'); text('cfgPath', state.configPath);
+    renderList(sel);
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function renderList(sel) {
+    var list = $('serverList'), html = '', i, s;
+    if (!state.servers.length) html = '<div class="hint" style="padding:10px 4px">' + (fa ? 'هنوز سروری نیست.' : 'No servers yet.') + '</div>';
+    for (i = 0; i < state.servers.length; i++) {
+      s = state.servers[i];
+      html += '<div class="item' + (s.id === state.selected ? ' sel' : '') + '" data-id="' + s.id + '">' +
+        '<div class="grow"><div style="font-weight:600">' + escapeHtml(s.name || s.kind) + '</div><div class="muted">' + s.kind.toUpperCase() + '</div></div>' +
+        '<span class="latency ' + latencyClass(s.delayMs) + '">' + latencyText(s.delayMs) + '</span>' +
+        '<button class="link-btn danger" data-remove="' + s.id + '" style="margin-right:10px">' + (fa ? 'حذف' : 'Remove') + '</button></div>';
+    }
+    if (list.getAttribute('data-n') !== String(state.servers.length) + state.selected) list.innerHTML = html;
+    list.setAttribute('data-n', String(state.servers.length) + state.selected);
+  }
+
+  function poll() { api('state', undefined, function (status, data) { if (status === 200) { state = data; render(); } }); }
+  poll(); setInterval(poll, 1000);
+
+  $('hero').onclick = function () {
+    if (busy) return;
+    busy = true; render();
+    api(state.running ? 'disconnect' : 'connect', {}, function (status, data) {
+      busy = false; if (status !== 200) toast(escapeHtml(data.error || 'Error')); poll();
+    });
+  };
+  $('changeBtn').onclick = function () { showTab('servers'); };
+  $('testBtn').onclick = function () { api('test', {}, function (status) { if (status !== 200) toast('Error'); }); };
+  $('subAdd').onclick = function () {
+    var url = $('subUrl').value; if (!url) return;
+    busy = true; render();
+    api('subs', { url: url }, function (status, data) { busy = false; poll(); toast(status === 200 ? (fa ? 'اضافه شد' : 'Added') : escapeHtml(data.error || 'Error')); $('subUrl').value = ''; });
+  };
+  $('subRefresh').onclick = function () { api('subs/refresh', {}, function () { toast(fa ? 'در حال به‌روزرسانی…' : 'Updating…'); }); };
+  $('linkAdd').onclick = function () {
+    var link = $('linkInput').value; if (!link) return;
+    api('add', { link: link }, function (status, data) { poll(); toast(status === 200 ? (fa ? 'اضافه شد' : 'Added') : escapeHtml(data.error || 'Error')); if (status === 200) $('linkInput').value = ''; });
+  };
+  $('serverList').onclick = function (e) {
+    var rm = e.target.getAttribute('data-remove'), item = e.target;
+    if (rm) { api('remove', { id: rm }, poll); return; }
+    while (item && !item.getAttribute('data-id')) item = item.parentNode;
+    if (item) api('select', { id: item.getAttribute('data-id') }, function (status, data) { if (status !== 200) toast(escapeHtml(data.error || 'Error')); poll(); });
+  };
+  $('saveSettings').onclick = function () {
+    api('settings', { port: parseInt($('portInput').value, 10), systemProxy: $('systemProxy').checked, lan: $('lan').checked,
+                      autoConnect: $('autoConnect').checked, autoUpdate: $('autoUpdate').checked }, function (status, data) {
+      toast(status === 200 ? (fa ? 'ذخیره شد' : 'Saved') : escapeHtml(data.error || 'Error')); poll();
+    });
+  };
+  $('clearProxy').onclick = function () { api('proxy/clear', {}, function (status) { toast(status === 200 ? (fa ? 'پروکسی سیستم خاموش شد' : 'System proxy turned off') : 'Error'); poll(); }); };
+  $('quitBtn').onclick = function () { api('quit', {}, function () {}); };
+  $('langBtn').onclick = function () {
+    fa = !fa; document.documentElement.lang = fa ? 'fa' : 'en'; document.documentElement.dir = fa ? 'rtl' : 'ltr';
+    document.documentElement.className = fa ? '' : 'en'; $('langBtn').innerHTML = fa ? 'EN' : 'فا'; render();
+  };
+  function showTab(name) {
+    var tabs = document.querySelectorAll('.tab'), panels = document.querySelectorAll('.panel'), i;
+    for (i = 0; i < tabs.length; i++) tabs[i].className = 'tab' + (tabs[i].getAttribute('data-tab') === name ? ' on' : '');
+    for (i = 0; i < panels.length; i++) panels[i].className = 'panel' + (panels[i].id === 'panel-' + name ? ' on' : '');
+  }
+  (function () { var tabs = document.querySelectorAll('.tab'), i; for (i = 0; i < tabs.length; i++) tabs[i].onclick = function () { showTab(this.getAttribute('data-tab')); }; })();
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      var focusables = document.querySelectorAll('button, input, .tab, .item'), i, cur = -1;
+      for (i = 0; i < focusables.length; i++) if (focusables[i] === document.activeElement) cur = i;
+      var next = cur + (e.key === 'ArrowDown' ? 1 : -1);
+      if (next >= 0 && next < focusables.length) { focusables[next].focus(); e.preventDefault(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
