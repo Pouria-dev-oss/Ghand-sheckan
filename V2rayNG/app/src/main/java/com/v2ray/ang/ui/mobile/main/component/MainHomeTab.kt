@@ -729,7 +729,13 @@ private fun HeroCore(
                 }
                 .background(
                     Brush.linearGradient(
-                        listOf(Color.White.copy(alpha = 0.72f), Color(0xFFB8E1FF).copy(alpha = 0.34f), Color(0xFF52789E).copy(alpha = 0.96f))
+                        listOf(
+                            Color(0xFFFFFFFF).copy(alpha = 0.96f),
+                            Color(0xFFDDF2FF).copy(alpha = 0.88f),
+                            Color(0xFF91BDE0).copy(alpha = 0.92f),
+                            Color(0xFFEAF7FF).copy(alpha = 0.94f),
+                            Color(0xFF547B9F).copy(alpha = 0.98f)
+                        )
                     ),
                     CircleShape
                 )
@@ -737,7 +743,7 @@ private fun HeroCore(
                 .padding(2.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF547B9F), Color(0xFF203D5D), Color(0xFF0A172B))
+                        listOf(Color(0xFF789BB9), Color(0xFF294866), Color(0xFF09182C))
                     ),
                     CircleShape
                 )
@@ -745,7 +751,7 @@ private fun HeroCore(
                 .padding(8.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF3E6387), Color(0xFF183452), Color(0xFF07152A))
+                        listOf(Color(0xFF668BAA), Color(0xFF203F5E), Color(0xFF071629))
                     ),
                     CircleShape
                 )
@@ -776,6 +782,24 @@ private fun HeroCore(
                     style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
+            // A broad curved lens reflection gives the centre a glass optic rather than a neon badge.
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp)
+                    .fillMaxWidth(0.68f)
+                    .height(34.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.19f),
+                                Color.White.copy(alpha = 0.055f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
             Image(
                 painter = painterResource(R.drawable.ic_emblem),
                 contentDescription = stringResource(R.string.acc_start),
@@ -788,7 +812,11 @@ private fun HeroCore(
                 .clip(RoundedCornerShape(999.dp))
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color(0xFF263B51), Color(0xFF111E2D))
+                        listOf(
+                            Color(0xFFEAF7FF).copy(alpha = 0.92f),
+                            Color(0xFFB8D7EF).copy(alpha = 0.88f),
+                            Color(0xFF42627F).copy(alpha = 0.96f)
+                        )
                     )
                 )
                 .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(999.dp))
@@ -807,7 +835,7 @@ private fun HeroCore(
                         connected -> "PROTECTED"
                         else -> "TAP TO CONNECT"
                     },
-                    color = Color(0xFFEAF2FA),
+                    color = Color(0xFF10263D),
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.2.sp

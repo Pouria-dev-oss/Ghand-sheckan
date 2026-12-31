@@ -14,26 +14,26 @@ import androidx.compose.ui.unit.dp
  * hairline rims, and the neon accents the emblem carries — cyan circuits, emerald health, gold bolt.
  */
 object GhandGlass {
-    val CanvasTop = Color(0xFF080D1A)
-    val CanvasMid = Color(0xFF111C32)
-    val CanvasBottom = Color(0xFF202C45)
+    val CanvasTop = Color(0xFF101A2B)
+    val CanvasMid = Color(0xFF1C2C43)
+    val CanvasBottom = Color(0xFF293C55)
 
     // Pearl-blue glass palette: restrained accents, soft highlights and deep contrast.
-    val Panel = Color(0xFFC9E5FA)
-    val PanelLight = Color(0xFF91B7D7)
-    val PanelAlpha = 0.19f
-    val PanelLightAlpha = 0.13f
-    val Hairline = Color.White.copy(alpha = 0.22f)
+    val Panel = Color(0xFFEAF6FF)
+    val PanelLight = Color(0xFFB8D8F1)
+    val PanelAlpha = 0.25f
+    val PanelLightAlpha = 0.18f
+    val Hairline = Color.White.copy(alpha = 0.38f)
 
     val NeonGreen = Color(0xFF7CE4B7)
     val Emerald = Color(0xFF42CFA0)
-    val Cyan = Color(0xFF9CCDF1)
-    val CyanSoft = Color(0xFFC4E5FF)
+    val Cyan = Color(0xFFB9E0FF)
+    val CyanSoft = Color(0xFFE5F5FF)
     val Gold = Color(0xFFE8D3A4)
     val GoldDeep = Color(0xFFD6AE68)
 
     val TextBright = Color(0xFFF4F8FF)
-    val TextDim = Color(0xFFB8C5D6)
+    val TextDim = Color(0xFFC7D5E5)
 
     val RadiusCard = 24.dp
     val RadiusPanel = 26.dp
