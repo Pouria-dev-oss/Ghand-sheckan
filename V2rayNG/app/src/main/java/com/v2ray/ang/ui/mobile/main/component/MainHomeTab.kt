@@ -508,38 +508,41 @@ private fun HeroCore(
     val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val infinite = rememberInfiniteTransition(label = "minimalConnect")
+    val infinite = rememberInfiniteTransition(label = "glassConnect")
     val rotation by infinite.animateFloat(
-        initialValue = -18f,
-        targetValue = 342f,
+        initialValue = 0f,
+        targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (connected) 18000 else 30000, easing = LinearEasing),
+            animation = tween(if (connected) 24000 else 36000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "minimalConnectRotation"
+        label = "glassConnectOrbit"
     )
     val breathe by infinite.animateFloat(
         initialValue = 1f,
-        targetValue = if (connected) 1.025f else 1.012f,
+        targetValue = if (connected) 1.018f else 1.008f,
         animationSpec = infiniteRepeatable(
-            animation = tween(if (connected) 2600 else 3800, easing = LinearEasing),
+            animation = tween(if (connected) 3000 else 4200, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "minimalConnectBreath"
+        label = "glassConnectBreath"
     )
-    val haloAlpha by infinite.animateFloat(
-        initialValue = 0.10f,
-        targetValue = if (connected) 0.23f else 0.16f,
-        animationSpec = infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Reverse),
-        label = "minimalConnectHalo"
+    val light by infinite.animateFloat(
+        initialValue = 0.16f,
+        targetValue = if (connected) 0.34f else 0.24f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3600, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glassConnectLight"
     )
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(272.dp)
+            .size(292.dp)
             .graphicsLayer {
-                val scale = if (pressed) 0.965f else breathe
+                val scale = if (pressed) 0.975f else breathe
                 scaleX = scale
                 scaleY = scale
             }
@@ -548,84 +551,125 @@ private fun HeroCore(
                 onConnectToggle()
             }
     ) {
+        // A broad, soft bloom sits behind the hardware-like glass rings.
         Box(
-            Modifier.size(260.dp)
-                .background(
-                    Brush.radialGradient(
-                        listOf(accent.copy(alpha = haloAlpha), accent.copy(alpha = 0.035f), Color.Transparent)
-                    ),
-                    CircleShape
-                )
+            Modifier.size(282.dp).background(
+                Brush.radialGradient(
+                    listOf(
+                        accent.copy(alpha = light),
+                        accent.copy(alpha = 0.075f),
+                        Color.Transparent
+                    )
+                ),
+                CircleShape
+            )
         )
-        Canvas(Modifier.size(246.dp)) {
+        Canvas(Modifier.size(270.dp)) {
             val center = Offset(size.width / 2f, size.height / 2f)
-            val radius = size.minDimension / 2f - 4.dp.toPx()
+            val radius = size.minDimension / 2f - 5.dp.toPx()
             drawCircle(
-                color = Color.White.copy(alpha = 0.075f),
+                brush = Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = 0.08f), Color.Transparent)
+                ),
                 radius = radius,
                 center = center,
                 style = Stroke(width = 1.dp.toPx())
             )
-            drawArc(
-                brush = Brush.sweepGradient(
-                    listOf(Color.Transparent, accent.copy(alpha = 0.10f), accent.copy(alpha = 0.82f), Color.White.copy(alpha = 0.72f), Color.Transparent)
-                ),
-                startAngle = rotation,
-                sweepAngle = 76f,
-                useCenter = false,
-                topLeft = Offset(center.x - radius, center.y - radius),
-                size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
-                style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
-            )
-            val inner = radius - 13.dp.toPx()
             drawCircle(
-                color = Color.White.copy(alpha = 0.055f),
-                radius = inner,
+                color = Color.White.copy(alpha = 0.10f),
+                radius = radius - 8.dp.toPx(),
                 center = center,
-                style = Stroke(width = 1.dp.toPx())
+                style = Stroke(width = 0.8.dp.toPx())
+            )
+            rotate(rotation) {
+                drawArc(
+                    brush = Brush.sweepGradient(
+                        listOf(
+                            Color.Transparent,
+                            accent.copy(alpha = 0.08f),
+                            accent.copy(alpha = 0.88f),
+                            Color.White.copy(alpha = 0.92f),
+                            Color.Transparent
+                        )
+                    ),
+                    startAngle = 0f,
+                    sweepAngle = 58f,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius, center.y - radius),
+                    size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
+                    style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+                )
+                drawCircle(
+                    color = accent.copy(alpha = 0.82f),
+                    radius = 2.6.dp.toPx(),
+                    center = Offset(center.x, center.y - radius)
+                )
+            }
+            drawArc(
+                color = Color.White.copy(alpha = 0.12f),
+                startAngle = 202f,
+                sweepAngle = 116f,
+                useCenter = false,
+                topLeft = Offset(center.x - radius + 12.dp.toPx(), center.y - radius + 12.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(
+                    (radius - 12.dp.toPx()) * 2f,
+                    (radius - 12.dp.toPx()) * 2f
+                ),
+                style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
             )
         }
 
+        // Layered lens: a dark outer shell, a cool metallic bevel and a deep optical centre.
         Box(
-            Modifier.size(204.dp)
+            Modifier.size(214.dp)
                 .graphicsLayer {
-                    shadowElevation = if (pressed) 10.dp.toPx() else 26.dp.toPx()
+                    shadowElevation = if (pressed) 12.dp.toPx() else 30.dp.toPx()
                     shape = CircleShape
                     clip = false
                 }
                 .background(
-                    Brush.radialGradient(
-                        listOf(Color(0xFF344A62), Color(0xFF1B2B40), Color(0xFF0C1726))
+                    Brush.linearGradient(
+                        listOf(Color(0xFF52677D), Color(0xFF25394F), Color(0xFF101D2D))
                     ),
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.26f), CircleShape)
-                .padding(7.dp)
+                .border(1.dp, Color.White.copy(alpha = 0.34f), CircleShape)
+                .padding(2.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF243B53), Color(0xFF14253A), Color(0xFF0A1422))
+                        listOf(Color(0xFF30465E), Color(0xFF182A40), Color(0xFF0A1422))
                     ),
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
+                .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape)
+                .padding(8.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0xFF293F57), Color(0xFF14263A), Color(0xFF091321))
+                    ),
+                    CircleShape
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.11f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val radius = size.minDimension / 2f - 5.dp.toPx()
                 drawArc(
-                    color = Color.White.copy(alpha = 0.18f),
-                    startAngle = 205f,
-                    sweepAngle = 82f,
+                    brush = Brush.linearGradient(
+                        listOf(Color.White.copy(alpha = 0.30f), Color.Transparent)
+                    ),
+                    startAngle = 202f,
+                    sweepAngle = 100f,
                     useCenter = false,
                     topLeft = Offset(center.x - radius, center.y - radius),
                     size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
-                    style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+                    style = Stroke(width = 1.3.dp.toPx(), cap = StrokeCap.Round)
                 )
                 drawArc(
-                    color = accent.copy(alpha = if (connected) 0.64f else 0.32f),
-                    startAngle = 28f,
-                    sweepAngle = if (busy) 110f else 42f,
+                    color = accent.copy(alpha = if (connected) 0.72f else 0.38f),
+                    startAngle = 25f,
+                    sweepAngle = if (busy) 112f else 48f,
                     useCenter = false,
                     topLeft = Offset(center.x - radius, center.y - radius),
                     size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
@@ -635,20 +679,28 @@ private fun HeroCore(
             Image(
                 painter = painterResource(R.drawable.ic_emblem),
                 contentDescription = stringResource(R.string.acc_start),
-                modifier = Modifier.size(160.dp)
+                modifier = Modifier.size(154.dp)
             )
         }
 
         Box(
             Modifier.align(Alignment.BottomCenter)
                 .clip(RoundedCornerShape(999.dp))
-                .background(Color(0xFF172638).copy(alpha = 0.94f))
-                .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(999.dp))
-                .padding(horizontal = 13.dp, vertical = 6.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF263B51), Color(0xFF111E2D))
+                    )
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(999.dp))
+                .padding(horizontal = 16.dp, vertical = 7.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(6.dp).background(accent, CircleShape))
-                Spacer(Modifier.width(7.dp))
+                Box(
+                    Modifier.size(7.dp)
+                        .background(accent, CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape)
+                )
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = when {
                         busy -> "CONNECTING"
@@ -657,8 +709,8 @@ private fun HeroCore(
                     },
                     color = Color(0xFFEAF2FA),
                     fontSize = 9.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.1.sp
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp
                 )
             }
         }
