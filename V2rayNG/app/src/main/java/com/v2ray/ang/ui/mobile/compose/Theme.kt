@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -114,6 +115,33 @@ private val GhandPersianFont = FontFamily(
     Font(R.font.vazirmatn_bold, FontWeight.Bold)
 )
 
+private val GhandEnglishFont = FontFamily(
+    Font(R.font.montserrat_thin, FontWeight.Normal),
+    Font(R.font.vazirmatn_regular, FontWeight.Normal),
+    Font(R.font.vazirmatn_bold, FontWeight.Bold)
+)
+
+/** App-wide typography: explicit Material styles no longer bypass the brand fonts. */
+val GhandTypography: Typography = Typography().let { base ->
+    Typography(
+        displayLarge = base.displayLarge.copy(fontFamily = GhandEnglishFont),
+        displayMedium = base.displayMedium.copy(fontFamily = GhandEnglishFont),
+        displaySmall = base.displaySmall.copy(fontFamily = GhandEnglishFont),
+        headlineLarge = base.headlineLarge.copy(fontFamily = GhandEnglishFont),
+        headlineMedium = base.headlineMedium.copy(fontFamily = GhandEnglishFont),
+        headlineSmall = base.headlineSmall.copy(fontFamily = GhandEnglishFont),
+        titleLarge = base.titleLarge.copy(fontFamily = GhandEnglishFont),
+        titleMedium = base.titleMedium.copy(fontFamily = GhandEnglishFont),
+        titleSmall = base.titleSmall.copy(fontFamily = GhandEnglishFont),
+        bodyLarge = base.bodyLarge.copy(fontFamily = GhandEnglishFont),
+        bodyMedium = base.bodyMedium.copy(fontFamily = GhandEnglishFont),
+        bodySmall = base.bodySmall.copy(fontFamily = GhandEnglishFont),
+        labelLarge = base.labelLarge.copy(fontFamily = GhandEnglishFont),
+        labelMedium = base.labelMedium.copy(fontFamily = GhandEnglishFont),
+        labelSmall = base.labelSmall.copy(fontFamily = GhandEnglishFont)
+    )
+}
+
 // Semantic Colors
 val colorPing = Color(0xFF10B981)
 val colorPingRed = Color(0xFFF43F5E)
@@ -195,7 +223,7 @@ fun AppTheme(
         LocalDarkTheme provides darkTheme,
         LocalAppNotification provides AppNotificationManager
     ) {
-        MaterialTheme(colorScheme = colorScheme) {
+        MaterialTheme(colorScheme = colorScheme, typography = GhandTypography) {
             ProvideTextStyle(value = TextStyle(fontFamily = GhandPersianFont)) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     AppNotificationBridge()
