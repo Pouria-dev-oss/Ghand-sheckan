@@ -26,7 +26,6 @@ import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.NotificationManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.LiveSpeedManager
-import com.v2ray.ang.handler.SmartSwitchManager
 import com.v2ray.ang.handler.SpeedtestManager
 import com.v2ray.ang.helper.MessageHelper
 import com.v2ray.ang.service.DialerNativeService
@@ -78,12 +77,6 @@ object CoreServiceManager {
     private var startsUnderWay = 0
 
     private val connectionTestScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-    /**
-     * Ghand Sheckan: holds the core's delay measurements one at a time, the screen's own test and the
-     * periodic check of SmartSwitchManager, so two never overlap on the running core.
-     */
-    private val delayMeasureLock = Any()
 
     /** Owns the Aether warm-up wait; cancelled on every start and stop so a stale wait cannot report. */
     private val aetherScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -195,14 +188,15 @@ object CoreServiceManager {
         currentVpnInterface = vpnInterface
         launchCore(service, vpnInterface)
         startNetworkMonitor(service)
-        // Ghand Sheckan: while the tunnel is up, the group is re-tested every ten minutes and the
-        // connection moves to the fastest server, see SmartSwitchManager, and the live speeds reach
-        // the screen once a second, see LiveSpeedManager. Both run in one scope this manager owns
-        // for the core's run, cancelled in stopCoreLoop, so neither outlives the core.
+        // Ghand Sheckan: while the tunnel is up, the live speeds reach the screen once a second, see
+        // LiveSpeedManager, in a scope this manager owns for the core's run, cancelled in stopCoreLoop,
+        // so it never outlives the core. Nothing else touches a running tunnel between the user's own
+        // commands: an earlier check that restarted it for a server that looked faster cut working
+        // connections, so the fastest working server is chosen when connecting, see
+        // MainViewModel.smartConnect, and the connection then stays as it is until it is stopped.
         val runJob = SupervisorJob()
         loopJob = runJob
         val runScope = CoroutineScope(runJob + Dispatchers.Default)
-        SmartSwitchManager.start(service, runScope)
         LiveSpeedManager.start(service, runScope)
     }
 
@@ -469,8 +463,7 @@ object CoreServiceManager {
      */
     fun stopCoreLoop(): Boolean {
         connectionTestScope.coroutineContext.cancelChildren()
-        // Ghand Sheckan: a stopped tunnel re-tests no servers and reports no speed.
-        SmartSwitchManager.stop()
+        // Ghand Sheckan: a stopped tunnel reports no speed.
         LiveSpeedManager.stop()
         loopJob?.cancel()
         loopJob = null
@@ -727,7 +720,7 @@ object CoreServiceManager {
             var errorStr = ""
 
             try {
-                time = measureDelayLocked(SettingsManager.getDelayTestUrl())
+                time = coreController.measureDelay(SettingsManager.getDelayTestUrl())
             } catch (e: Exception) {
                 LogUtil.e(AppConfig.TAG, "StartCore-Manager: Failed to measure delay", e)
                 errorStr = e.message?.substringAfter("\":").orEmpty()
@@ -735,7 +728,7 @@ object CoreServiceManager {
             if (time == -1L) {
                 ensureActive()
                 try {
-                    time = measureDelayLocked(SettingsManager.getDelayTestUrl(true))
+                    time = coreController.measureDelay(SettingsManager.getDelayTestUrl(true))
                 } catch (e: Exception) {
                     LogUtil.e(AppConfig.TAG, "StartCore-Manager: Failed to measure delay", e)
                     errorStr = e.message?.substringAfter("\":").orEmpty()
@@ -781,35 +774,6 @@ object CoreServiceManager {
         }.invokeOnCompletion { cause ->
             if (cause is CancellationException) {
                 MessageHelper.sendMsg2UI(service, AppConfig.MSG_MEASURE_DELAY_CANCEL, "", requestId)
-            }
-        }
-    }
-
-    /** One delay measurement through the running core, one caller at a time, see [delayMeasureLock]. */
-    private fun measureDelayLocked(url: String): Long = synchronized(delayMeasureLock) {
-        coreController.measureDelay(url)
-    }
-
-    /**
-     * Ghand Sheckan: whether the running tunnel answers, the delay of fetching the test URL through
-     * the core as the screen's own test measures it, for the periodic check of
-     * com.v2ray.ang.handler.SmartSwitchManager.
-     *
-     * @return The delay in milliseconds when the tunnel answered; negative when it did not, the test
-     * URL's fallback included; null while nothing can be said: no core, a reload under way, or an
-     * Aether session still warming up. Meant for the caller's coroutine, off the service's main thread.
-     */
-    suspend fun measureRunningDelay(): Long? {
-        if (!isRunning() || isReloading) return null
-        // The same budget every other profile's probe gets: a session still connecting is not a dead tunnel.
-        if (currentAether != null && !AetherCoreManager.awaitListening(AetherDelayTester.TEST_BUDGET_MS)) return null
-        return withContext(Dispatchers.IO) {
-            try {
-                val first = measureDelayLocked(SettingsManager.getDelayTestUrl())
-                if (first >= 0L) first else measureDelayLocked(SettingsManager.getDelayTestUrl(true))
-            } catch (e: Exception) {
-                LogUtil.e(AppConfig.TAG, "StartCore-Manager: the running tunnel's delay could not be measured", e)
-                -1L
             }
         }
     }

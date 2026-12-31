@@ -3,18 +3,11 @@ package com.v2ray.ang.ui.tv.main
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.v2ray.ang.core.LauncherManager
@@ -23,6 +16,7 @@ import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainActivity
 import com.v2ray.ang.ui.mobile.main.component.MainDestination
 import com.v2ray.ang.ui.tv.about.TvAboutActivity
+import com.v2ray.ang.ui.tv.compose.TvRemoteIndication
 import com.v2ray.ang.ui.tv.assets.TvUserAssetActivity
 import com.v2ray.ang.ui.tv.backup.TvBackupActivity
 import com.v2ray.ang.ui.tv.logcat.TvLogcatActivity
@@ -53,37 +47,21 @@ class TvMainActivity : MainActivity() {
     @OptIn(ExperimentalFoundationApi::class)
     @Composable
     override fun MainContent(mainViewModel: MainViewModel, onAction: (MainAction) -> Unit, onNavigate: (MainDestination) -> Unit) {
+        // Ghand Sheckan: the TV shows the phone's screen itself, the same composables, theme and layout, so the two
+        // look exactly alike. The remote moves a clear highlight over what a finger would tap, see TvRemoteIndication;
+        // imports and destinations keep going to the screens made for the remote.
         val platform = LocalBringIntoViewSpec.current
         val scrollSpec = remember(platform) { PixelAlignedBringIntoViewSpec(platform) }
-        CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = GhandGlass.Cyan,
-                    secondary = GhandGlass.NeonGreen,
-                    background = GhandGlass.CanvasTop,
-                    surface = GhandGlass.Panel,
-                    surfaceVariant = GhandGlass.PanelLight,
-                    onPrimary = GhandGlass.CanvasTop,
-                    onSecondary = GhandGlass.CanvasTop,
-                    onBackground = GhandGlass.TextBright,
-                    onSurface = GhandGlass.TextBright,
-                    onSurfaceVariant = GhandGlass.TextDim
-                )
-            ) {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF1267A5),
-                            Color(0xFF0D5592),
-                            Color(0xFF073B70)
-                        )
-                    )
-                )
-            ) {
-            TvMainScreen(mainViewModel, { action ->
+        CompositionLocalProvider(
+            LocalBringIntoViewSpec provides scrollSpec,
+            LocalIndication provides TvRemoteIndication,
+        ) {
+            super.MainContent(mainViewModel, { action ->
                 val type = when (action) {
-                    MainAction.ImportQRcode -> return@TvMainScreen qrScanner.launch(Unit)
+                    MainAction.ImportQRcode -> {
+                        qrScanner.launch(Unit)
+                        null
+                    }
                     is MainAction.ImportManually -> EConfigType.fromInt(action.type)
                     is MainAction.EditServer -> action.profile.configType
                     else -> null
@@ -105,11 +83,9 @@ class TvMainActivity : MainActivity() {
                     MainDestination.Subscriptions -> TvSubSettingActivity::class.java
                     MainDestination.UserAssets -> TvUserAssetActivity::class.java
                     MainDestination.CheckUpdate -> TvCheckUpdateActivity::class.java
-                    else -> return@TvMainScreen onNavigate(destination)
+                    else -> return@MainContent onNavigate(destination)
                 }
                 settingsActivityLauncher.launch(Intent(this@TvMainActivity, activityClass))
-            }
-            }
             }
         }
     }
