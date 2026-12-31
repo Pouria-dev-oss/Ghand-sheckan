@@ -67,18 +67,7 @@ internal fun MainServersTab(
 
         if (selected != null) {
             Column(Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(Brush.verticalGradient(listOf(
-                    Color.White.copy(alpha = 0.24f),
-                    Color(0xFF8DC9F1).copy(alpha = 0.16f),
-                    Color(0xFF1A3555).copy(alpha = 0.88f),
-                    Color(0xFF0B1729)
-                )))
-                .border(1.dp, Brush.verticalGradient(listOf(
-                    Color.White.copy(alpha = 0.24f),
-                    GhandGlass.Cyan.copy(alpha = 0.12f),
-                    Color.White.copy(alpha = 0.06f)
-                )), RoundedCornerShape(22.dp))
+                .glassPanel(RoundedCornerShape(22.dp), alpha = 0.42f)
                 .padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).background(GhandGlass.NeonGreen, CircleShape))

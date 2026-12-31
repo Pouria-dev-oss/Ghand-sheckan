@@ -130,18 +130,7 @@ fun MainHomeTab(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.19f),
-                            Color(0xFFB8DFFF).copy(alpha = 0.10f),
-                            Color(0xFF263D5B).copy(alpha = 0.48f),
-                            Color(0xFF0B172A).copy(alpha = 0.58f)
-                        )
-                    )
-                )
-                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.54f), Color.White.copy(alpha = 0.10f))), RoundedCornerShape(28.dp))
+                .glassPanel(RoundedCornerShape(28.dp), alpha = 0.40f)
                 .padding(horizontal = 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

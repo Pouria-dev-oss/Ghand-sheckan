@@ -125,7 +125,7 @@ fun MainSettingsTab(
             }
             Column(
                 Modifier.fillMaxWidth()
-                    .glassPanel(RoundedCornerShape(26.dp), alpha = 0.42f)
+                    .glassPanel(RoundedCornerShape(26.dp), alpha = 0.46f)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 section.destinations.forEachIndexed { index, destination ->
@@ -138,8 +138,8 @@ fun MainSettingsTab(
                     ) {
                         Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
                             .background(Brush.verticalGradient(listOf(
-                                Color.White.copy(alpha = 0.10f),
-                                GhandGlass.PanelLight.copy(alpha = 0.22f)
+                                Color.White.copy(alpha = 0.20f),
+                                GhandGlass.PanelLight.copy(alpha = 0.30f)
                             )))
                             .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp)),
                             contentAlignment = Alignment.Center) {

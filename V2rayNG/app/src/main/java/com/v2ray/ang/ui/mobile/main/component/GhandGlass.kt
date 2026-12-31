@@ -21,7 +21,7 @@ object GhandGlass {
     // Pearl-blue glass palette: restrained accents, soft highlights and deep contrast.
     val Panel = Color(0xFFEAF6FF)
     val PanelLight = Color(0xFFB8D8F1)
-    val PanelAlpha = 0.32f
+    val PanelAlpha = 0.36f
     val PanelLightAlpha = 0.18f
     val Hairline = Color.White.copy(alpha = 0.56f)
 
@@ -60,10 +60,10 @@ fun Modifier.glassControl(shape: Shape, accent: Color = GhandGlass.Cyan): Modifi
     .background(
         Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = 0.42f),
-                Color(0xFFDDF2FF).copy(alpha = 0.24f),
-                accent.copy(alpha = 0.16f),
-                Color(0xFF263D5A).copy(alpha = 0.40f)
+                Color.White.copy(alpha = 0.50f),
+                Color(0xFFE7F6FF).copy(alpha = 0.30f),
+                accent.copy(alpha = 0.18f),
+                Color(0xFF263D5A).copy(alpha = 0.34f)
             )
         ),
         shape
@@ -97,10 +97,10 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
     .background(
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = alpha * 0.86f),
-                Color(0xFFDDF2FF).copy(alpha = alpha * 0.55f),
-                Color(0xFF9EC7E8).copy(alpha = alpha * 0.30f),
-                Color(0xFF172B46).copy(alpha = alpha * 0.32f)
+                Color.White.copy(alpha = alpha * 0.96f),
+                Color(0xFFE5F5FF).copy(alpha = alpha * 0.66f),
+                Color(0xFF9EC7E8).copy(alpha = alpha * 0.36f),
+                Color(0xFF172B46).copy(alpha = alpha * 0.28f)
             )
         ),
         shape
@@ -119,9 +119,9 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
         1.15.dp,
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = 0.88f),
-                Color(0xFFD5EDFF).copy(alpha = 0.42f),
-                Color.White.copy(alpha = 0.18f)
+                Color.White.copy(alpha = 0.98f),
+                Color(0xFFD5EDFF).copy(alpha = 0.52f),
+                Color.White.copy(alpha = 0.24f)
             )
         ),
         shape

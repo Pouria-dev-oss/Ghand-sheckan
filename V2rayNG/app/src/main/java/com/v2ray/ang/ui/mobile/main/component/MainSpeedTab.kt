@@ -78,13 +78,7 @@ fun MainSpeedTab(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(
-                    Color.White.copy(alpha = 0.16f),
-                    GhandGlass.Panel.copy(alpha = 0.30f),
-                    Color(0xFF0D1928).copy(alpha = 0.40f)
-                )))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
+                .glassPanel(RoundedCornerShape(24.dp), alpha = 0.40f)
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Column(Modifier.weight(1f)) {
