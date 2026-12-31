@@ -718,27 +718,45 @@ private fun HeroCore(
                     )
                 }
             }
+            // The connection control is built as a luminous glass instrument, not a flat icon.
             Box(
                 modifier = Modifier.size(180.dp)
+                    .graphicsLayer {
+                        shadowElevation = if (pressed) 12.dp.toPx() else 30.dp.toPx()
+                        shape = CircleShape
+                        clip = false
+                    }
                     .background(
                         Brush.sweepGradient(
-                            listOf(GhandGlass.CyanSoft.copy(alpha = 0.9f), Color.White.copy(alpha = 0.72f),
-                                accent.copy(alpha = 0.82f), GhandGlass.Gold.copy(alpha = 0.72f),
-                                GhandGlass.CyanSoft.copy(alpha = 0.9f))
+                            listOf(
+                                Color.White.copy(alpha = 0.96f),
+                                GhandGlass.CyanSoft.copy(alpha = 0.92f),
+                                accent.copy(alpha = 0.94f),
+                                GhandGlass.Gold.copy(alpha = 0.82f),
+                                Color.White.copy(alpha = 0.72f),
+                                GhandGlass.CyanSoft.copy(alpha = 0.92f)
+                            )
                         ), CircleShape
                     )
                     .padding(2.dp)
                     .background(
-                        Brush.radialGradient(listOf(Color(0xFF294766).copy(alpha = 0.92f),
-                            Color(0xFF101D32).copy(alpha = 0.96f))), CircleShape
+                        Brush.radialGradient(
+                            listOf(Color(0xFF345A78).copy(alpha = 0.98f),
+                                Color(0xFF172A43).copy(alpha = 0.99f),
+                                Color(0xFF091522))
+                        ), CircleShape
                     )
-                    .border(1.dp, Color.White.copy(alpha = 0.32f), CircleShape),
+                    .border(1.dp, Color.White.copy(alpha = 0.42f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
-                    Modifier.size(166.dp)
-                        .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.24f), Color.Transparent)), CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
+                    Modifier.size(170.dp)
+                        .background(
+                            Brush.radialGradient(
+                                listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.10f), Color.Transparent)
+                            ), CircleShape
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -746,6 +764,48 @@ private fun HeroCore(
                         contentDescription = stringResource(R.string.acc_start),
                         modifier = Modifier.size(150.dp)
                     )
+                    // Moving glass reflections and tiny instrument marks add depth without
+                    // rotating or distorting the brand emblem itself.
+                    Canvas(Modifier.size(170.dp)) {
+                        val c = Offset(size.width / 2f, size.height / 2f)
+                        val r = size.minDimension / 2f - 5.dp.toPx()
+                        rotate(-orbit * 1.35f, c) {
+                            drawArc(
+                                brush = Brush.sweepGradient(
+                                    listOf(Color.Transparent, Color.White.copy(alpha = 0.82f),
+                                        GhandGlass.CyanSoft.copy(alpha = 0.65f), Color.Transparent)
+                                ),
+                                startAngle = 205f,
+                                sweepAngle = 92f,
+                                useCenter = false,
+                                topLeft = Offset(c.x - r, c.y - r),
+                                size = androidx.compose.ui.geometry.Size(r * 2f, r * 2f),
+                                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                            )
+                            for (i in 0..5) {
+                                val angle = Math.toRadians((i * 60.0) - 90.0)
+                                drawCircle(
+                                    color = if (connected) GhandGlass.NeonGreen.copy(alpha = 0.9f)
+                                    else Color.White.copy(alpha = 0.72f),
+                                    radius = if (i % 2 == 0) 2.dp.toPx() else 1.dp.toPx(),
+                                    center = Offset(
+                                        (c.x + r * kotlin.math.cos(angle)).toFloat(),
+                                        (c.y + r * kotlin.math.sin(angle)).toFloat()
+                                    )
+                                )
+                            }
+                        }
+                        // A narrow specular streak glides over the upper glass surface.
+                        drawArc(
+                            color = Color.White.copy(alpha = if (pressed) 0.62f else 0.30f),
+                            startAngle = 218f + orbit * 0.18f,
+                            sweepAngle = 38f,
+                            useCenter = false,
+                            topLeft = Offset(c.x - r * 0.82f, c.y - r * 0.82f),
+                            size = androidx.compose.ui.geometry.Size(r * 1.64f, r * 1.64f),
+                            style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                        )
+                    }
                 }
             }
         }
