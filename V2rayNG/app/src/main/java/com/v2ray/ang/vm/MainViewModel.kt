@@ -179,6 +179,7 @@ class MainViewModel(
 
     /** Starts a real download, upload and ping measurement, see SpeedTestManager.run. */
     fun startSpeedTest() {
+        SpeedTestManager.cancel()
         speedTestJob?.cancel()
         speedTestJob = viewModelScope.launch {
             SpeedTestManager.run { phase ->
@@ -192,6 +193,7 @@ class MainViewModel(
 
     /** Puts the test back to idle, as the screen asks when it closes the result. */
     fun resetSpeedTest() {
+        SpeedTestManager.cancel()
         speedTestJob?.cancel()
         speedTestJob = null
         _speedTestPhase.value = SpeedTestManager.Phase.Idle
