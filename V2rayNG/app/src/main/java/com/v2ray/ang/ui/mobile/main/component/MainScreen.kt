@@ -475,26 +475,31 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .shadow(28.dp, RoundedCornerShape(34.dp), ambientColor = GhandGlass.Cyan.copy(alpha = 0.13f), spotColor = Color.Black.copy(alpha = 0.42f))
-                    .clip(RoundedCornerShape(34.dp))
+                    .shadow(24.dp, RoundedCornerShape(32.dp), ambientColor = Color(0xFFB8DFFF).copy(alpha = 0.22f), spotColor = Color.Black.copy(alpha = 0.28f))
+                    .clip(RoundedCornerShape(32.dp))
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.34f),
-                                Color(0xFFD8EEFF).copy(alpha = 0.20f),
-                                Color(0xFF456A8E).copy(alpha = 0.56f),
-                                Color(0xFF101D32).copy(alpha = 0.74f)
+                                Color(0xFFF8FCFF).copy(alpha = 0.34f),
+                                Color(0xFFD9EDFF).copy(alpha = 0.22f),
+                                Color(0xFF91B8D9).copy(alpha = 0.24f),
+                                Color(0xFF385572).copy(alpha = 0.52f)
                             )
                         )
                     )
-                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.72f), Color(0xFFBCE7FF).copy(alpha = 0.22f), Color.White.copy(alpha = 0.10f))), RoundedCornerShape(34.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = 0.14f), Color.Transparent, Color(0xFFB8DFFF).copy(alpha = 0.08f))
+                        )
+                    )
+                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.82f), Color(0xFFD5EDFF).copy(alpha = 0.38f), Color.White.copy(alpha = 0.16f))), RoundedCornerShape(32.dp))
                     .padding(horizontal = 6.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 tabs.forEach { (tab, iconRes, labelRes) ->
                     val active = tab == selectedTab
                     val tint by animateColorAsState(
-                        targetValue = if (active) Color(0xFFF7FBFF) else Color(0xFFB6C5D5).copy(alpha = 0.78f),
+                        targetValue = if (active) Color(0xFF132B43) else Color(0xFFE5F1FC).copy(alpha = 0.88f),
                         animationSpec = tween(260),
                         label = "dockTint"
                     )
@@ -508,7 +513,22 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                         modifier = Modifier
                             .weight(1f)
                             .clip(activeShape)
-                            .then(if (active) Modifier.glassControl(activeShape, GhandGlass.Cyan) else Modifier)
+                             .then(
+                                if (active) Modifier
+                                    .shadow(10.dp, activeShape, ambientColor = Color.White.copy(alpha = 0.22f))
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                Color(0xFFFFFFFF).copy(alpha = 0.94f),
+                                                Color(0xFFEAF6FF).copy(alpha = 0.88f),
+                                                Color(0xFFB9D7EF).copy(alpha = 0.82f)
+                                            )
+                                        ),
+                                        activeShape
+                                    )
+                                    .border(1.dp, Color.White.copy(alpha = 0.92f), activeShape)
+                                else Modifier
+                            )
                             .clickable { onSelectTab(tab) }
                             .padding(vertical = 9.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -518,7 +538,7 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                                 Box(
                                     Modifier.size(36.dp)
                                         .background(
-                                            Brush.radialGradient(listOf(GhandGlass.Cyan.copy(alpha = 0.25f), Color.Transparent)),
+                                            Brush.radialGradient(listOf(Color.White.copy(alpha = 0.62f), Color(0xFFB9E0FF).copy(alpha = 0.18f), Color.Transparent)),
                                             CircleShape
                                         )
                                 )
