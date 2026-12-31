@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -129,6 +131,8 @@ internal fun TvMainScreen(
     }
 
     var showSearch by rememberSaveable { mutableStateOf(uiState.searchQuery.isNotEmpty()) }
+    var selectedTvTab by rememberSaveable { mutableIntStateOf(0) }
+    val liveSpeed by mainViewModel.liveSpeed.collectAsStateWithLifecycle()
     fun closeSearch() {
         onAction(MainAction.Search(""))
         showSearch = false
@@ -237,46 +241,142 @@ internal fun TvMainScreen(
                     MainTvStatusBar(connection, details, uiState.isRunning)
                 }
             ) { innerPadding ->
-                if (selectedGroup != null) {
-                    Column(modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)) {
-                        if (tabState != null && requestTabFocus != null) {
-                            TvGroupTabBar(
-                                groups, mainViewModel, selectedGroupIndex, tabState, tabOrder, requestTabFocus,
-                                onOpenDrawer = { id -> openDrawer(TvMainFocusTarget.GroupTab(id)) },
-                                onMoveUp = { topBarFocus.start.requestFocus() },
-                                onSelectGroup = { onAction(MainAction.SelectGroup(it)) }
-                            )
-                        }
-                        groupScrollStates.SaveableStateProvider(selectedGroup.id) {
-                            TvProfileGroup(
-                                group = selectedGroup,
-                                mainViewModel = mainViewModel,
-                                uiState = uiState,
-                                scroll = rememberTvProfileScrollState(),
-                                onAction = onAction,
-                                focusToRestore = focusToRestore.takeUnless { isDrawerOpen },
-                                onFocusRestored = { target, restored ->
-                                    if (editorOrigin == target) editorOrigin = null
-                                    if (focusToRestore == target) {
-                                        focusToRestore = if (restored) null else TvMainFocusTarget.Toolbar
-                                    }
+                Column(Modifier.fillMaxSize().padding(innerPadding)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 42.dp, vertical = 4.dp),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+                    ) {
+                        listOf("HOME", "SERVERS", "SPEED", "SETTINGS").forEachIndexed { index, label ->
+                            Button(
+                                onClick = {
+                                    selectedTvTab = index
+                                    if (index == 3) openDrawer(TvMainFocusTarget.Toolbar)
                                 },
-                                revealActiveProfile = editorOrigin == null && drawerOrigin !is TvMainFocusTarget.Profile,
-                                dialogs = dialogs,
-                                revealGeneration = profileRevealGeneration,
-                                lastReveals = lastReveals,
-                                onOpenDrawer = ::openDrawer,
-                                onBackToToolbar = { topBarFocus.start.requestFocus() },
-                                onUpFromFirstRow = if (tabState != null) {
-                                    { focusGroupTab(selectedGroup.id) }
-                                } else null
-                            )
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (selectedTvTab == index) GhandGlass.Cyan.copy(alpha = 0.30f) else GhandGlass.Panel.copy(alpha = 0.62f),
+                                    contentColor = if (selectedTvTab == index) GhandGlass.TextBright else GhandGlass.TextDim
+                                ),
+                                modifier = Modifier.weight(1f)
+                            ) { Text(label, style = MaterialTheme.typography.titleMedium) }
                         }
+                    }
+                    when (selectedTvTab) {
+                        0 -> TvHomeDashboard(
+                            isRunning = uiState.isRunning,
+                            status = mainViewModel.formatStatus(uiState.status).replace('\\n', ' '),
+                            serverName = uiState.groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks.orEmpty(),
+                            download = com.v2ray.ang.ui.mobile.main.component.speedText(liveSpeed.downBytesPerSecond),
+                            upload = com.v2ray.ang.ui.mobile.main.component.speedText(liveSpeed.upBytesPerSecond),
+                            onToggle = { onAction(MainAction.ToggleService) },
+                            onServers = { selectedTvTab = 1 },
+                            onPing = { onAction(MainAction.TestAllServers) }
+                        )
+                        1 -> if (selectedGroup != null) {
+                            Column(Modifier.fillMaxSize()) {
+                                if (tabState != null && requestTabFocus != null) {
+                                    TvGroupTabBar(
+                                        groups, mainViewModel, selectedGroupIndex, tabState, tabOrder, requestTabFocus,
+                                        onOpenDrawer = { id -> openDrawer(TvMainFocusTarget.GroupTab(id)) },
+                                        onMoveUp = { topBarFocus.start.requestFocus() },
+                                        onSelectGroup = { onAction(MainAction.SelectGroup(it)) }
+                                    )
+                                }
+                                groupScrollStates.SaveableStateProvider(selectedGroup.id) {
+                                    TvProfileGroup(
+                                        group = selectedGroup,
+                                        mainViewModel = mainViewModel,
+                                        uiState = uiState,
+                                        scroll = rememberTvProfileScrollState(),
+                                        onAction = onAction,
+                                        focusToRestore = focusToRestore.takeUnless { isDrawerOpen },
+                                        onFocusRestored = { target, restored ->
+                                            if (editorOrigin == target) editorOrigin = null
+                                            if (focusToRestore == target) focusToRestore = if (restored) null else TvMainFocusTarget.Toolbar
+                                        },
+                                        revealActiveProfile = editorOrigin == null && drawerOrigin !is TvMainFocusTarget.Profile,
+                                        dialogs = dialogs,
+                                        revealGeneration = profileRevealGeneration,
+                                        lastReveals = lastReveals,
+                                        onOpenDrawer = ::openDrawer,
+                                        onBackToToolbar = { topBarFocus.start.requestFocus() },
+                                        onUpFromFirstRow = if (tabState != null) { { focusGroupTab(selectedGroup.id) } } else null
+                                    )
+                                }
+                            }
+                        } else TvHomeDashboard(false, "No subscription selected", "", "—", "—", {}, {}, {})
+                        2 -> TvSpeedDashboard(
+                            download = com.v2ray.ang.ui.mobile.main.component.speedText(liveSpeed.downBytesPerSecond),
+                            upload = com.v2ray.ang.ui.mobile.main.component.speedText(liveSpeed.upBytesPerSecond),
+                            ping = selectedGroup?.let { "Select a profile to view ping" } ?: "No profile selected"
+                        )
+                        else -> TvHomeDashboard(uiState.isRunning, "Open settings from the top-right menu", "", "—", "—", {}, {}, {})
                     }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun TvHomeDashboard(
+    isRunning: Boolean,
+    status: String,
+    serverName: String,
+    download: String,
+    upload: String,
+    onToggle: () -> Unit,
+    onServers: () -> Unit,
+    onPing: () -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 22.dp),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(18.dp)
+    ) {
+        Text("GHAND SHECKAN", style = MaterialTheme.typography.headlineLarge, color = GhandGlass.TextBright)
+        Text(if (isRunning) "VPN CONNECTED" else "VPN DISCONNECTED",
+            style = MaterialTheme.typography.headlineMedium,
+            color = if (isRunning) GhandGlass.NeonGreen else GhandGlass.Cyan)
+        Button(onClick = onToggle, modifier = Modifier.fillMaxWidth(0.58f).height(76.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = if (isRunning) Color(0xFF8B3445) else Color(0xFF087EB5))) {
+            Text(if (isRunning) "STOP SERVICE" else "START SERVICE", style = MaterialTheme.typography.headlineSmall)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) {
+            TvDashboardCard("SELECTED GROUP / SERVER", serverName.ifBlank { "Choose a server" }, Modifier.weight(1f), onServers)
+            TvDashboardCard("DOWNLOAD", download, Modifier.weight(1f), onPing)
+            TvDashboardCard("UPLOAD", upload, Modifier.weight(1f), onPing)
+        }
+        Text(status, color = GhandGlass.TextDim, style = MaterialTheme.typography.bodyLarge)
+        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(18.dp)) {
+            Button(onClick = onServers) { Text("CHOOSE SERVER") }
+            Button(onClick = onPing) { Text("TEST PING") }
+        }
+    }
+}
+
+@Composable
+private fun TvSpeedDashboard(download: String, upload: String, ping: String) {
+    Column(Modifier.fillMaxSize().padding(64.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp)) {
+        Text("LIVE NETWORK", style = MaterialTheme.typography.headlineLarge, color = GhandGlass.TextBright)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(20.dp)) {
+            TvDashboardCard("DOWNLOAD", download, Modifier.weight(1f)) {}
+            TvDashboardCard("UPLOAD", upload, Modifier.weight(1f)) {}
+            TvDashboardCard("PING", ping, Modifier.weight(1f)) {}
+        }
+    }
+}
+
+@Composable
+private fun TvDashboardCard(label: String, value: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(116.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = GhandGlass.Panel.copy(alpha = 0.76f))
+    ) {
+        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            Text(label, color = GhandGlass.CyanSoft, style = MaterialTheme.typography.labelLarge)
+            Text(value, color = GhandGlass.TextBright, style = MaterialTheme.typography.titleLarge, maxLines = 1)
         }
     }
 }
