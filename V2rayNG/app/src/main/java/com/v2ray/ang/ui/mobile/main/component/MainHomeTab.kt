@@ -597,6 +597,43 @@ private fun HeroCore(
                 )
             }
         }
+        // Floating telemetry labels stay upright outside the rotating emblem.
+        Box(Modifier.size(HERO_SIZE), contentAlignment = Alignment.Center) {
+            Row(
+                modifier = Modifier.align(Alignment.TopCenter)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Color(0xFF0C1B2D).copy(alpha = 0.78f))
+                    .border(1.dp, accent.copy(alpha = 0.38f), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 11.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(5.dp).clip(CircleShape).background(accent))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = when { busy -> "ESTABLISHING LINK"; connected -> "SECURE TUNNEL"; else -> "SYSTEM STANDBY" },
+                    color = GhandGlass.TextBright,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.25.sp
+                )
+            }
+            Row(
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Color(0xFF0C1B2D).copy(alpha = 0.76f))
+                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (connected) "ENCRYPTED • ONLINE" else if (busy) "NEGOTIATING" else "TAP TO CONNECT",
+                    color = accent.copy(alpha = 0.96f),
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.05.sp
+                )
+            }
+        }
         // The emblem remains upright; only the fine optical rings orbit around it.
         Box(Modifier.size(196.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(196.dp)) {
