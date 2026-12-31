@@ -40,7 +40,7 @@ object SmartSwitchManager {
     private const val RECHECK_SOON_MS = 60 * 1000L
 
     /** A tunnel must fail this many checks in a row before the connection leaves its server. */
-    private const val FAILURES_BEFORE_SWITCH = 3
+    private const val FAILURES_BEFORE_SWITCH = 2
 
     /** How many servers are pinged at once. */
     private const val PING_CONCURRENCY = 12
