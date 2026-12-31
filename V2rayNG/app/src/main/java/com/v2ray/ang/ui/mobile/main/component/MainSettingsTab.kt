@@ -85,10 +85,20 @@ fun MainSettingsTab(
         Spacer(Modifier.height(20.dp))
 
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF173B4B), Color(0xFF1D2D48), Color(0xFF292644))))
-                .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.32f), RoundedCornerShape(22.dp))
-                .clickable(onClick = onUpdateSubscriptions).padding(18.dp)
+            Modifier.fillMaxWidth()
+                .glassPanel(RoundedCornerShape(26.dp), alpha = 0.72f)
+                .border(
+                    1.dp,
+                    Brush.linearGradient(listOf(
+                        Color.White.copy(alpha = 0.42f),
+                        GhandGlass.Cyan.copy(alpha = 0.26f),
+                        GhandGlass.NeonGreen.copy(alpha = 0.16f)
+                    )),
+                    RoundedCornerShape(26.dp)
+                )
+                .clip(RoundedCornerShape(26.dp))
+                .clickable(onClick = onUpdateSubscriptions)
+                .padding(18.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
@@ -129,12 +139,12 @@ fun MainSettingsTab(
             }
             Column(
                 Modifier.fillMaxWidth()
-                    .glassPanel(RoundedCornerShape(22.dp), alpha = 0.68f)
+                    .glassPanel(RoundedCornerShape(26.dp), alpha = 0.58f)
                     .border(1.dp, Brush.linearGradient(listOf(
                         Color.White.copy(alpha = 0.18f),
                         GhandGlass.Cyan.copy(alpha = 0.12f),
                         Color.Transparent
-                    )), RoundedCornerShape(22.dp))
+                    )), RoundedCornerShape(26.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 section.destinations.forEachIndexed { index, destination ->
