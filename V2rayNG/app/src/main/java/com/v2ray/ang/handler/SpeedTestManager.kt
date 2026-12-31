@@ -38,6 +38,14 @@ object SpeedTestManager {
     private const val PHASE_CAP_MS = 12_000L
     private const val PING_ROUNDS = 3
 
+    @Volatile
+    private var activeClient: OkHttpClient? = null
+
+    /** Immediately aborts the in-flight OkHttp calls as well as the owning coroutine. */
+    fun cancel() {
+        activeClient?.dispatcher?.cancelAll()
+    }
+
     /** Megabits per second from bytes and elapsed milliseconds; the test's whole arithmetic. */
     internal fun mbps(bytes: Long, elapsedMs: Long): Double =
         if (elapsedMs <= 0L) 0.0 else bytes * 8 / 1_000_000.0 / (elapsedMs / 1000.0)
@@ -48,6 +56,7 @@ object SpeedTestManager {
      */
     suspend fun run(onPhase: (Phase) -> Unit): Phase = withContext(Dispatchers.IO) {
         val client = HttpUtil.getSpeedTestClient()
+        activeClient = client
         try {
             val ping = ping(client)
             val down = measure(client, isDownload = true, onPhase)
@@ -62,6 +71,8 @@ object SpeedTestManager {
         } catch (e: Exception) {
             LogUtil.e(AppConfig.TAG, "SpeedTest: run failed: ${e.message}")
             Phase.Failed(e.message ?: e.javaClass.simpleName).also { onPhase(it) }
+        } finally {
+            if (activeClient === client) activeClient = null
         }
     }
 
