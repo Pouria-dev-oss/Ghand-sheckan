@@ -46,6 +46,8 @@ internal data class ServerSheetRow(
     val type: String,
     val delayMillis: Long,
     val selected: Boolean,
+    val subscriptionId: String = "",
+    val subscriptionName: String = "",
 )
 
 /**

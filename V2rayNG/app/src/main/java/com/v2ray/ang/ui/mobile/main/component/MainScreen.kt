@@ -128,18 +128,25 @@ fun MainScreen(
         }
     }
 
-    // Every profile of every group, flattened for the server sheet.
-    val allRows = groups.flatMap { group ->
-        mainViewModel.serverGroupState(group.id).collectAsStateWithLifecycle().value.rows
+    // Keep subscription identity attached to each profile: different subscriptions must never
+    // collapse into one visually indistinguishable server list.
+    val groupedRows = groups.map { group ->
+        val rows = mainViewModel.serverGroupState(group.id).collectAsStateWithLifecycle().value.rows
+        group to rows
     }
-    val sheetRows = allRows.map { row ->
-        ServerSheetRow(
-            guid = row.guid,
-            name = row.remarks,
-            type = row.profile.configType.name,
-            delayMillis = row.testDelayMillis,
-            selected = row.guid == selectedGuid
-        )
+    val allRows = groupedRows.flatMap { it.second }
+    val sheetRows = groupedRows.flatMap { (group, rows) ->
+        rows.map { row ->
+            ServerSheetRow(
+                guid = row.guid,
+                name = row.remarks,
+                type = row.profile.configType.name,
+                delayMillis = row.testDelayMillis,
+                selected = row.guid == selectedGuid,
+                subscriptionId = group.id,
+                subscriptionName = group.remarks.ifBlank { "Subscription" }
+            )
+        }
     }
 
     // The server the connection will use, and what its plan still allows.

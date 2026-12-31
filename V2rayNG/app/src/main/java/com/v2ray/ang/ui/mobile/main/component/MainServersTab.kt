@@ -37,8 +37,11 @@ internal fun MainServersTab(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var showMore by remember { mutableStateOf(false) }
-    val filtered = if (query.isBlank()) rows else rows.filter { it.name.contains(query, true) }
+    val filtered = if (query.isBlank()) rows else rows.filter {
+        it.name.contains(query, true) || it.subscriptionName.contains(query, true)
+    }
     val selected = rows.firstOrNull { it.selected }
+    val firstInGroup = filtered.groupBy { it.subscriptionId }.mapValues { (_, groupRows) -> groupRows.firstOrNull()?.guid }.values.toSet()
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,6 +146,29 @@ internal fun MainServersTab(
                 contentPadding = PaddingValues(bottom = 12.dp)
             ) {
                 items(filtered, key = { it.guid }) { row ->
+                    Column(Modifier.fillMaxWidth()) {
+                        if (row.guid in firstInGroup) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(start = 5.dp, top = 7.dp, bottom = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    Modifier.size(7.dp).background(GhandGlass.Gold, CircleShape)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    row.subscriptionName.ifBlank { "LOCAL CONFIGURATIONS" },
+                                    color = GhandGlass.Gold,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.8.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = 0.13f)))
+                            }
+                        }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
@@ -228,6 +254,7 @@ internal fun MainServersTab(
                                 modifier = Modifier.size(16.dp)
                             )
                         }
+                    }
                     }
                 }
             }
