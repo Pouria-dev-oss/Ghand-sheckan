@@ -70,7 +70,11 @@ internal fun MainServerSheet(
     var query by rememberSaveable { mutableStateOf("") }
     var showOverflow by remember { mutableStateOf(false) }
     val filtered = if (query.isBlank()) rows
-    else rows.filter { it.name.contains(query, ignoreCase = true) }
+    else rows.filter {
+        it.name.contains(query, ignoreCase = true) || it.subscriptionName.contains(query, ignoreCase = true)
+    }
+    val firstInGroup = filtered.groupBy { it.subscriptionId }
+        .mapValues { (_, groupRows) -> groupRows.firstOrNull()?.guid }.values.toSet()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -124,6 +128,24 @@ internal fun MainServerSheet(
                     .heightIn(max = 430.dp)
             ) {
                 items(filtered, key = { it.guid }) { row ->
+                    Column(Modifier.fillMaxWidth()) {
+                        if (row.guid in firstInGroup) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(start = 5.dp, top = 8.dp, bottom = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(Modifier.size(7.dp).background(GhandGlass.Gold, CircleShape))
+                                Spacer(Modifier.size(8.dp))
+                                Text(
+                                    row.subscriptionName.ifBlank { "LOCAL CONFIGURATIONS" },
+                                    color = GhandGlass.Gold,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                     ServerSheetRowItem(
                         row = row,
                         onSelect = {
@@ -132,7 +154,7 @@ internal fun MainServerSheet(
                         },
                         onEdit = { onEditServer(row.guid) }
                     )
-                }
+                    }
             }
             Spacer(Modifier.height(24.dp))
         }
