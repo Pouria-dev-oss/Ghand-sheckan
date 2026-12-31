@@ -146,39 +146,87 @@ internal fun MainServersTab(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Brush.verticalGradient(if (row.selected) listOf(Color.White.copy(alpha = 0.24f), Color(0xFFB9DDF7).copy(alpha = 0.13f), Color(0xFF243D5A).copy(alpha = 0.80f)) else listOf(Color.White.copy(alpha = 0.12f), Color(0xFF9CBBD6).copy(alpha = 0.08f), Color(0xFF14243A).copy(alpha = 0.78f))))
+                            .clip(RoundedCornerShape(23.dp))
+                            .glassPanel(
+                                RoundedCornerShape(23.dp),
+                                alpha = if (row.selected) 0.48f else 0.27f
+                            )
                             .border(
-                                width = if (row.selected) 1.4.dp else 0.9.dp,
+                                width = if (row.selected) 1.35.dp else 0.8.dp,
                                 brush = Brush.linearGradient(
-                                    if (row.selected) listOf(GhandGlass.Cyan.copy(alpha = 0.48f), Color.White.copy(alpha = 0.14f))
-                                    else listOf(Color.White.copy(alpha = 0.11f), Color.White.copy(alpha = 0.05f))
+                                    if (row.selected) listOf(
+                                        GhandGlass.Cyan.copy(alpha = 0.62f),
+                                        Color.White.copy(alpha = 0.24f),
+                                        GhandGlass.NeonGreen.copy(alpha = 0.20f)
+                                    ) else listOf(
+                                        Color.White.copy(alpha = 0.16f),
+                                        Color.White.copy(alpha = 0.045f)
+                                    )
                                 ),
-                                shape = RoundedCornerShape(20.dp)
+                                shape = RoundedCornerShape(23.dp)
                             )
                             .clickable { onSelectServer(row.guid) }
-                            .padding(horizontal = 13.dp, vertical = 13.dp)
+                            .padding(start = 13.dp, end = 9.dp, top = 11.dp, bottom = 11.dp)
                     ) {
-                        CountryFlag(serverName = row.name, modifier = Modifier.padding(end = 9.dp))
-                        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (row.selected) GhandGlass.NeonGreen.copy(alpha = 0.16f)
-                            else GhandGlass.Cyan.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-                            Icon(painterResource(R.drawable.ic_server_24dp), null,
-                                tint = if (row.selected) GhandGlass.CyanSoft else GhandGlass.TextDim,
-                                modifier = Modifier.size(20.dp))
+                        Box(
+                            Modifier.size(45.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(
+                                            Color.White.copy(alpha = if (row.selected) 0.24f else 0.14f),
+                                            GhandGlass.Cyan.copy(alpha = if (row.selected) 0.18f else 0.09f)
+                                        )
+                                    )
+                                )
+                                .border(
+                                    1.dp,
+                                    Color.White.copy(alpha = if (row.selected) 0.34f else 0.16f),
+                                    RoundedCornerShape(16.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CountryFlag(serverName = row.name)
                         }
-                        Spacer(Modifier.width(11.dp))
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(row.name, color = GhandGlass.TextBright,
-                                fontWeight = if (row.selected) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(row.type.uppercase(), color = GhandGlass.TextDim,
-                                style = MaterialTheme.typography.labelSmall)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    row.name,
+                                    color = GhandGlass.TextBright,
+                                    fontWeight = if (row.selected) FontWeight.Bold else FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (row.selected) {
+                                    Spacer(Modifier.width(6.dp))
+                                    Box(
+                                        Modifier.size(7.dp)
+                                            .background(GhandGlass.NeonGreen, CircleShape)
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                row.type.uppercase(),
+                                color = GhandGlass.TextDim,
+                                style = MaterialTheme.typography.labelSmall,
+                                letterSpacing = 0.9.sp
+                            )
                         }
-                        ServerLatencyBadge(row.delayMillis, Modifier.padding(end = 5.dp))
-                        IconButton(onClick = { onEditServer(row.guid) }, modifier = Modifier.size(36.dp).glassControl(CircleShape, GhandGlass.Cyan)) {
-                            Icon(painterResource(R.drawable.ic_edit_24dp), null,
-                                tint = GhandGlass.TextDim, modifier = Modifier.size(17.dp))
+                        ServerLatencyBadge(row.delayMillis, Modifier.padding(start = 5.dp, end = 7.dp))
+                        IconButton(
+                            onClick = { onEditServer(row.guid) },
+                            modifier = Modifier.size(35.dp)
+                                .glassControl(CircleShape, if (row.selected) GhandGlass.Cyan else GhandGlass.TextDim)
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_edit_24dp),
+                                null,
+                                tint = if (row.selected) GhandGlass.CyanSoft else GhandGlass.TextDim,
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
                 }
