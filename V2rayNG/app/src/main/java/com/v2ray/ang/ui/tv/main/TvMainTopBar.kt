@@ -153,8 +153,8 @@ internal fun TvMainTopBar(
             modifier = Modifier.padding(horizontal = 48.dp, vertical = 12.dp)
                 .shadow(22.dp, RoundedCornerShape(26.dp), ambientColor = GhandGlass.Cyan.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.42f))
                 .clip(RoundedCornerShape(26.dp))
-                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.25f), Color(0xFF9CCFF2).copy(alpha = 0.14f), Color(0xFF213D5D).copy(alpha = 0.78f), Color(0xFF0C182A))))
-                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.62f), Color(0xFFBCE7FF).copy(alpha = 0.18f), Color.White.copy(alpha = 0.09f))), RoundedCornerShape(26.dp)),
+                .background(Brush.verticalGradient(listOf(Color(0xFF73D8FF).copy(alpha = 0.42f), Color(0xFF168BCB).copy(alpha = 0.48f), Color(0xFF07558E).copy(alpha = 0.82f), Color(0xFF06365F).copy(alpha = 0.94f))))
+                .border(1.dp, Brush.verticalGradient(listOf(Color(0xFFE7FAFF).copy(alpha = 0.76f), Color(0xFF72D5FF).copy(alpha = 0.35f), Color.White.copy(alpha = 0.16f))), RoundedCornerShape(26.dp)),
             title = {
                 if (showSearch) {
                     val editor = rememberTvTextFieldState(searchInputFocus)
