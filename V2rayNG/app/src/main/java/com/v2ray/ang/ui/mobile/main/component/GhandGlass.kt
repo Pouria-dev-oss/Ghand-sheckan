@@ -52,7 +52,7 @@ object GhandGlass {
  */
 fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Modifier = this
     .shadow(
-        elevation = 12.dp,
+        elevation = 18.dp,
         shape = shape,
         clip = false,
         ambientColor = Color(0xFF9BCBEE).copy(alpha = 0.055f),
@@ -61,17 +61,32 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
     .background(
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = alpha * 0.18f),
-                Color(0xFFB8D7F0).copy(alpha = alpha * 0.075f),
-                Color(0xFF0A1625).copy(alpha = alpha * 0.34f)
+                Color.White.copy(alpha = alpha * 0.24f),
+                Color(0xFFB8D7F0).copy(alpha = alpha * 0.105f),
+                Color(0xFF243B54).copy(alpha = alpha * 0.16f),
+                Color(0xFF0A1625).copy(alpha = alpha * 0.40f)
+            )
+        ),
+        shape
+    )
+    .background(
+        Brush.linearGradient(
+            listOf(
+                Color.White.copy(alpha = alpha * 0.10f),
+                Color.Transparent,
+                Color(0xFF8CCBFA).copy(alpha = alpha * 0.045f)
             )
         ),
         shape
     )
     .border(
-        1.dp,
+        1.15.dp,
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.10f))
+            listOf(
+                Color.White.copy(alpha = 0.42f),
+                Color(0xFFB9DFFF).copy(alpha = 0.18f),
+                Color.White.copy(alpha = 0.075f)
+            )
         ),
         shape
     )

@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** How the home hero reads the connection: what the ring says and what the caption says. */
 data class HeroState(
@@ -265,14 +267,19 @@ private fun TestSpeedPill(text: String, onClick: () -> Unit, modifier: Modifier 
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xFFEEF8FF).copy(alpha = 0.94f),
-                        Color(0xFFC9E5F8).copy(alpha = 0.90f),
-                        Color(0xFF8FB9D8).copy(alpha = 0.88f)
+                        Color(0xFFEAF7FF).copy(alpha = 0.20f + glow * 0.30f),
+                        Color(0xFF9BC8E8).copy(alpha = 0.13f + glow * 0.16f),
+                        Color(0xFF142B42).copy(alpha = 0.78f)
                     )
                 )
             )
+            .background(
+                Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color(0xFF79BCE8).copy(alpha = 0.07f))
+                )
+            )
             .clickable(onClick = onClick)
-            .border(1.dp, Color.White.copy(alpha = 0.78f), RoundedCornerShape(999.dp))
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.12f))), RoundedCornerShape(999.dp))
             .padding(horizontal = 19.dp, vertical = 11.dp)
     ) {
         Box(
@@ -285,7 +292,7 @@ private fun TestSpeedPill(text: String, onClick: () -> Unit, modifier: Modifier 
                 )
                 .border(1.dp, Color.White.copy(alpha = 0.72f), CircleShape),
             contentAlignment = Alignment.Center
-        ) { Text("⚡", fontSize = 15.sp, color = Color(0xFF10243A)) }
+        ) { Text("⚡", fontSize = 15.sp, color = Color(0xFFEAF6FF)) }
         Spacer(Modifier.width(10.dp))
         Text(
             text = text,
@@ -653,6 +660,66 @@ private fun HeroCore(
                     color = accent.copy(alpha = 0.82f),
                     radius = 2.6.dp.toPx(),
                     center = Offset(center.x, center.y - radius)
+                )
+            }
+            if (connected || busy) {
+                val energyAlpha = if (connected) 0.78f else 0.42f
+                val orbitRadius = radius - 18.dp.toPx()
+                // Three offset optical tracks create depth without rotating the emblem itself.
+                rotate(rotation * 0.72f) {
+                    drawArc(
+                        brush = Brush.sweepGradient(
+                            listOf(Color.Transparent, accent.copy(alpha = 0.08f), accent.copy(alpha = energyAlpha), Color.White.copy(alpha = 0.86f), Color.Transparent)
+                        ),
+                        startAngle = 8f,
+                        sweepAngle = 104f,
+                        useCenter = false,
+                        topLeft = Offset(center.x - orbitRadius, center.y - orbitRadius),
+                        size = androidx.compose.ui.geometry.Size(orbitRadius * 2f, orbitRadius * 2f),
+                        style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+                rotate(-rotation * 0.48f) {
+                    drawArc(
+                        color = Color.White.copy(alpha = if (connected) 0.22f else 0.10f),
+                        startAngle = 154f,
+                        sweepAngle = 72f,
+                        useCenter = false,
+                        topLeft = Offset(center.x - orbitRadius + 9.dp.toPx(), center.y - orbitRadius + 9.dp.toPx()),
+                        size = androidx.compose.ui.geometry.Size((orbitRadius - 9.dp.toPx()) * 2f, (orbitRadius - 9.dp.toPx()) * 2f),
+                        style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+                // A constellation of moving light particles follows the orbital paths.
+                val particleCount = if (connected) 28 else 12
+                for (i in 0 until particleCount) {
+                    val angle = Math.toRadians((rotation * (if (i % 2 == 0) 1.0 else -0.68) + i * (360.0 / particleCount)))
+                    val orbit = orbitRadius * (if (i % 3 == 0) 0.94f else 0.82f)
+                    val point = Offset(
+                        center.x + cos(angle).toFloat() * orbit,
+                        center.y + sin(angle).toFloat() * orbit
+                    )
+                    val particleSize = if (i % 5 == 0) 3.0f else 1.65f
+                    drawCircle(
+                        color = if (i % 5 == 0) Color.White.copy(alpha = energyAlpha) else accent.copy(alpha = energyAlpha * 0.72f),
+                        radius = particleSize.dp.toPx(),
+                        center = point
+                    )
+                    if (connected && i % 4 == 0) {
+                        drawLine(
+                            color = accent.copy(alpha = 0.20f),
+                            start = center,
+                            end = point,
+                            strokeWidth = 0.7.dp.toPx()
+                        )
+                    }
+                }
+                // A soft pulse halo and tiny radial glints make the connected state feel alive.
+                drawCircle(
+                    color = accent.copy(alpha = if (connected) 0.11f else 0.045f),
+                    radius = radius * 0.70f,
+                    center = center,
+                    style = Stroke(width = if (connected) 5.dp.toPx() else 2.dp.toPx())
                 )
             }
             drawArc(
