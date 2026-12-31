@@ -598,7 +598,7 @@ private fun HeroCore(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(292.dp)
+            .size(300.dp)
             .graphicsLayer {
                 val scale = if (pressed) 0.975f else breathe
                 scaleX = scale
@@ -611,7 +611,7 @@ private fun HeroCore(
     ) {
         // A broad, soft bloom sits behind the hardware-like glass rings.
         Box(
-            Modifier.size(286.dp).background(
+            Modifier.size(298.dp).background(
                 Brush.radialGradient(
                     listOf(
                         Color.White.copy(alpha = light * 0.78f),
@@ -623,7 +623,7 @@ private fun HeroCore(
                 CircleShape
             )
         )
-        Canvas(Modifier.size(270.dp)) {
+        Canvas(Modifier.size(282.dp)) {
             val center = Offset(size.width / 2f, size.height / 2f)
             val radius = size.minDimension / 2f - 5.dp.toPx()
             drawCircle(
@@ -721,7 +721,7 @@ private fun HeroCore(
 
         // Layered lens: a dark outer shell, a cool metallic bevel and a deep optical centre.
         Box(
-            Modifier.size(214.dp)
+            Modifier.size(228.dp)
                 .graphicsLayer {
                     shadowElevation = if (pressed) 12.dp.toPx() else 30.dp.toPx()
                     shape = CircleShape
@@ -743,7 +743,7 @@ private fun HeroCore(
                 .padding(2.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF789BB9), Color(0xFF294866), Color(0xFF09182C))
+                        listOf(Color(0xFFB8D9F0), Color(0xFF547C9E), Color(0xFF102A46))
                     ),
                     CircleShape
                 )
@@ -751,7 +751,7 @@ private fun HeroCore(
                 .padding(8.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF668BAA), Color(0xFF203F5E), Color(0xFF071629))
+                        listOf(Color(0xFF91B7D5), Color(0xFF315777), Color(0xFF0B2038))
                     ),
                     CircleShape
                 )
@@ -788,13 +788,13 @@ private fun HeroCore(
                     .align(Alignment.TopCenter)
                     .padding(top = 12.dp)
                     .fillMaxWidth(0.68f)
-                    .height(34.dp)
+                    .height(42.dp)
                     .clip(RoundedCornerShape(999.dp))
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.19f),
-                                Color.White.copy(alpha = 0.055f),
+                                Color.White.copy(alpha = 0.34f),
+                                Color(0xFFD9F0FF).copy(alpha = 0.13f),
                                 Color.Transparent
                             )
                         )
@@ -803,7 +803,7 @@ private fun HeroCore(
             Image(
                 painter = painterResource(R.drawable.ic_emblem),
                 contentDescription = stringResource(R.string.acc_start),
-                modifier = Modifier.size(162.dp)
+                modifier = Modifier.size(170.dp)
             )
         }
 
