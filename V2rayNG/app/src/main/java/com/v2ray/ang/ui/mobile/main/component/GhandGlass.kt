@@ -14,14 +14,14 @@ import androidx.compose.ui.unit.dp
  * hairline rims, and the neon accents the emblem carries — cyan circuits, emerald health, gold bolt.
  */
 object GhandGlass {
-    val CanvasTop = Color(0xFF080E18)
-    val CanvasMid = Color(0xFF111C2B)
-    val CanvasBottom = Color(0xFF151C29)
+    val CanvasTop = Color(0xFF070D18)
+    val CanvasMid = Color(0xFF101D30)
+    val CanvasBottom = Color(0xFF18263A)
 
     val Panel = Color(0xFF202C3C)
     val PanelLight = Color(0xFF2C3B50)
-    val PanelAlpha = 0.46f
-    val PanelLightAlpha = 0.34f
+    val PanelAlpha = 0.54f
+    val PanelLightAlpha = 0.40f
     val Hairline = Color.White.copy(alpha = 0.12f)
 
     val NeonGreen = Color(0xFF5DD6A0)
@@ -46,13 +46,48 @@ object GhandGlass {
     )
 }
 
+
+/** A small interactive liquid-glass surface for icon buttons, pills and compact actions. */
+fun Modifier.glassControl(shape: Shape, accent: Color = GhandGlass.Cyan): Modifier = this
+    .shadow(
+        elevation = 10.dp,
+        shape = shape,
+        clip = false,
+        ambientColor = accent.copy(alpha = 0.12f),
+        spotColor = Color.Black.copy(alpha = 0.22f)
+    )
+    .background(
+        Brush.linearGradient(
+            listOf(
+                Color.White.copy(alpha = 0.22f),
+                Color(0xFFB8DDF8).copy(alpha = 0.105f),
+                accent.copy(alpha = 0.10f),
+                Color(0xFF10243A).copy(alpha = 0.62f)
+            )
+        ),
+        shape
+    )
+    .background(
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.10f))
+        ),
+        shape
+    )
+    .border(
+        1.dp,
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.48f), accent.copy(alpha = 0.20f), Color.White.copy(alpha = 0.09f))
+        ),
+        shape
+    )
+
 /**
  * A glass panel: translucent slate fill with a hairline rim. The glass reads through the
  * translucency itself; a real backdrop blur is an API 31+ effect the panels do not depend on.
  */
 fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Modifier = this
     .shadow(
-        elevation = 18.dp,
+        elevation = 22.dp,
         shape = shape,
         clip = false,
         ambientColor = Color(0xFF9BCBEE).copy(alpha = 0.055f),
@@ -61,10 +96,10 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
     .background(
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = alpha * 0.24f),
-                Color(0xFFB8D7F0).copy(alpha = alpha * 0.105f),
-                Color(0xFF243B54).copy(alpha = alpha * 0.16f),
-                Color(0xFF0A1625).copy(alpha = alpha * 0.40f)
+                Color.White.copy(alpha = alpha * 0.31f),
+                Color(0xFFB8D7F0).copy(alpha = alpha * 0.15f),
+                Color(0xFF6D9CC2).copy(alpha = alpha * 0.10f),
+                Color(0xFF0A1625).copy(alpha = alpha * 0.34f)
             )
         ),
         shape

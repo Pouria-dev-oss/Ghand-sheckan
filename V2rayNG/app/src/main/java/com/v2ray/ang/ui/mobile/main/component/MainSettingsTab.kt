@@ -57,12 +57,7 @@ fun MainSettingsTab(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(
-                    Color.White.copy(alpha = 0.075f),
-                    GhandGlass.Panel.copy(alpha = 0.34f),
-                    Color(0xFF0D1928).copy(alpha = 0.42f)
-                )))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
+                .glassPanel(RoundedCornerShape(24.dp), alpha = 0.50f)
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Column(Modifier.weight(1f)) {
@@ -75,8 +70,7 @@ fun MainSettingsTab(
             }
             Box(
                 Modifier.size(58.dp).clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(GhandGlass.Cyan.copy(alpha = 0.14f), Color.Transparent)))
-                    .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.3f), CircleShape),
+                    .glassControl(CircleShape, GhandGlass.Cyan),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(painterResource(R.drawable.ic_settings_24dp), null,
@@ -94,7 +88,7 @@ fun MainSettingsTab(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
-                    .background(GhandGlass.NeonGreen.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    .glassControl(RoundedCornerShape(14.dp), GhandGlass.NeonGreen), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.ic_cloud_download_24dp), null,
                         tint = GhandGlass.NeonGreen, modifier = Modifier.size(24.dp))
                 }
@@ -138,6 +132,7 @@ fun MainSettingsTab(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                            .glassControl(RoundedCornerShape(14.dp), GhandGlass.Cyan)
                             .clickable { onNavigate(destination) }
                             .padding(horizontal = 7.dp, vertical = 13.dp)
                     ) {

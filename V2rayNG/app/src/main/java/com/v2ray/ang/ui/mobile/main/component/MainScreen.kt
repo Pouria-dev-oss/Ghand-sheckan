@@ -428,20 +428,8 @@ private fun GlassIconButton(iconRes: Int, label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(46.dp)
-            .shadow(14.dp, RoundedCornerShape(17.dp), clip = false)
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.24f),
-                        Color(0xFFB8DDF8).copy(alpha = 0.12f),
-                        Color(0xFF6E9FC5).copy(alpha = 0.18f),
-                        Color(0xFF18324C).copy(alpha = 0.34f)
-                    )
-                ),
-                RoundedCornerShape(17.dp)
-            )
-            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.38f), GhandGlass.Cyan.copy(alpha = 0.18f), Color.White.copy(alpha = 0.08f))), RoundedCornerShape(17.dp))
-            .border(1.dp, GhandGlass.CanvasTop.copy(alpha = 0.55f), RoundedCornerShape(17.dp))
+            .clip(RoundedCornerShape(17.dp))
+            .glassControl(RoundedCornerShape(17.dp), GhandGlass.Cyan)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -469,67 +457,58 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding()
-        ) {
+        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 7.dp)
-                    .shadow(
-                        elevation = 24.dp,
-                        shape = RoundedCornerShape(30.dp),
-                        ambientColor = GhandGlass.Cyan.copy(alpha = 0.08f),
-                        spotColor = Color.Black.copy(alpha = 0.38f)
-                    )
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .shadow(28.dp, RoundedCornerShape(34.dp), ambientColor = GhandGlass.Cyan.copy(alpha = 0.13f), spotColor = Color.Black.copy(alpha = 0.42f))
+                    .clip(RoundedCornerShape(34.dp))
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF29394C).copy(alpha = 0.96f), Color(0xFF172638).copy(alpha = 0.98f), Color(0xFF101A29))
-                        ),
-                        RoundedCornerShape(30.dp)
+                            listOf(
+                                Color(0xFF526A82).copy(alpha = 0.42f),
+                                Color(0xFF263B53).copy(alpha = 0.70f),
+                                Color(0xFF101C2D).copy(alpha = 0.94f)
+                            )
+                        )
                     )
-                    .border(
-                        1.dp,
-                        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.055f))),
-                        RoundedCornerShape(30.dp)
-                    )
-                    .padding(horizontal = 7.dp, vertical = 7.dp),
+                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.48f), Color.White.copy(alpha = 0.12f), GhandGlass.Cyan.copy(alpha = 0.10f))), RoundedCornerShape(34.dp))
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 tabs.forEach { (tab, iconRes, labelRes) ->
                     val active = tab == selectedTab
                     val tint by animateColorAsState(
-                        targetValue = if (active) Color(0xFFF4FAFF) else GhandGlass.TextDim.copy(alpha = 0.82f),
-                        animationSpec = tween(220),
+                        targetValue = if (active) Color(0xFFF7FBFF) else Color(0xFFB6C5D5).copy(alpha = 0.78f),
+                        animationSpec = tween(260),
                         label = "dockTint"
                     )
                     val iconScale by animateFloatAsState(
-                        targetValue = if (active) 1.08f else 0.96f,
-                        animationSpec = spring(dampingRatio = 0.68f, stiffness = 520f),
+                        targetValue = if (active) 1.13f else 0.94f,
+                        animationSpec = spring(dampingRatio = 0.62f, stiffness = 420f),
                         label = "dockIconScale"
                     )
+                    val activeShape = RoundedCornerShape(27.dp)
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(23.dp))
-                            .background(
-                                if (active) Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.19f), GhandGlass.Cyan.copy(alpha = 0.12f), Color.White.copy(alpha = 0.045f))
-                                ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
-                            )
-                            .border(
-                                1.dp,
-                                if (active) Color.White.copy(alpha = 0.15f) else Color.Transparent,
-                                RoundedCornerShape(23.dp)
-                            )
+                            .clip(activeShape)
+                            .then(if (active) Modifier.glassControl(activeShape, GhandGlass.Cyan) else Modifier)
                             .clickable { onSelectTab(tab) }
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 9.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Box(
-                            modifier = Modifier.size(30.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
+                        Box(Modifier.size(29.dp), contentAlignment = Alignment.Center) {
+                            if (active) {
+                                Box(
+                                    Modifier.size(36.dp)
+                                        .background(
+                                            Brush.radialGradient(listOf(GhandGlass.Cyan.copy(alpha = 0.25f), Color.Transparent)),
+                                            CircleShape
+                                        )
+                                )
+                            }
                             Icon(
                                 painter = painterResource(iconRes),
                                 contentDescription = null,
@@ -551,15 +530,9 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     }
                 }
             }
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 5.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(width = 46.dp, height = 3.dp)
-                        .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(999.dp))
-                )
+            Box(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 5.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(width = 34.dp, height = 4.dp).clip(CircleShape)
+                    .background(Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.56f), Color.White.copy(alpha = 0.12f)))))
             }
         }
     }

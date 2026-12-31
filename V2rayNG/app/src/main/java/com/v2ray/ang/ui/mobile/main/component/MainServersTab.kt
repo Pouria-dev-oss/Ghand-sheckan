@@ -157,9 +157,9 @@ internal fun MainServersTab(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
-                            .background(Brush.verticalGradient(if (row.selected) listOf(Color(0xFF26394D), Color(0xFF1A2A3D)) else listOf(Color(0xFF1C2939).copy(alpha = 0.92f), Color(0xFF151F2D).copy(alpha = 0.92f))))
+                            .background(Brush.verticalGradient(if (row.selected) listOf(Color(0xFF536E88).copy(alpha = 0.54f), Color(0xFF213B56).copy(alpha = 0.78f), Color(0xFF14253A)) else listOf(Color(0xFF344A62).copy(alpha = 0.42f), Color(0xFF1C2C40).copy(alpha = 0.72f), Color(0xFF121E2E)))
                             .border(
-                                width = if (row.selected) 1.2.dp else 0.7.dp,
+                                width = if (row.selected) 1.4.dp else 0.9.dp,
                                 brush = Brush.linearGradient(
                                     if (row.selected) listOf(GhandGlass.Cyan.copy(alpha = 0.48f), Color.White.copy(alpha = 0.14f))
                                     else listOf(Color.White.copy(alpha = 0.11f), Color.White.copy(alpha = 0.05f))
@@ -186,7 +186,7 @@ internal fun MainServersTab(
                                 style = MaterialTheme.typography.labelSmall)
                         }
                         ServerLatencyBadge(row.delayMillis, Modifier.padding(end = 5.dp))
-                        IconButton(onClick = { onEditServer(row.guid) }, modifier = Modifier.size(34.dp)) {
+                        IconButton(onClick = { onEditServer(row.guid) }, modifier = Modifier.size(36.dp).glassControl(CircleShape, GhandGlass.Cyan)) {
                             Icon(painterResource(R.drawable.ic_edit_24dp), null,
                                 tint = GhandGlass.TextDim, modifier = Modifier.size(17.dp))
                         }
@@ -202,12 +202,7 @@ private fun ServerAction(label: String, color: Color, onClick: () -> Unit) {
     Box(
         Modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.13f), color.copy(alpha = 0.10f), color.copy(alpha = 0.06f))
-                )
-            )
-            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(999.dp))
+            .glassControl(RoundedCornerShape(999.dp), color)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 9.dp)
     ) {
