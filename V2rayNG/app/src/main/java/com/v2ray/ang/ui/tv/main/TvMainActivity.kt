@@ -73,9 +73,9 @@ class TvMainActivity : MainActivity() {
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            GhandGlass.CanvasTop,
-                            GhandGlass.CanvasMid,
-                            GhandGlass.CanvasBottom
+                            Color(0xFF1267A5),
+                            Color(0xFF0D5592),
+                            Color(0xFF073B70)
                         )
                     )
                 )
