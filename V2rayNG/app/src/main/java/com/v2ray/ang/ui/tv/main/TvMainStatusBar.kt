@@ -1,6 +1,10 @@
 package com.v2ray.ang.ui.tv.main
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,6 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.v2ray.ang.ui.mobile.compose.AppDivider
 import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 
@@ -32,33 +41,51 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .height(64.dp),
+                .padding(horizontal = 24.dp, vertical = 7.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
+                .height(50.dp),
             color = GhandGlass.Panel,
             tonalElevation = 0.dp
         ) {
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 48.dp)
+                    .padding(horizontal = 24.dp)
                     .semantics { contentDescription = statusDescription },
-                verticalArrangement = Arrangement.Center
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
-                Text(
-                    text = displayText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = GhandGlass.TextBright,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                Box(
+                    Modifier.size(9.dp).clip(CircleShape)
+                        .background(GhandGlass.NeonGreen)
                 )
-                if (testDisplayText.isNotBlank()) {
+                Column(
+                    modifier = Modifier.weight(1f).padding(start = 13.dp),
+                    verticalArrangement = Arrangement.Center
+                ) {
                     Text(
-                        text = testDisplayText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = GhandGlass.TextDim,
+                        text = displayText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GhandGlass.TextBright,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    if (testDisplayText.isNotBlank()) {
+                        Text(
+                            text = testDisplayText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = GhandGlass.TextDim,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
+                Text(
+                    text = "GHAND",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = GhandGlass.CyanSoft,
+                    letterSpacing = 2.sp
+                )
             }
         }
     }
