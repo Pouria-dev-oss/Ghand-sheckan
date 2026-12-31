@@ -479,13 +479,14 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color(0xFF526A82).copy(alpha = 0.42f),
-                                Color(0xFF263B53).copy(alpha = 0.70f),
-                                Color(0xFF101C2D).copy(alpha = 0.94f)
+                                Color.White.copy(alpha = 0.27f),
+                                Color(0xFFB8DFFF).copy(alpha = 0.16f),
+                                Color(0xFF365777).copy(alpha = 0.62f),
+                                Color(0xFF0B1729).copy(alpha = 0.78f)
                             )
                         )
                     )
-                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.48f), Color.White.copy(alpha = 0.12f), GhandGlass.Cyan.copy(alpha = 0.10f))), RoundedCornerShape(34.dp))
+                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.72f), Color(0xFFBCE7FF).copy(alpha = 0.22f), Color.White.copy(alpha = 0.10f))), RoundedCornerShape(34.dp))
                     .padding(horizontal = 6.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

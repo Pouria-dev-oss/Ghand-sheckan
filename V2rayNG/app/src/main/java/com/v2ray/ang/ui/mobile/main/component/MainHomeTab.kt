@@ -130,26 +130,27 @@ fun MainHomeTab(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(28.dp))
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            Color(0xFF26394D).copy(alpha = 0.58f),
-                            Color(0xFF172638).copy(alpha = 0.38f),
-                            Color(0xFF101B29).copy(alpha = 0.52f)
+                            Color.White.copy(alpha = 0.19f),
+                            Color(0xFFB8DFFF).copy(alpha = 0.10f),
+                            Color(0xFF263D5B).copy(alpha = 0.48f),
+                            Color(0xFF0B172A).copy(alpha = 0.58f)
                         )
                     )
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
-                .padding(horizontal = 13.dp, vertical = 11.dp),
+                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.54f), Color.White.copy(alpha = 0.10f))), RoundedCornerShape(28.dp))
+                .padding(horizontal = 15.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF344D68), Color(0xFF14263A), Color(0xFF0D1928))))
-                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(14.dp)),
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(17.dp))
+                    .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.28f), Color(0xFF6DA7D4).copy(alpha = 0.24f), Color(0xFF122641).copy(alpha = 0.80f))))
+                    .border(1.dp, Color.White.copy(alpha = 0.34f), RoundedCornerShape(17.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(painter = painterResource(R.drawable.ic_emblem), contentDescription = null, modifier = Modifier.size(31.dp))
@@ -746,7 +747,7 @@ private fun HeroCore(
                 }
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF52677D), Color(0xFF25394F), Color(0xFF101D2D))
+                        listOf(Color.White.copy(alpha = 0.52f), Color(0xFF9CD4FA).copy(alpha = 0.26f), Color(0xFF243F61).copy(alpha = 0.96f))
                     ),
                     CircleShape
                 )
@@ -754,7 +755,7 @@ private fun HeroCore(
                 .padding(2.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF30465E), Color(0xFF182A40), Color(0xFF0A1422))
+                        listOf(Color(0xFF547B9F), Color(0xFF203D5D), Color(0xFF0A172B))
                     ),
                     CircleShape
                 )
@@ -762,7 +763,7 @@ private fun HeroCore(
                 .padding(8.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF293F57), Color(0xFF14263A), Color(0xFF091321))
+                        listOf(Color(0xFF3E6387), Color(0xFF183452), Color(0xFF07152A))
                     ),
                     CircleShape
                 )
@@ -796,7 +797,7 @@ private fun HeroCore(
             Image(
                 painter = painterResource(R.drawable.ic_emblem),
                 contentDescription = stringResource(R.string.acc_start),
-                modifier = Modifier.size(154.dp)
+                modifier = Modifier.size(162.dp)
             )
         }
 

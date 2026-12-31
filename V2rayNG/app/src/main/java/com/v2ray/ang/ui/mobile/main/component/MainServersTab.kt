@@ -69,9 +69,10 @@ internal fun MainServersTab(
             Column(Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(
-                    Color(0xFF30465D).copy(alpha = 0.96f),
-                    Color(0xFF1C3045).copy(alpha = 0.98f),
-                    Color(0xFF111E2D)
+                    Color.White.copy(alpha = 0.24f),
+                    Color(0xFF8DC9F1).copy(alpha = 0.16f),
+                    Color(0xFF1A3555).copy(alpha = 0.88f),
+                    Color(0xFF0B1729)
                 )))
                 .border(1.dp, Brush.verticalGradient(listOf(
                     Color.White.copy(alpha = 0.24f),
