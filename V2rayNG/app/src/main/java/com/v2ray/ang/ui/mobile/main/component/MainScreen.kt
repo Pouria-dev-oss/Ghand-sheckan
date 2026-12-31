@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -288,6 +289,8 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 112.dp, y = (-92).dp).size(300.dp).background(Brush.radialGradient(listOf(GhandGlass.Cyan.copy(alpha = 0.13f), GhandGlass.Cyan.copy(alpha = 0.035f), Color.Transparent)), CircleShape))
+                Box(Modifier.align(Alignment.BottomStart).offset(x = (-124).dp, y = 110.dp).size(320.dp).background(Brush.radialGradient(listOf(GhandGlass.NeonGreen.copy(alpha = 0.075f), Color.Transparent)), CircleShape))
                 Box(Modifier.fillMaxSize().padding(top = 58.dp)) {
                 Crossfade(targetState = selectedTab, animationSpec = tween(280), label = "mainTabTransition") { activeTab ->
                 when (activeTab) {
