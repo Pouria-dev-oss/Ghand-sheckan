@@ -21,9 +21,9 @@ object GhandGlass {
     // Pearl-blue glass palette: restrained accents, soft highlights and deep contrast.
     val Panel = Color(0xFFEAF6FF)
     val PanelLight = Color(0xFFB8D8F1)
-    val PanelAlpha = 0.36f
-    val PanelLightAlpha = 0.18f
-    val Hairline = Color.White.copy(alpha = 0.56f)
+    val PanelAlpha = 0.29f
+    val PanelLightAlpha = 0.13f
+    val Hairline = Color.White.copy(alpha = 0.42f)
 
     val NeonGreen = Color(0xFF7CE4B7)
     val Emerald = Color(0xFF42CFA0)
@@ -60,9 +60,9 @@ fun Modifier.glassControl(shape: Shape, accent: Color = GhandGlass.Cyan): Modifi
     .background(
         Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = 0.50f),
-                Color(0xFFE7F6FF).copy(alpha = 0.30f),
-                accent.copy(alpha = 0.18f),
+                Color.White.copy(alpha = 0.38f),
+                Color(0xFFE7F6FF).copy(alpha = 0.23f),
+                accent.copy(alpha = 0.13f),
                 Color(0xFF263D5A).copy(alpha = 0.34f)
             )
         ),
@@ -77,7 +77,7 @@ fun Modifier.glassControl(shape: Shape, accent: Color = GhandGlass.Cyan): Modifi
     .border(
         1.dp,
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.72f), accent.copy(alpha = 0.28f), Color.White.copy(alpha = 0.12f))
+            listOf(Color.White.copy(alpha = 0.52f), accent.copy(alpha = 0.28f), Color.White.copy(alpha = 0.12f))
         ),
         shape
     )
@@ -119,8 +119,8 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
         1.15.dp,
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = 0.98f),
-                Color(0xFFD5EDFF).copy(alpha = 0.52f),
+                Color.White.copy(alpha = 0.72f),
+                Color(0xFFD5EDFF).copy(alpha = 0.38f),
                 Color.White.copy(alpha = 0.24f)
             )
         ),

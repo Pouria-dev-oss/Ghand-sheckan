@@ -851,38 +851,47 @@ private fun HeroCore(
             )
         }
 
+        val statusFill = when {
+            busy -> Color(0xFF5A4522)
+            connected -> Color(0xFF174B3D)
+            else -> Color(0xFF18314A)
+        }
+        val statusText = when {
+            busy -> Color(0xFFFFD99A)
+            connected -> Color(0xFFB8F5D9)
+            else -> Color(0xFFD5E9FA)
+        }
         Box(
             Modifier.align(Alignment.BottomCenter)
                 .clip(RoundedCornerShape(999.dp))
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color(0xFFFFFFFF).copy(alpha = 0.98f),
-                            Color(0xFFE1F2FF).copy(alpha = 0.96f),
-                            Color(0xFF9DBFDB).copy(alpha = 0.94f)
-                        )
-                    )
+                .background(statusFill)
+                .border(
+                    1.dp,
+                    when {
+                        busy -> GhandGlass.Gold.copy(alpha = 0.72f)
+                        connected -> GhandGlass.NeonGreen.copy(alpha = 0.78f)
+                        else -> GhandGlass.Cyan.copy(alpha = 0.52f)
+                    },
+                    RoundedCornerShape(999.dp)
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.88f), RoundedCornerShape(999.dp))
-                .padding(horizontal = 16.dp, vertical = 7.dp)
+                .padding(horizontal = 17.dp, vertical = 8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(7.dp)
-                        .background(accent, CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape)
+                    Modifier.size(8.dp)
+                        .background(statusText, CircleShape)
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = when {
                         busy -> "CONNECTING"
-                        connected -> "PROTECTED"
-                        else -> "TAP TO CONNECT"
+                        connected -> "VPN CONNECTED"
+                        else -> "VPN DISCONNECTED"
                     },
-                    color = Color(0xFF173650),
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.2.sp
+                    color = statusText,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.05.sp
                 )
             }
         }

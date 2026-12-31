@@ -89,37 +89,55 @@ internal fun CountryFlag(serverName: String, modifier: Modifier = Modifier) {
                 stripe(Color(0xFF239B56), 0)
                 stripe(Color.White, 1)
                 stripe(Color(0xFFDA343B), 2)
-                // Historic Lion-and-Sun emblem: a gold sun disk, rays and a heraldic lion silhouette.
-                val cx = w * .50f; val cy = h * .50f
-                val gold = Color(0xFFD8A83E)
-                drawCircle(gold.copy(alpha = .92f), radius = h * .105f, center = Offset(cx, cy))
-                for (i in 0 until 12) {
-                    val a = Math.toRadians(i * 30.0)
-                    val inner = h * .13f; val outer = h * .20f
-                    drawLine(gold, Offset(cx + kotlin.math.cos(a).toFloat() * inner, cy + kotlin.math.sin(a).toFloat() * inner),
-                        Offset(cx + kotlin.math.cos(a).toFloat() * outer, cy + kotlin.math.sin(a).toFloat() * outer),
-                        strokeWidth = h * .025f)
+                // Lion and Sun, drawn as a compact heraldic silhouette on the white band.
+                val gold = Color(0xFFD5A12F)
+                val ink = Color(0xFF2B2115)
+                val cx = w * 0.51f
+                val cy = h * 0.49f
+                for (i in 0 until 16) {
+                    val angle = Math.toRadians(i * 22.5)
+                    val inner = h * 0.16f
+                    val outer = h * 0.34f
+                    drawLine(
+                        gold,
+                        Offset(cx + kotlin.math.cos(angle).toFloat() * inner, cy + kotlin.math.sin(angle).toFloat() * inner),
+                        Offset(cx + kotlin.math.cos(angle).toFloat() * outer, cy + kotlin.math.sin(angle).toFloat() * outer),
+                        strokeWidth = h * 0.035f
+                    )
                 }
-                // Heraldic lion in profile, with mane, four legs, curved tail and raised sword.
-                drawOval(gold, Offset(w*.37f,h*.48f), Size(w*.24f,h*.17f))
-                drawCircle(gold, h*.095f, Offset(w*.60f,h*.46f))
+                drawCircle(gold, h * 0.105f, Offset(cx, cy))
+                // Body, raised head and layered mane.
+                drawOval(gold, Offset(w * 0.35f, h * 0.45f), Size(w * 0.34f, h * 0.20f))
+                drawCircle(gold, h * 0.105f, Offset(w * 0.66f, h * 0.43f))
                 val mane = Path().apply {
-                    moveTo(w*.54f,h*.42f); lineTo(w*.55f,h*.34f); lineTo(w*.60f,h*.39f)
-                    lineTo(w*.64f,h*.34f); lineTo(w*.65f,h*.43f); lineTo(w*.63f,h*.51f)
-                    lineTo(w*.57f,h*.53f); close()
+                    moveTo(w * 0.58f, h * 0.39f)
+                    lineTo(w * 0.60f, h * 0.28f)
+                    lineTo(w * 0.65f, h * 0.34f)
+                    lineTo(w * 0.70f, h * 0.28f)
+                    lineTo(w * 0.72f, h * 0.40f)
+                    lineTo(w * 0.69f, h * 0.53f)
+                    lineTo(w * 0.60f, h * 0.53f)
+                    close()
                 }
                 drawPath(mane, gold)
-                drawLine(gold, Offset(w*.40f,h*.59f), Offset(w*.38f,h*.70f), h*.035f)
-                drawLine(gold, Offset(w*.47f,h*.60f), Offset(w*.46f,h*.70f), h*.035f)
-                drawLine(gold, Offset(w*.55f,h*.59f), Offset(w*.56f,h*.69f), h*.035f)
-                drawLine(gold, Offset(w*.59f,h*.56f), Offset(w*.62f,h*.65f), h*.035f)
-                val tail = Path().apply {
-                    moveTo(w*.39f,h*.50f); cubicTo(w*.28f,h*.48f,w*.31f,h*.34f,w*.39f,h*.36f)
+                // Four legs and paws.
+                listOf(0.39f, 0.47f, 0.59f, 0.66f).forEachIndexed { index, x ->
+                    val top = if (index < 2) h * 0.58f else h * 0.57f
+                    drawLine(gold, Offset(w * x, top), Offset(w * (x - 0.015f), h * 0.78f), h * 0.045f)
+                    drawLine(ink, Offset(w * (x - 0.04f), h * 0.78f), Offset(w * (x + 0.035f), h * 0.78f), h * 0.025f)
                 }
-                drawPath(tail, gold, style = Stroke(width = h*.025f))
-                drawLine(gold, Offset(w*.61f,h*.39f), Offset(w*.68f,h*.24f), h*.025f)
-                drawLine(gold, Offset(w*.68f,h*.24f), Offset(w*.70f,h*.18f), h*.018f)
-                drawLine(gold, Offset(w*.64f,h*.33f), Offset(w*.71f,h*.36f), h*.018f)
+                // Curved tail and upright sword.
+                val tail = Path().apply {
+                    moveTo(w * 0.36f, h * 0.49f)
+                    cubicTo(w * 0.20f, h * 0.43f, w * 0.27f, h * 0.24f, w * 0.40f, h * 0.31f)
+                }
+                drawPath(tail, ink, style = Stroke(width = h * 0.035f))
+                drawLine(ink, Offset(w * 0.70f, h * 0.39f), Offset(w * 0.79f, h * 0.17f), h * 0.035f)
+                drawLine(gold, Offset(w * 0.70f, h * 0.39f), Offset(w * 0.79f, h * 0.17f), h * 0.018f)
+                drawLine(ink, Offset(w * 0.73f, h * 0.31f), Offset(w * 0.82f, h * 0.35f), h * 0.035f)
+                drawLine(gold, Offset(w * 0.73f, h * 0.31f), Offset(w * 0.82f, h * 0.35f), h * 0.018f)
+                // Fine dark outline gives the miniature emblem the crisp printed-flag finish.
+                drawCircle(Color.Transparent, h * 0.105f, Offset(cx, cy), style = Stroke(width = h * 0.012f))
             }
             "DE" -> { stripe(Color(0xFF171717),0); stripe(Color(0xFFDD2434),1); stripe(Color(0xFFFFCE45),2) }
             "NL" -> { stripe(Color(0xFFAE1C28),0); stripe(Color.White,1); stripe(Color(0xFF21468B),2) }
