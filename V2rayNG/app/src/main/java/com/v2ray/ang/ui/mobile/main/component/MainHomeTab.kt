@@ -123,7 +123,44 @@ fun MainHomeTab(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
     ) {
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF344D68), Color(0xFF14263A), Color(0xFF0D1928))))
+                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(painter = painterResource(R.drawable.ic_emblem), contentDescription = null, modifier = Modifier.size(31.dp))
+            }
+            Spacer(Modifier.width(11.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text("GHAND SHECKAN", color = GhandGlass.TextBright, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
+                Text("PRIVATE NETWORK", color = GhandGlass.TextDim, fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.55.sp)
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.clip(RoundedCornerShape(999.dp))
+                    .background(Color.White.copy(alpha = 0.045f))
+                    .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 10.dp, vertical = 7.dp)
+            ) {
+                Box(Modifier.size(6.dp).background(targetAccent, CircleShape))
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    if (heroState.connected) "ONLINE" else if (heroState.busy) "LINKING" else "READY",
+                    color = GhandGlass.TextDim, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
 
         ServerSelectorCard(
             serverName = selectedServerName,

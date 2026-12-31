@@ -43,10 +43,10 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(horizontal = 24.dp, vertical = 7.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .border(1.dp, Color.White.copy(alpha = 0.11f), RoundedCornerShape(18.dp))
-                .height(58.dp)
-                .background(Brush.verticalGradient(listOf(Color(0xFF202D3E), Color(0xFF172334), Color(0xFF111A28))), RoundedCornerShape(22.dp)),
+                .clip(RoundedCornerShape(20.dp))
+                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.19f), Color.White.copy(alpha = 0.06f))), RoundedCornerShape(20.dp))
+                .height(62.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF26384D), Color(0xFF18283B), Color(0xFF101A29))), RoundedCornerShape(20.dp)),
             color = Color.Transparent,
             tonalElevation = 0.dp
         ) {

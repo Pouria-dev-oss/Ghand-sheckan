@@ -40,6 +40,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
@@ -150,9 +151,10 @@ internal fun TvMainTopBar(
     Column {
         TopAppBar(
             modifier = Modifier.padding(horizontal = 48.dp, vertical = 12.dp)
+                .shadow(22.dp, RoundedCornerShape(26.dp), ambientColor = GhandGlass.Cyan.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.42f))
                 .clip(RoundedCornerShape(26.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF202D3E), Color(0xFF172334), Color(0xFF111A28))))
-                .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(26.dp)),
+                .background(Brush.verticalGradient(listOf(Color(0xFF2A3B50), Color(0xFF1A2A3D), Color(0xFF101A29))))
+                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.23f), Color.White.copy(alpha = 0.07f))), RoundedCornerShape(26.dp)),
             title = {
                 if (showSearch) {
                     val editor = rememberTvTextFieldState(searchInputFocus)
