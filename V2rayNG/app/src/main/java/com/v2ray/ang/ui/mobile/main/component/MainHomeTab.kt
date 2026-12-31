@@ -508,35 +508,38 @@ private fun HeroCore(
     val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val infinite = rememberInfiniteTransition(label = "hero")
-    val orbit by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
+    val infinite = rememberInfiniteTransition(label = "minimalConnect")
+    val rotation by infinite.animateFloat(
+        initialValue = -18f,
+        targetValue = 342f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (connected) 12_000 else 26_000, easing = LinearEasing),
+            animation = tween(durationMillis = if (connected) 18000 else 30000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "orbit"
+        label = "minimalConnectRotation"
     )
     val breathe by infinite.animateFloat(
         initialValue = 1f,
-        targetValue = if (connected) 1.04f else if (busy) 1.025f else 1.012f,
-        animationSpec = infiniteRepeatable(tween(if (connected) 2200 else 3600, easing = LinearEasing), RepeatMode.Reverse),
-        label = "breathe"
+        targetValue = if (connected) 1.025f else 1.012f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(if (connected) 2600 else 3800, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "minimalConnectBreath"
     )
-    val bloom by infinite.animateFloat(
-        initialValue = if (connected) 0.35f else 0.14f,
-        targetValue = if (connected) 0.6f else 0.24f,
-        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Reverse),
-        label = "bloom"
+    val haloAlpha by infinite.animateFloat(
+        initialValue = 0.10f,
+        targetValue = if (connected) 0.23f else 0.16f,
+        animationSpec = infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Reverse),
+        label = "minimalConnectHalo"
     )
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(HERO_SIZE)
+            .size(272.dp)
             .graphicsLayer {
-                val scale = if (pressed) 0.96f else breathe
+                val scale = if (pressed) 0.965f else breathe
                 scaleX = scale
                 scaleY = scale
             }
@@ -545,283 +548,118 @@ private fun HeroCore(
                 onConnectToggle()
             }
     ) {
-        // The radial bloom behind the rings, breathing with the state.
         Box(
-            modifier = Modifier
-                .size(HERO_SIZE)
-                .graphicsLayer { alpha = bloom }
+            Modifier.size(260.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.12f), Color.Transparent)
+                        listOf(accent.copy(alpha = haloAlpha), accent.copy(alpha = 0.035f), Color.Transparent)
                     ),
                     CircleShape
                 )
         )
-        Canvas(modifier = Modifier.size(HERO_SIZE)) {
-            val centerOffset = Offset(size.width / 2, size.height / 2)
-            // Outer segmented telemetry ring with node dots.
-            val rOuter = size.minDimension / 2 - 6.dp.toPx()
-            val segments = if (connected) 14 else 10
-            val gapDeg = if (connected) 7f else 13f
-            val segDeg = 360f / segments - gapDeg
-            val strokeOuter = 4.dp.toPx()
-            for (i in 0 until segments) {
-                val start = orbit + i * (segDeg + gapDeg)
-                val color = if (connected) {
-                    if (i % 3 == 0) GhandGlass.CyanSoft else accent
-                } else {
-                    if (i % 4 == 0) GhandGlass.Gold.copy(alpha = 0.68f)
-                    else GhandGlass.Cyan.copy(alpha = 0.52f)
-                }
-                drawArc(
-                    color = color,
-                    startAngle = start,
-                    sweepAngle = segDeg,
-                    useCenter = false,
-                    topLeft = Offset(centerOffset.x - rOuter, centerOffset.y - rOuter),
-                    size = androidx.compose.ui.geometry.Size(rOuter * 2, rOuter * 2),
-                    style = Stroke(width = strokeOuter, cap = StrokeCap.Round)
-                )
-                val nodeRad = Math.toRadians((start + segDeg / 2).toDouble())
-                drawCircle(
-                    color = color.copy(alpha = 0.9f),
-                    radius = if (connected) 4.dp.toPx() else 2.5.dp.toPx(),
-                    center = Offset(
-                        (centerOffset.x + rOuter * kotlin.math.cos(nodeRad)).toFloat(),
-                        (centerOffset.y + rOuter * kotlin.math.sin(nodeRad)).toFloat()
-                    )
-                )
-            }
-            // Faint dashed ring between the two.
-            val rDash = size.minDimension / 2 - 26.dp.toPx()
+        Canvas(Modifier.size(246.dp)) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = size.minDimension / 2f - 4.dp.toPx()
             drawCircle(
-                color = accent.copy(alpha = 0.25f),
-                radius = rDash,
-                center = centerOffset,
-                style = Stroke(
-                    width = 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 8.dp.toPx()), -orbit * 0.6f)
-                )
+                color = Color.White.copy(alpha = 0.075f),
+                radius = radius,
+                center = center,
+                style = Stroke(width = 1.dp.toPx())
             )
-            // Three orbital ellipses and moving signal nodes, visible in both VPN states.
-            val orbitWidth = size.width * 0.88f
-            val orbitHeight = size.height * 0.34f
-            for (index in 0..2) {
-                val tilt = orbit * (if (connected) 0.42f else 0.18f) + index * 60f
-                rotate(degrees = tilt, pivot = centerOffset) {
-                    drawOval(
-                        color = if (connected && index == 1) GhandGlass.NeonGreen.copy(alpha = 0.34f)
-                        else if (connected) GhandGlass.Cyan.copy(alpha = 0.30f)
-                        else GhandGlass.Cyan.copy(alpha = 0.16f),
-                        topLeft = Offset(centerOffset.x - orbitWidth / 2, centerOffset.y - orbitHeight / 2),
-                        size = androidx.compose.ui.geometry.Size(orbitWidth, orbitHeight),
-                        style = Stroke(width = 1.4.dp.toPx())
-                    )
-                    val nodeAngle = Math.toRadians((orbit * (if (connected) 1.2f else 0.32f) + index * 113f).toDouble())
-                    drawCircle(
-                        color = if (connected && index == 1) GhandGlass.NeonGreen
-                        else if (connected) GhandGlass.CyanSoft else GhandGlass.Gold.copy(alpha = 0.7f),
-                        radius = if (connected) 4.dp.toPx() else 2.5.dp.toPx(),
-                        center = Offset(
-                            (centerOffset.x + orbitWidth / 2 * kotlin.math.cos(nodeAngle)).toFloat(),
-                            (centerOffset.y + orbitHeight / 2 * kotlin.math.sin(nodeAngle)).toFloat()
-                        )
-                    )
-                }
-            }
-            // Fine circuit particles around the core.
-            for (index in 0 until 18) {
-                val angle = Math.toRadians((orbit * 0.7f + index * 20f).toDouble())
-                val radius = size.minDimension * (0.39f + (index % 3) * 0.025f)
-                drawCircle(
-                    color = GhandGlass.CyanSoft.copy(alpha = if (connected) {
-                        if (index % 3 == 0) 0.65f else 0.22f
-                    } else if (index % 5 == 0) 0.30f else 0.08f),
-                    radius = if (connected && index % 3 == 0) 1.8.dp.toPx() else 1.dp.toPx(),
-                    center = Offset(
-                        (centerOffset.x + radius * kotlin.math.cos(angle)).toFloat(),
-                        (centerOffset.y + radius * kotlin.math.sin(angle)).toFloat()
-                    )
-                )
-            }
-            // The thick inner glow ring.
-            val rInner = size.minDimension / 2 - 40.dp.toPx()
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color.Transparent, accent.copy(alpha = 0.25f), accent),
-                    center = centerOffset,
-                    radius = rInner
+            drawArc(
+                brush = Brush.sweepGradient(
+                    listOf(Color.Transparent, accent.copy(alpha = 0.10f), accent.copy(alpha = 0.82f), Color.White.copy(alpha = 0.72f), Color.Transparent)
                 ),
-                radius = rInner,
-                center = centerOffset,
-                style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
+                startAngle = rotation,
+                sweepAngle = 76f,
+                useCenter = false,
+                topLeft = Offset(center.x - radius, center.y - radius),
+                size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
+                style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
             )
-            if (busy) {
-                drawArc(
-                    color = GhandGlass.Gold,
-                    startAngle = orbit * 4f,
-                    sweepAngle = 90f,
-                    useCenter = false,
-                    topLeft = Offset(centerOffset.x - rInner, centerOffset.y - rInner),
-                    size = androidx.compose.ui.geometry.Size(rInner * 2, rInner * 2),
-                    style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
+            val inner = radius - 13.dp.toPx()
+            drawCircle(
+                color = Color.White.copy(alpha = 0.055f),
+                radius = inner,
+                center = center,
+                style = Stroke(width = 1.dp.toPx())
+            )
         }
-        // Floating telemetry labels stay upright outside the rotating emblem.
-        Box(Modifier.size(HERO_SIZE), contentAlignment = Alignment.Center) {
-            Row(
-                modifier = Modifier.align(Alignment.TopCenter)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color(0xFF0C1B2D).copy(alpha = 0.78f))
-                    .border(1.dp, accent.copy(alpha = 0.38f), RoundedCornerShape(999.dp))
-                    .padding(horizontal = 11.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.size(5.dp).clip(CircleShape).background(accent))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = when { busy -> "ESTABLISHING LINK"; connected -> "SECURE TUNNEL"; else -> "SYSTEM STANDBY" },
-                    color = GhandGlass.TextBright,
-                    fontSize = 8.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.25.sp
+
+        Box(
+            Modifier.size(204.dp)
+                .graphicsLayer {
+                    shadowElevation = if (pressed) 10.dp.toPx() else 26.dp.toPx()
+                    shape = CircleShape
+                    clip = false
+                }
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0xFF344A62), Color(0xFF1B2B40), Color(0xFF0C1726))
+                    ),
+                    CircleShape
                 )
-            }
-            Row(
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color(0xFF0C1B2D).copy(alpha = 0.76f))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(999.dp))
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (connected) "ENCRYPTED • ONLINE" else if (busy) "NEGOTIATING" else "TAP TO CONNECT",
-                    color = accent.copy(alpha = 0.96f),
-                    fontSize = 8.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.05.sp
+                .border(1.dp, Color.White.copy(alpha = 0.26f), CircleShape)
+                .padding(7.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0xFF243B53), Color(0xFF14253A), Color(0xFF0A1422))
+                    ),
+                    CircleShape
                 )
-            }
-        }
-        // The emblem remains upright; only the fine optical rings orbit around it.
-        Box(Modifier.size(196.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(196.dp)) {
+                .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
                 val center = Offset(size.width / 2f, size.height / 2f)
-                val radius = size.minDimension / 2f - 3.dp.toPx()
-                rotate(orbit, center) {
-                    drawArc(
-                        brush = Brush.sweepGradient(
-                            listOf(Color.Transparent, GhandGlass.CyanSoft, Color.White, accent, GhandGlass.Gold, Color.Transparent)
-                        ),
-                        startAngle = 12f,
-                        sweepAngle = 286f,
-                        useCenter = false,
-                        topLeft = Offset(center.x - radius, center.y - radius),
-                        size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
-                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                    drawArc(
-                        color = Color.White.copy(alpha = 0.48f),
-                        startAngle = 195f,
-                        sweepAngle = 42f,
-                        useCenter = false,
-                        topLeft = Offset(center.x - radius + 7.dp.toPx(), center.y - radius + 7.dp.toPx()),
-                        size = androidx.compose.ui.geometry.Size((radius - 7.dp.toPx()) * 2f, (radius - 7.dp.toPx()) * 2f),
-                        style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                }
+                val radius = size.minDimension / 2f - 5.dp.toPx()
+                drawArc(
+                    color = Color.White.copy(alpha = 0.18f),
+                    startAngle = 205f,
+                    sweepAngle = 82f,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius, center.y - radius),
+                    size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
+                    style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+                )
+                drawArc(
+                    color = accent.copy(alpha = if (connected) 0.64f else 0.32f),
+                    startAngle = 28f,
+                    sweepAngle = if (busy) 110f else 42f,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius, center.y - radius),
+                    size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
+                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                )
             }
-            // The connection control is built as a luminous glass instrument, not a flat icon.
-            Box(
-                modifier = Modifier.size(180.dp)
-                    .graphicsLayer {
-                        shadowElevation = if (pressed) 12.dp.toPx() else 30.dp.toPx()
-                        shape = CircleShape
-                        clip = false
-                    }
-                    .background(
-                        Brush.sweepGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.96f),
-                                GhandGlass.CyanSoft.copy(alpha = 0.92f),
-                                accent.copy(alpha = 0.94f),
-                                GhandGlass.Gold.copy(alpha = 0.82f),
-                                Color.White.copy(alpha = 0.72f),
-                                GhandGlass.CyanSoft.copy(alpha = 0.92f)
-                            )
-                        ), CircleShape
-                    )
-                    .padding(2.dp)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(Color(0xFF345A78).copy(alpha = 0.98f),
-                                Color(0xFF172A43).copy(alpha = 0.99f),
-                                Color(0xFF091522))
-                        ), CircleShape
-                    )
-                    .border(1.dp, Color.White.copy(alpha = 0.42f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    Modifier.size(170.dp)
-                        .background(
-                            Brush.radialGradient(
-                                listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.10f), Color.Transparent)
-                            ), CircleShape
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_emblem),
-                        contentDescription = stringResource(R.string.acc_start),
-                        modifier = Modifier.size(150.dp)
-                    )
-                    // Moving glass reflections and tiny instrument marks add depth without
-                    // rotating or distorting the brand emblem itself.
-                    Canvas(Modifier.size(170.dp)) {
-                        val c = Offset(size.width / 2f, size.height / 2f)
-                        val r = size.minDimension / 2f - 5.dp.toPx()
-                        rotate(-orbit * 1.35f, c) {
-                            drawArc(
-                                brush = Brush.sweepGradient(
-                                    listOf(Color.Transparent, Color.White.copy(alpha = 0.82f),
-                                        GhandGlass.CyanSoft.copy(alpha = 0.65f), Color.Transparent)
-                                ),
-                                startAngle = 205f,
-                                sweepAngle = 92f,
-                                useCenter = false,
-                                topLeft = Offset(c.x - r, c.y - r),
-                                size = androidx.compose.ui.geometry.Size(r * 2f, r * 2f),
-                                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                            )
-                            for (i in 0..5) {
-                                val angle = Math.toRadians((i * 60.0) - 90.0)
-                                drawCircle(
-                                    color = if (connected) GhandGlass.NeonGreen.copy(alpha = 0.9f)
-                                    else Color.White.copy(alpha = 0.72f),
-                                    radius = if (i % 2 == 0) 2.dp.toPx() else 1.dp.toPx(),
-                                    center = Offset(
-                                        (c.x + r * kotlin.math.cos(angle)).toFloat(),
-                                        (c.y + r * kotlin.math.sin(angle)).toFloat()
-                                    )
-                                )
-                            }
-                        }
-                        // A narrow specular streak glides over the upper glass surface.
-                        drawArc(
-                            color = Color.White.copy(alpha = if (pressed) 0.62f else 0.30f),
-                            startAngle = 218f + orbit * 0.18f,
-                            sweepAngle = 38f,
-                            useCenter = false,
-                            topLeft = Offset(c.x - r * 0.82f, c.y - r * 0.82f),
-                            size = androidx.compose.ui.geometry.Size(r * 1.64f, r * 1.64f),
-                            style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
-                        )
-                    }
-                }
+            Image(
+                painter = painterResource(R.drawable.ic_emblem),
+                contentDescription = stringResource(R.string.acc_start),
+                modifier = Modifier.size(160.dp)
+            )
+        }
+
+        Box(
+            Modifier.align(Alignment.BottomCenter)
+                .clip(RoundedCornerShape(999.dp))
+                .background(Color(0xFF172638).copy(alpha = 0.94f))
+                .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(999.dp))
+                .padding(horizontal = 13.dp, vertical = 6.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(6.dp).background(accent, CircleShape))
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    text = when {
+                        busy -> "CONNECTING"
+                        connected -> "PROTECTED"
+                        else -> "TAP TO CONNECT"
+                    },
+                    color = Color(0xFFEAF2FA),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.1.sp
+                )
             }
         }
     }
