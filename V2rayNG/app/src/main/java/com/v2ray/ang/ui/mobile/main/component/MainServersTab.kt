@@ -117,7 +117,7 @@ internal fun MainServersTab(
         TextField(
             value = query,
             onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(22.dp)),
             singleLine = true,
             placeholder = { Text(stringResource(R.string.server_sheet_search), color = GhandGlass.TextDim) },
             leadingIcon = { Text("⌕", color = GhandGlass.Cyan, fontSize = 23.sp) },
@@ -188,8 +188,18 @@ internal fun MainServersTab(
 
 @Composable
 private fun ServerAction(label: String, color: Color, onClick: () -> Unit) {
-    Box(Modifier.background(color.copy(alpha = .16f), RoundedCornerShape(999.dp))
-        .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp)) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.13f), color.copy(alpha = 0.10f), color.copy(alpha = 0.06f))
+                )
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(999.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp)
+    ) {
         Text(label, color = color, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
     }
 }
