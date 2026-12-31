@@ -126,7 +126,20 @@ fun MainHomeTab(
         Spacer(Modifier.height(12.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xFF26394D).copy(alpha = 0.58f),
+                            Color(0xFF172638).copy(alpha = 0.38f),
+                            Color(0xFF101B29).copy(alpha = 0.52f)
+                        )
+                    )
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
+                .padding(horizontal = 13.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
