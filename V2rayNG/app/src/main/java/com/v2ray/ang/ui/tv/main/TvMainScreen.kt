@@ -39,6 +39,9 @@ import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainStatus
 import com.v2ray.ang.ui.mobile.main.component.MainDestination
+import com.v2ray.ang.ui.mobile.main.component.HeroState
+import com.v2ray.ang.ui.mobile.main.component.HomeTelemetry
+import com.v2ray.ang.ui.mobile.main.component.MainHomeTab
 import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 import com.v2ray.ang.ui.tv.compose.rememberDpadFocusTargets
 import com.v2ray.ang.ui.tv.compose.rememberLazyDpadFocus
@@ -263,15 +266,27 @@ internal fun TvMainScreen(
                         }
                     }
                     when (selectedTvTab) {
-                        0 -> TvHomeDashboard(
-                            isRunning = uiState.isRunning,
-                            status = mainViewModel.formatStatus(uiState.status).replace('\\n', ' '),
-                            serverName = uiState.groups.firstOrNull { it.id == uiState.selectedGroupId }?.remarks.orEmpty(),
-                            download = com.v2ray.ang.ui.mobile.main.component.speedText(liveSpeed.downBytesPerSecond),
-                            upload = com.v2ray.ang.ui.mobile.main.component.speedText(liveSpeed.upBytesPerSecond),
-                            onToggle = { onAction(MainAction.ToggleService) },
-                            onServers = { selectedTvTab = 1 },
-                            onPing = { onAction(MainAction.TestAllServers) }
+                        0 -> MainHomeTab(
+                            heroState = HeroState(
+                                connected = uiState.isRunning,
+                                busy = uiState.status is MainStatus.Connecting,
+                                title = if (uiState.isRunning) "VPN CONNECTED" else if (uiState.status is MainStatus.Connecting) "CONNECTING" else "VPN DISCONNECTED",
+                                subtitle = mainViewModel.formatStatus(uiState.status).replace('\\n', ' ')
+                            ),
+                            selectedServerName = selectedGroup?.remarks.orEmpty(),
+                            selectedServerType = "",
+                            selectedServerDelay = 0L,
+                            quotaText = null,
+                            daysLeftText = null,
+                            quotaProgress = null,
+                            onChangeServer = { selectedTvTab = 1 },
+                            onConnectToggle = { onAction(MainAction.ToggleService) },
+                            onTestSpeed = { selectedTvTab = 2 },
+                            telemetry = HomeTelemetry(
+                                downloadBytesPerSecond = liveSpeed.downBytesPerSecond,
+                                uploadBytesPerSecond = liveSpeed.upBytesPerSecond
+                            ),
+                            modifier = Modifier.padding(horizontal = 36.dp)
                         )
                         1 -> if (selectedGroup != null) {
                             Column(Modifier.fillMaxSize()) {

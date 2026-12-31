@@ -3,6 +3,8 @@ package com.v2ray.ang.ui.tv.scanner
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.graphics.Bitmap
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContract
@@ -21,7 +23,6 @@ import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.net.Inet4Address
 import java.net.InetAddress
-import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
@@ -101,7 +102,7 @@ class TvScannerActivity : BaseComponentActivity() {
         val contentLength = request.lineSequence().firstOrNull { it.startsWith("Content-Length:", true) }
             ?.substringAfter(':')?.trim()?.toIntOrNull()?.coerceIn(0, 200_000) ?: 0
         if (method == "GET" && path.substringBefore('?') == "/") {
-            val token = path.substringAfter("token=", "")
+            val token = path.substringAfter("?", "").split("&").firstOrNull { it.startsWith("token=") }?.substringAfter("=") ?: ""
             if (token != sessionToken) {
                 respond(client, 403, "Invalid or expired pairing code.")
                 return
@@ -116,7 +117,7 @@ class TvScannerActivity : BaseComponentActivity() {
                 offset += count
             }
             val config = String(body, 0, offset, StandardCharsets.UTF_8).trim()
-            if (config.isBlank() || config.length > 200_000) {
+            if (offset != contentLength || config.isBlank() || config.length > 200_000) {
                 respond(client, 400, "Please enter a valid configuration.")
             } else {
                 respond(client, 200, "Configuration sent. You can return to your TV.")
@@ -156,20 +157,22 @@ class TvScannerActivity : BaseComponentActivity() {
     """.trimIndent()
 
     private fun findLocalIpv4(): String? {
-        val interfaces = NetworkInterface.getNetworkInterfaces() ?: return null
-        val addresses = mutableListOf<Pair<Int, String>>()
-        while (interfaces.hasMoreElements()) {
-            val network = interfaces.nextElement()
-            val enumeration = network.inetAddresses
-            while (enumeration.hasMoreElements()) {
-                val ip = enumeration.nextElement()
-                if (ip is Inet4Address && !ip.isLoopbackAddress && ip.isSiteLocalAddress) {
-                    val priority = if (network.name.startsWith("wlan", true)) 0 else 1
-                    addresses += priority to ip.hostAddress.orEmpty()
-                }
+        val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val candidates = connectivity.allNetworks.mapNotNull { network ->
+            val caps = connectivity.getNetworkCapabilities(network) ?: return@mapNotNull null
+            if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return@mapNotNull null
+            val priority = when {
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> 0
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> 1
+                else -> 2
             }
-        }
-        return addresses.minByOrNull { it.first }?.second
+            val props = connectivity.getLinkProperties(network) ?: return@mapNotNull null
+            props.linkAddresses.mapNotNull { link ->
+                val ip = link.address
+                if (ip is Inet4Address && !ip.isLoopbackAddress && ip.isSiteLocalAddress) priority to ip.hostAddress else null
+            }
+        }.flatten()
+        return candidates.minByOrNull { it.first }?.second
     }
 
     override fun onDestroy() {
