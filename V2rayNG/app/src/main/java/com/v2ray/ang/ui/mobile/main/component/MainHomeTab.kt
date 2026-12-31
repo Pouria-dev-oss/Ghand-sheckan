@@ -98,6 +98,7 @@ fun MainHomeTab(
     selectedServerDelay: Long,
     quotaText: String?,
     daysLeftText: String?,
+    quotaProgress: Float?,
     onChangeServer: () -> Unit,
     onConnectToggle: () -> Unit,
     onTestSpeed: () -> Unit,
@@ -130,6 +131,7 @@ fun MainHomeTab(
             ping = selectedServerDelay,
             quotaText = quotaText,
             daysLeftText = daysLeftText,
+            quotaProgress = quotaProgress,
             onChangeServer = onChangeServer
         )
 
@@ -244,6 +246,7 @@ internal fun ServerSelectorCard(
     ping: Long,
     quotaText: String?,
     daysLeftText: String?,
+    quotaProgress: Float?,
     onChangeServer: () -> Unit
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -276,25 +279,78 @@ internal fun ServerSelectorCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    val plan = listOfNotNull(quotaText, daysLeftText)
-                    if (plan.isNotEmpty()) {
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = plan.joinToString(" • "),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = GhandGlass.Gold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                    }
                     Spacer(Modifier.width(6.dp))
                     Icon(
                         painter = painterResource(R.drawable.ic_expand_more_24dp),
                         contentDescription = stringResource(R.string.home_change_server),
                         tint = GhandGlass.TextDim
                     )
+                }
+                if (quotaText != null || daysLeftText != null) {
+                    Spacer(Modifier.height(13.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "حجم باقی‌مانده",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = GhandGlass.TextDim,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = quotaText ?: "—",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = GhandGlass.Gold,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                            if (quotaProgress != null) {
+                                Spacer(Modifier.height(6.dp))
+                                Box(
+                                    Modifier.fillMaxWidth().height(6.dp)
+                                        .clip(RoundedCornerShape(99.dp))
+                                        .background(Color.White.copy(alpha = 0.09f))
+                                ) {
+                                    Box(
+                                        Modifier.fillMaxWidth(quotaProgress.coerceIn(0f, 1f))
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(99.dp))
+                                            .background(
+                                                Brush.horizontalGradient(
+                                                    listOf(GhandGlass.Cyan, GhandGlass.NeonGreen, GhandGlass.Gold)
+                                                )
+                                            )
+                                    )
+                                }
+                            }
+                        }
+                        if (daysLeftText != null) {
+                            Spacer(Modifier.width(14.dp))
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                modifier = Modifier.width(92.dp)
+                            ) {
+                                Text(
+                                    text = "زمان باقی‌مانده",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = GhandGlass.TextDim
+                                )
+                                Text(
+                                    text = daysLeftText,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = GhandGlass.CyanSoft,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
