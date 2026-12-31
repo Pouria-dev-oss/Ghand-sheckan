@@ -3,16 +3,21 @@ package com.v2ray.ang.ui.tv.scanner
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.graphics.Bitmap
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import androidx.core.content.ContextCompat
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
@@ -45,15 +50,31 @@ class TvScannerActivity : BaseComponentActivity() {
     private var server: ServerSocket? = null
     private var sessionToken = ""
 
+    private val localNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startPairingServer()
+        else status = "Allow local network access so your phone can send a configuration to this TV."
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED
+        ) {
+            status = "Allow local network access to enable phone pairing."
+            localNetworkPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        } else {
+            startPairingServer()
+        }
+    }
+
+    private fun startPairingServer() {
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) { runPairingServer() }
             } catch (_: kotlinx.coroutines.CancellationException) {
                 throw kotlinx.coroutines.CancellationException()
             } catch (e: Exception) {
-                status = "Could not start phone connection. Check that the TV is connected to Wi-Fi."
+                status = "Could not start phone connection. Check that the TV is connected to Wi-Fi and local network access is allowed."
             }
         }
     }
