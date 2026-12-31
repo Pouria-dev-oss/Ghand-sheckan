@@ -110,12 +110,32 @@ fun MainSettingsTab(
 
         sections.forEach { section ->
             Spacer(Modifier.height(24.dp))
-            Text(section.title, color = GhandGlass.CyanSoft, letterSpacing = 1.7.sp,
-                fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(99.dp))
+                        .background(Brush.verticalGradient(listOf(GhandGlass.CyanSoft, GhandGlass.NeonGreen)))
+                )
+                Text(
+                    section.title, color = GhandGlass.CyanSoft, letterSpacing = 1.7.sp,
+                    fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(start = 9.dp)
+                )
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.width(38.dp).height(1.dp)
+                    .background(Brush.horizontalGradient(listOf(GhandGlass.Cyan.copy(alpha = 0.42f), Color.Transparent))))
+            }
             Column(
-                Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(20.dp), alpha = 0.62f)
-                    .padding(horizontal = 12.dp, vertical = 5.dp)
+                Modifier.fillMaxWidth()
+                    .glassPanel(RoundedCornerShape(22.dp), alpha = 0.68f)
+                    .border(1.dp, Brush.linearGradient(listOf(
+                        Color.White.copy(alpha = 0.18f),
+                        GhandGlass.Cyan.copy(alpha = 0.12f),
+                        Color.Transparent
+                    )), RoundedCornerShape(22.dp))
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 section.destinations.forEachIndexed { index, destination ->
                     Row(
@@ -124,8 +144,14 @@ fun MainSettingsTab(
                             .clickable { onNavigate(destination) }
                             .padding(horizontal = 7.dp, vertical = 13.dp)
                     ) {
-                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
-                            .background(GhandGlass.Cyan.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
+                            .background(Brush.linearGradient(listOf(
+                                GhandGlass.Cyan.copy(alpha = 0.20f),
+                                GhandGlass.Cyan.copy(alpha = 0.06f),
+                                GhandGlass.PanelLight.copy(alpha = 0.38f)
+                            )))
+                            .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.20f), RoundedCornerShape(14.dp)),
+                            contentAlignment = Alignment.Center) {
                             Icon(painterResource(destination.iconRes), null, tint = GhandGlass.CyanSoft,
                                 modifier = Modifier.size(21.dp))
                         }
