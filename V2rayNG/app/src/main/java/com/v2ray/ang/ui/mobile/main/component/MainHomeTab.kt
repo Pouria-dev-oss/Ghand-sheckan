@@ -83,7 +83,7 @@ data class HomeTelemetry(
     val testing: Boolean = false,
 )
 
-private val HERO_SIZE = 280.dp
+private val HERO_SIZE = 304.dp
 
 /**
  * Ghand Sheckan home, the reference design: the server card, the orbital connect core with the
@@ -600,8 +600,8 @@ private fun HeroCore(
         // Layered animated glass reactor around the primary connect action.
         Box(
             modifier = Modifier
-                .size(164.dp)
-                .graphicsLayer { rotationZ = orbit * 0.10f }
+                .size(188.dp)
+                .graphicsLayer { rotationZ = orbit }
                 .background(
                     Brush.sweepGradient(
                         listOf(
@@ -625,7 +625,7 @@ private fun HeroCore(
             contentAlignment = Alignment.Center
         ) {
             Box(
-                Modifier.size(146.dp)
+                Modifier.size(166.dp)
                     .background(
                         Brush.radialGradient(listOf(accent.copy(alpha = 0.24f), Color.Transparent)),
                         CircleShape
@@ -636,7 +636,7 @@ private fun HeroCore(
                 Image(
                     painter = painterResource(R.drawable.ic_emblem),
                     contentDescription = stringResource(R.string.acc_start),
-                    modifier = Modifier.size(132.dp)
+                    modifier = Modifier.size(150.dp)
                 )
             }
         }
