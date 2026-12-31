@@ -3,6 +3,10 @@ package com.v2ray.ang.ui.tv.main
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.Composable
@@ -64,6 +68,17 @@ class TvMainActivity : MainActivity() {
                     onSurfaceVariant = GhandGlass.TextDim
                 )
             ) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            GhandGlass.CanvasTop,
+                            GhandGlass.CanvasMid,
+                            GhandGlass.CanvasBottom
+                        )
+                    )
+                )
+            ) {
             TvMainScreen(mainViewModel, { action ->
                 val type = when (action) {
                     MainAction.ImportQRcode -> return@TvMainScreen qrScanner.launch(Unit)
@@ -91,6 +106,7 @@ class TvMainActivity : MainActivity() {
                     else -> return@TvMainScreen onNavigate(destination)
                 }
                 settingsActivityLauncher.launch(Intent(this, activityClass))
+            }
             }
             }
         }
