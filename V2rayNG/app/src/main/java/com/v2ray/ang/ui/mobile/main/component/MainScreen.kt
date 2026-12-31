@@ -490,19 +490,18 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                         .offset(x = indicatorX)
                         .width(itemWidth)
                         .height(56.dp)
+                        .shadow(12.dp, RoundedCornerShape(999.dp), clip = false, ambientColor = GhandGlass.Cyan.copy(alpha = 0.24f), spotColor = GhandGlass.Cyan.copy(alpha = 0.18f))
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    Color.White.copy(alpha = 0.28f),
-                                    Color(0xFFBDE6FF).copy(alpha = 0.16f),
-                                    GhandGlass.Cyan.copy(alpha = 0.12f),
-                                    Color(0xFF234461).copy(alpha = 0.24f)
+                                    Color.White.copy(alpha = 0.34f),
+                                    Color(0xFFBDE6FF).copy(alpha = 0.19f),
+                                    GhandGlass.Cyan.copy(alpha = 0.14f),
+                                    Color(0xFF234461).copy(alpha = 0.30f)
                                 )
-                            ),
-                            RoundedCornerShape(999.dp)
+                            ), RoundedCornerShape(999.dp)
                         )
-                        .border(1.dp, Color.White.copy(alpha = 0.38f), RoundedCornerShape(999.dp))
-                        .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.26f), RoundedCornerShape(999.dp))
+                        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.62f), GhandGlass.Cyan.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f))), RoundedCornerShape(999.dp))
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
                     tabs.forEach { (tab, iconRes, labelRes) ->
