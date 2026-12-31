@@ -212,25 +212,40 @@ private fun TestSpeedPill(text: String, onClick: () -> Unit, modifier: Modifier 
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(Brush.horizontalGradient(listOf(GhandGlass.Gold, GhandGlass.GoldDeep)))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color(0xFFEEF8FF).copy(alpha = 0.94f),
+                        Color(0xFFC9E5F8).copy(alpha = 0.90f),
+                        Color(0xFF8FB9D8).copy(alpha = 0.88f)
+                    )
+                )
+            )
             .clickable(onClick = onClick)
-            .border(1.dp, GhandGlass.Gold.copy(alpha = 0.65f), RoundedCornerShape(999.dp))
-            .padding(horizontal = 22.dp, vertical = 13.dp)
+            .border(1.dp, Color.White.copy(alpha = 0.78f), RoundedCornerShape(999.dp))
+            .padding(horizontal = 19.dp, vertical = 11.dp)
     ) {
         Box(
-            Modifier.size(26.dp).clip(CircleShape)
-                .background(Color.White.copy(alpha = glow)),
+            Modifier.size(28.dp).clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color.White.copy(alpha = 0.96f), GhandGlass.Gold.copy(alpha = 0.82f),
+                            GhandGlass.GoldDeep.copy(alpha = 0.92f))
+                    )
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.72f), CircleShape),
             contentAlignment = Alignment.Center
-        ) { Text("⚡", fontSize = 15.sp) }
-        Spacer(Modifier.width(9.dp))
+        ) { Text("⚡", fontSize = 15.sp, color = Color(0xFF10243A)) }
+        Spacer(Modifier.width(10.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.ExtraBold,
-            color = Color(0xFF062033)
+            letterSpacing = 0.7.sp,
+            color = Color(0xFF10243A)
         )
         Spacer(Modifier.width(8.dp))
-        Text("›", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF062033))
+        Text("›", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF10243A))
     }
 }
 
