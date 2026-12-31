@@ -29,7 +29,6 @@ object NotificationManager {
     private const val NOTIFICATION_PENDING_INTENT_CONTENT = 0
     private const val NOTIFICATION_PENDING_INTENT_STOP_V2RAY = 1
     private const val NOTIFICATION_PENDING_INTENT_RESTART_V2RAY = 2
-    private const val NOTIFICATION_ICON_THRESHOLD = 3000
     private const val QUERY_INTERVAL_MS = 3000L
 
     private var lastQueryTime = 0L
@@ -38,6 +37,15 @@ object NotificationManager {
     private var mNotificationManager: NotificationManager? = null
     private var statusLine: String? = null
     private var lastContentText: String? = null
+    private var connectionIconRes: Int = R.drawable.ic_stat_direct
+
+    /** Updates the persistent status-bar glyph without traffic sampling overwriting it. */
+    fun setConnectionState(iconRes: Int) {
+        connectionIconRes = iconRes
+        val builder = mBuilder ?: return
+        builder.setSmallIcon(connectionIconRes)
+        getNotificationManager()?.notify(NOTIFICATION_ID, builder.build())
+    }
 
     /**
      * Shows a line above the traffic text while the running profile cannot carry traffic yet;
@@ -83,6 +91,7 @@ object NotificationManager {
     fun showNotification(currentConfig: ProfileItem?) {
         val service = getService() ?: return
 
+        connectionIconRes = R.drawable.ic_stat_name
         // Reset last query time to avoid querying stats too soon after showing the notification
         lastQueryTime = System.currentTimeMillis()
         lastContentText = null
@@ -105,7 +114,7 @@ object NotificationManager {
         val channelId = createNotificationChannel()
 
         mBuilder = NotificationCompat.Builder(service, channelId)
-            .setSmallIcon(R.drawable.ic_stat_name)
+            .setSmallIcon(connectionIconRes)
             // Ghand Sheckan: the emblem, the crystal cube and the golden G, on the expanded notification;
             // an Icon loaded by the system, so no bitmap is decoded on the service's main thread.
             .setLargeIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(service, R.drawable.ic_emblem).toIcon())
@@ -158,6 +167,7 @@ object NotificationManager {
         mBuilder = null
         statusLine = null
         lastContentText = null
+        connectionIconRes = R.drawable.ic_stat_direct
         mNotificationManager = null
     }
 
@@ -201,13 +211,8 @@ object NotificationManager {
     private fun updateNotification(contentText: String?, proxyTraffic: Long, directTraffic: Long) {
         // Taken once: the speed job runs on its own thread, and a stop clears the builder meanwhile.
         val builder = mBuilder ?: return
-        if (proxyTraffic < NOTIFICATION_ICON_THRESHOLD && directTraffic < NOTIFICATION_ICON_THRESHOLD) {
-            builder.setSmallIcon(R.drawable.ic_stat_name)
-        } else if (proxyTraffic > directTraffic) {
-            builder.setSmallIcon(R.drawable.ic_stat_proxy)
-        } else {
-            builder.setSmallIcon(R.drawable.ic_stat_direct)
-        }
+        // The small status-bar glyph communicates connection state, not traffic direction.
+        builder.setSmallIcon(connectionIconRes)
         lastContentText = contentText
         val content = composeContentText()
         builder.setStyle(NotificationCompat.BigTextStyle().bigText(content))

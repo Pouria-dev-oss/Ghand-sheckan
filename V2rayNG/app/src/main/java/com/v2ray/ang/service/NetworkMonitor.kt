@@ -35,6 +35,7 @@ class NetworkMonitor(
     private val claimHandover: (NetworkMonitor) -> Boolean,
     private val onHandover: (NetworkMonitor) -> Unit,
     private val describe: () -> String,
+    private val onInternetAvailabilityChanged: (Boolean) -> Unit = {},
 ) {
     private companion object {
         const val HANDOVER_DEBOUNCE_MS = 1000L
@@ -74,18 +75,27 @@ class NetworkMonitor(
         override fun onAvailable(network: Network) {
             val previous = synchronized(lock) { upstream.also { upstream = network } }
             onUnderlyingNetworksChanged(arrayOf(network))
-            if (previous != null && previous != network) {
-                scheduleHandover(network)
-            }
+            onInternetAvailabilityChanged(false)
+            if (previous != null && previous != network) scheduleHandover(network)
         }
 
         override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
-            // it's a good idea to refresh capabilities
+            val isCurrent = synchronized(lock) { upstream == network }
+            if (!isCurrent) return
             onUnderlyingNetworksChanged(arrayOf(network))
+            val validated = networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            onInternetAvailabilityChanged(validated)
         }
 
         override fun onLost(network: Network) {
-            onUnderlyingNetworksChanged(null)
+            val wasCurrent = synchronized(lock) {
+                if (upstream == network) { upstream = null; true } else false
+            }
+            if (wasCurrent) {
+                onUnderlyingNetworksChanged(null)
+                onInternetAvailabilityChanged(false)
+            }
         }
     }
 

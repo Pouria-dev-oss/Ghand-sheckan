@@ -399,6 +399,7 @@ object CoreServiceManager {
         } else if (!isReload) {
             MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_START_SUCCESS, "")
         }
+        if (aether == null) NotificationManager.setConnectionState(R.drawable.ic_stat_proxy)
         NotificationManager.startSpeedNotification()
         LogUtil.i(AppConfig.TAG, "StartCore-Manager: Core started successfully")
     }
@@ -413,6 +414,7 @@ object CoreServiceManager {
         val connecting = service.getString(R.string.aether_core_connecting)
         MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_RUNNING, "")
         MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_CONNECTING, connecting)
+        NotificationManager.setConnectionState(R.drawable.ic_stat_name)
         NotificationManager.setStatusLine(connecting)
         aetherWarmUpJob = aetherScope.launch {
             var listening = false
@@ -455,6 +457,7 @@ object CoreServiceManager {
                 "StartCore-Manager: Aether core exited while running, stopping ${service.javaClass.simpleName}, guid=$guid"
             )
             MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_START_FAILURE, AetherCoreManager.stoppedMessage(service))
+            NotificationManager.setConnectionState(R.drawable.ic_stat_direct)
             control.stopService()
         }
     }
@@ -527,6 +530,15 @@ object CoreServiceManager {
             claimHandover = { monitor -> claimReload(askedBy = monitor) },
             onHandover = { monitor -> reloadCore(askedBy = monitor) },
             describe = { "$runMode, guid=${MmkvManager.getSelectServer()}" },
+            onInternetAvailabilityChanged = { available ->
+                NotificationManager.setConnectionState(
+                    when {
+                        !available -> R.drawable.ic_stat_name_black
+                        isRunning() -> R.drawable.ic_stat_proxy
+                        else -> R.drawable.ic_stat_name
+                    }
+                )
+            },
         ).also { it.register() }
     }
 

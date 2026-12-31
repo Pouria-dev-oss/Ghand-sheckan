@@ -157,7 +157,7 @@ internal fun MainServersTab(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
-                            .background(Brush.verticalGradient(if (row.selected) listOf(Color(0xFF536E88).copy(alpha = 0.54f), Color(0xFF213B56).copy(alpha = 0.78f), Color(0xFF14253A)) else listOf(Color(0xFF344A62).copy(alpha = 0.42f), Color(0xFF1C2C40).copy(alpha = 0.72f), Color(0xFF121E2E)))
+                            .background(Brush.verticalGradient(if (row.selected) listOf(Color(0xFF536E88).copy(alpha = 0.54f), Color(0xFF213B56).copy(alpha = 0.78f), Color(0xFF14253A)) else listOf(Color(0xFF344A62).copy(alpha = 0.42f), Color(0xFF1C2C40).copy(alpha = 0.72f), Color(0xFF121E2E))))
                             .border(
                                 width = if (row.selected) 1.4.dp else 0.9.dp,
                                 brush = Brush.linearGradient(

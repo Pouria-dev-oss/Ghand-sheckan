@@ -113,6 +113,7 @@ fun MainScreen(
         mutableStateOf<ServerDeleteTarget?>(null)
     }
     var showDonate by rememberSaveable { mutableStateOf(false) }
+    var showImportMenu by remember { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableIntStateOf(TAB_HOME) }
     var showDelAllConfirm by remember { mutableStateOf(false) }
     var showDelDuplicateConfirm by remember { mutableStateOf(false) }
@@ -360,6 +361,17 @@ fun MainScreen(
                 ) {
                     GlassIconButton(R.drawable.ic_menu_24dp, stringResource(R.string.acc_open_menu)) {
                         scope.launch { drawerState.open() }
+                    }
+                    Box {
+                        GlassIconButton(R.drawable.ic_add_24dp, stringResource(R.string.menu_item_add_config)) {
+                            showImportMenu = true
+                        }
+                        DropdownMenu(expanded = showImportMenu, onDismissRequest = { showImportMenu = false }) {
+                            ImportMenuContent { action ->
+                                showImportMenu = false
+                                onAction(action)
+                            }
+                        }
                     }
                     GlassIconButton(R.drawable.ic_settings_24dp, stringResource(R.string.title_settings)) {
                         onNavigate(MainDestination.Settings)
