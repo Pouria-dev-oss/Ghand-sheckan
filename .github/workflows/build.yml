@@ -209,13 +209,15 @@ jobs:
         # The JVM unit tests are the only automated check of the Kotlin logic; a failure stops the
         # build before anything is assembled or signed.
         ./gradlew :app:testPlaystoreDebugUnitTest -PNDK_VERSION="$NDK_VERSION"
+        VERSION="${{ inputs.release_tag }}"
+        if [ -z "$VERSION" ]; then VERSION="13.8"; fi
+        COMMON_ARGS=(-PNDK_VERSION="$NDK_VERSION" -PABI_FILTERS=arm64-v8a -PUNIVERSAL_APK=true -PghandSheckanVersion="$VERSION")
         if [ "$HAS_KEYSTORE" = "true" ]; then
-          # Android TV only: arm64-v8a.
-          ./gradlew :app:assembleTvRelease -PNDK_VERSION="$NDK_VERSION" -PABI_FILTERS=arm64-v8a -PghandSheckanVersion="${{ inputs.release_tag }}" -Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }}
+          SIGN_ARGS=(-Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }})
+          ./gradlew :app:assemblePlaystoreRelease :app:assembleTvRelease "${COMMON_ARGS[@]}" "${SIGN_ARGS[@]}"
         else
-          # Android TV only; debug signing is provided by AGP.
           echo "::warning::Release keystore secrets are not configured; producing installable debug-signed APKs."
-          ./gradlew :app:assembleTvDebug -PNDK_VERSION="$NDK_VERSION" -PABI_FILTERS=arm64-v8a -PghandSheckanVersion="${{ inputs.release_tag }}"
+          ./gradlew :app:assemblePlaystoreDebug :app:assembleTvDebug "${COMMON_ARGS[@]}"
         fi
     
     - name: Check the native libraries in the APKs
@@ -239,23 +241,30 @@ jobs:
         done
         exit $status
 
-    - name: Package Android TV ARM64 APK
+    - name: Package Android ARM64 and Universal APKs
       run: |
-        mkdir -p dist
-        if [ "$HAS_KEYSTORE" = "true" ]; then
-          BUILD_TYPE=release
-        else
-          BUILD_TYPE=debug
-        fi
-        cp V2rayNG/app/build/outputs/apk/tv/$BUILD_TYPE/*arm64-v8a.apk dist/
-        test "$(find dist -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1
+        mkdir -p dist/mobile dist/tv
+        if [ "$HAS_KEYSTORE" = "true" ]; then BUILD_TYPE=release; else BUILD_TYPE=debug; fi
+        cp V2rayNG/app/build/outputs/apk/playstore/$BUILD_TYPE/*arm64-v8a.apk dist/mobile/
+        cp V2rayNG/app/build/outputs/apk/playstore/$BUILD_TYPE/*universal.apk dist/mobile/
+        cp V2rayNG/app/build/outputs/apk/tv/$BUILD_TYPE/*arm64-v8a.apk dist/tv/
+        cp V2rayNG/app/build/outputs/apk/tv/$BUILD_TYPE/*universal.apk dist/tv/
+        test "$(find dist/mobile -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 2
+        test "$(find dist/tv -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 2
 
-    - name: Upload main Android APKs
+    - name: Upload mobile APKs
       uses: actions/upload-artifact@v7
       if: ${{ success() }}
       with:
-        name: Ghand-Sheckan-TV-ARM64
-        path: dist/*.apk
+        name: Ghand-Sheckan-Mobile-ARM64-Universal
+        path: dist/mobile/*.apk
+
+    - name: Upload TV APKs
+      uses: actions/upload-artifact@v7
+      if: ${{ success() }}
+      with:
+        name: Ghand-Sheckan-TV-ARM64-Universal
+        path: dist/tv/*.apk
 
   sign-and-release:
     needs: build
@@ -272,10 +281,11 @@ jobs:
         with:
           path: release
 
-      - name: Extract ARM64 APKs
+      - name: Extract Android APKs
         run: |
           mkdir -p release-files
-          cp release/Ghand-Sheckan-TV-ARM64/*.apk release-files/
+          cp release/Ghand-Sheckan-Mobile-ARM64-Universal/*.apk release-files/
+          cp release/Ghand-Sheckan-TV-ARM64-Universal/*.apk release-files/
 
       - name: Sign APK files
         if: env.GPG_PRIVATE_KEY != ''
