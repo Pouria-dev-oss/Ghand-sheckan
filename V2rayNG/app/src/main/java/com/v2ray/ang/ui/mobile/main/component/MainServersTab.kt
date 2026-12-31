@@ -57,6 +57,13 @@ internal fun MainServersTab(
         }
         Spacer(Modifier.height(14.dp))
 
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            ServerMetricChip("TOTAL", rows.size.toString(), GhandGlass.Cyan, Modifier.weight(1f))
+            ServerMetricChip("ONLINE", rows.count { it.delayMillis > 0L }.toString(), GhandGlass.NeonGreen, Modifier.weight(1f))
+            ServerMetricChip("FAILED", rows.count { it.delayMillis < 0L }.toString(), Color(0xFFFF8292), Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(12.dp))
+
         if (selected != null) {
             Column(Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
@@ -139,9 +146,17 @@ internal fun MainServersTab(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
-                            .glassPanel(RoundedCornerShape(18.dp), alpha = if (row.selected) 0.88f else 0.58f)
+                            .glassPanel(RoundedCornerShape(20.dp), alpha = if (row.selected) 0.94f else 0.62f)
+                            .border(
+                                width = if (row.selected) 1.2.dp else 0.7.dp,
+                                brush = Brush.linearGradient(
+                                    if (row.selected) listOf(GhandGlass.NeonGreen.copy(alpha = 0.78f), GhandGlass.Cyan.copy(alpha = 0.30f))
+                                    else listOf(Color.White.copy(alpha = 0.12f), GhandGlass.Cyan.copy(alpha = 0.10f))
+                                ),
+                                shape = RoundedCornerShape(20.dp)
+                            )
                             .clickable { onSelectServer(row.guid) }
-                            .padding(horizontal = 13.dp, vertical = 12.dp)
+                            .padding(horizontal = 13.dp, vertical = 13.dp)
                     ) {
                         CountryFlag(serverName = row.name, modifier = Modifier.padding(end = 9.dp))
                         Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
@@ -159,12 +174,7 @@ internal fun MainServersTab(
                             Text(row.type.uppercase(), color = GhandGlass.TextDim,
                                 style = MaterialTheme.typography.labelSmall)
                         }
-                        if (row.delayMillis != 0L) {
-                            Text(if (row.delayMillis < 0) "FAIL" else "${row.delayMillis} ms",
-                                color = if (row.delayMillis in 1L..299L) GhandGlass.NeonGreen else GhandGlass.Gold,
-                                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(end = 7.dp))
-                        }
+                        ServerLatencyBadge(row.delayMillis, Modifier.padding(end = 5.dp))
                         IconButton(onClick = { onEditServer(row.guid) }, modifier = Modifier.size(34.dp)) {
                             Icon(painterResource(R.drawable.ic_edit_24dp), null,
                                 tint = GhandGlass.TextDim, modifier = Modifier.size(17.dp))
@@ -181,5 +191,58 @@ private fun ServerAction(label: String, color: Color, onClick: () -> Unit) {
     Box(Modifier.background(color.copy(alpha = .16f), RoundedCornerShape(999.dp))
         .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp)) {
         Text(label, color = color, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+
+@Composable
+private fun ServerMetricChip(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(15.dp))
+            .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.13f), GhandGlass.Panel.copy(alpha = 0.34f))))
+            .border(1.dp, accent.copy(alpha = 0.24f), RoundedCornerShape(15.dp))
+            .padding(horizontal = 11.dp, vertical = 10.dp)
+    ) {
+        Text(label, color = GhandGlass.TextDim, fontSize = 9.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(3.dp))
+        Text(value, color = accent, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun ServerLatencyBadge(delayMillis: Long, modifier: Modifier = Modifier) {
+    val accent = when {
+        delayMillis < 0L -> Color(0xFFFF8292)
+        delayMillis == 0L -> GhandGlass.TextDim
+        delayMillis < 120L -> GhandGlass.NeonGreen
+        delayMillis < 260L -> GhandGlass.Cyan
+        else -> GhandGlass.Gold
+    }
+    Column(
+        modifier.clip(RoundedCornerShape(11.dp))
+            .background(accent.copy(alpha = 0.11f))
+            .border(1.dp, accent.copy(alpha = 0.24f), RoundedCornerShape(11.dp))
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            when {
+                delayMillis < 0L -> "FAIL"
+                delayMillis == 0L -> "—"
+                else -> "${delayMillis}ms"
+            },
+            color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1
+        )
+        Spacer(Modifier.height(3.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
+            repeat(4) { index ->
+                val lit = delayMillis > 0L && delayMillis < (420L - index * 90L)
+                Box(
+                    Modifier.width(3.dp).height((4 + index * 2).dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(if (lit) accent else accent.copy(alpha = 0.18f))
+                )
+            }
+        }
     }
 }
