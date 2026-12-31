@@ -32,7 +32,7 @@ import com.v2ray.ang.ui.mobile.compose.AppDivider
 import com.v2ray.ang.ui.mobile.main.component.GhandGlass
 
 @Composable
-internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
+internal fun MainTvStatusBar(displayText: String, testDisplayText: String, isRunning: Boolean) {
     val statusDescription = listOf(displayText, testDisplayText)
         .filter { it.isNotBlank() }
         .joinToString(". ")
@@ -47,7 +47,7 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
                 .clip(RoundedCornerShape(20.dp))
                 .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.19f), Color.White.copy(alpha = 0.06f))), RoundedCornerShape(20.dp))
                 .height(62.dp)
-                .background(Brush.verticalGradient(listOf(Color(0xFF26384D), Color(0xFF18283B), Color(0xFF101A29))), RoundedCornerShape(20.dp)),
+                .background(Brush.verticalGradient(if (isRunning) listOf(Color(0xFF124C49), Color(0xFF123C43), Color(0xFF102B38)) else listOf(Color(0xFF1B4F78), Color(0xFF153C62), Color(0xFF102D50))), RoundedCornerShape(20.dp)),
             color = Color.Transparent,
             tonalElevation = 0.dp
         ) {
@@ -60,7 +60,7 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
             ) {
                 Box(
                     Modifier.size(9.dp).clip(CircleShape)
-                        .background(GhandGlass.NeonGreen)
+                        .background(if (isRunning) Color(0xFF69F0AE) else Color(0xFFB8C8D8))
                 )
                 Column(
                     modifier = Modifier.weight(1f).padding(start = 13.dp),
