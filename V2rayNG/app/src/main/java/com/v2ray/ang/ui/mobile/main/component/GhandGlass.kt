@@ -14,15 +14,15 @@ import androidx.compose.ui.unit.dp
  * hairline rims, and the neon accents the emblem carries — cyan circuits, emerald health, gold bolt.
  */
 object GhandGlass {
-    val CanvasTop = Color(0xFF0B1829)
-    val CanvasMid = Color(0xFF0F2238)
-    val CanvasBottom = Color(0xFF111026)
+    val CanvasTop = Color(0xFF07111F)
+    val CanvasMid = Color(0xFF101D32)
+    val CanvasBottom = Color(0xFF17172B)
 
-    val Panel = Color(0xFF1C2438)
-    val PanelLight = Color(0xFF263048)
-    val PanelAlpha = 0.80f
-    val PanelLightAlpha = 0.68f
-    val Hairline = Color(0xFF9BC3EB).copy(alpha = 0.16f)
+    val Panel = Color(0xFF26364B)
+    val PanelLight = Color(0xFF344A62)
+    val PanelAlpha = 0.54f
+    val PanelLightAlpha = 0.42f
+    val Hairline = Color.White.copy(alpha = 0.18f)
 
     val NeonGreen = Color(0xFF22D37A)
     val Emerald = Color(0xFF10B981)
@@ -34,8 +34,8 @@ object GhandGlass {
     val TextBright = Color(0xFFE8F1FB)
     val TextDim = Color(0xFF9FB2C8)
 
-    val RadiusCard = 18.dp
-    val RadiusPanel = 20.dp
+    val RadiusCard = 26.dp
+    val RadiusPanel = 28.dp
 
     /** The screen canvas: midnight navy fading into indigo, never flat black. */
     fun canvas(): Brush = Brush.verticalGradient(listOf(CanvasTop, CanvasMid, CanvasBottom))
@@ -51,16 +51,20 @@ object GhandGlass {
  * translucency itself; a real backdrop blur is an API 31+ effect the panels do not depend on.
  */
 fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Modifier = this
-    .shadow(elevation = 18.dp, shape = shape, clip = false)
-    // A brighter, highly translucent material with layered specular reflections, rather than
-    // the opaque dark card treatment. The real backdrop remains visible through the surface.
+    .shadow(
+        elevation = 22.dp,
+        shape = shape,
+        clip = false,
+        ambientColor = Color(0xFF8ACBFF).copy(alpha = 0.10f),
+        spotColor = Color.Black.copy(alpha = 0.28f)
+    )
     .background(
         Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = alpha * 0.34f),
-                Color(0xFFDCEEFF).copy(alpha = alpha * 0.20f),
-                Color(0xFF7FB9E8).copy(alpha = alpha * 0.23f),
-                Color(0xFF172B43).copy(alpha = alpha * 0.43f)
+                Color.White.copy(alpha = alpha * 0.42f),
+                Color(0xFFB9D9F4).copy(alpha = alpha * 0.20f),
+                Color(0xFF527A9E).copy(alpha = alpha * 0.15f),
+                Color(0xFF14263B).copy(alpha = alpha * 0.54f)
             )
         ),
         shape
@@ -69,18 +73,18 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
         1.dp,
         Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = 0.78f),
-                Color(0xFFDDF2FF).copy(alpha = 0.34f),
-                GhandGlass.Cyan.copy(alpha = 0.24f),
-                Color.White.copy(alpha = 0.10f)
+                Color.White.copy(alpha = 0.66f),
+                Color(0xFFD8EEFF).copy(alpha = 0.24f),
+                GhandGlass.Cyan.copy(alpha = 0.18f),
+                Color.White.copy(alpha = 0.08f)
             )
         ),
         shape
     )
     .border(
-        0.6.dp,
+        0.7.dp,
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.28f), Color.Transparent, Color.Black.copy(alpha = 0.10f))
+            listOf(Color.White.copy(alpha = 0.22f), Color.Transparent, Color.Black.copy(alpha = 0.14f))
         ),
         shape
     )
