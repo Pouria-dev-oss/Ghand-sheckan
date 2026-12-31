@@ -210,11 +210,12 @@ jobs:
         # build before anything is assembled or signed.
         ./gradlew :app:testPlaystoreDebugUnitTest -PNDK_VERSION="$NDK_VERSION"
         if [ "$HAS_KEYSTORE" = "true" ]; then
-          # Build only the main Play Store flavor and Android TV flavor; F-Droid is not distributed.
+          # Signed release APKs for the main app and Android TV.
           ./gradlew :app:assemblePlaystoreRelease :app:assembleTvRelease -PNDK_VERSION="$NDK_VERSION" -PABI_FILTERS=arm64-v8a -PghandSheckanVersion="${{ inputs.release_tag }}" -Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }}
         else
-          echo "::error::Release keystore secrets are missing. Configure APP_KEYSTORE_BASE64, APP_KEYSTORE_PASSWORD, APP_KEYSTORE_ALIAS and APP_KEY_PASSWORD to build the main signed release APKs."
-          exit 1
+          # A missing private keystore must not block a test build. Debug signing is provided by AGP.
+          echo "::warning::Release keystore secrets are not configured; producing installable debug-signed APKs."
+          ./gradlew :app:assemblePlaystoreDebug :app:assembleTvDebug -PNDK_VERSION="$NDK_VERSION" -PABI_FILTERS=arm64-v8a -PghandSheckanVersion="${{ inputs.release_tag }}"
         fi
     
     - name: Check the native libraries in the APKs
@@ -241,8 +242,13 @@ jobs:
     - name: Package ARM64 phone and TV APKs
       run: |
         mkdir -p dist
-        cp V2rayNG/app/build/outputs/apk/playstore/release/*arm64-v8a.apk dist/
-        cp V2rayNG/app/build/outputs/apk/tv/release/*arm64-v8a.apk dist/
+        if [ "$HAS_KEYSTORE" = "true" ]; then
+          BUILD_TYPE=release
+        else
+          BUILD_TYPE=debug
+        fi
+        cp V2rayNG/app/build/outputs/apk/playstore/$BUILD_TYPE/*arm64-v8a.apk dist/
+        cp V2rayNG/app/build/outputs/apk/tv/$BUILD_TYPE/*arm64-v8a.apk dist/
         test "$(find dist -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 2
         (cd dist && zip -9 ../Ghand-Sheckan-ARM64.zip *.apk)
 
