@@ -2,7 +2,6 @@ package com.v2ray.ang.ui.tv.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,7 +61,7 @@ internal fun TvGroupTabBar(
         state = listState,
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF101A29).copy(alpha = 0.96f))
+            .background(Color(0xFF111A28).copy(alpha = 0.94f))
             .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(0.dp)),
         contentPadding = PaddingValues(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically

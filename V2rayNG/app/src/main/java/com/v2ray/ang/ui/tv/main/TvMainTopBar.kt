@@ -149,7 +149,10 @@ internal fun TvMainTopBar(
     else listOf(focusRequesters.start, searchInputFocus, searchClearFocus)
     Column {
         TopAppBar(
-            modifier = Modifier.padding(horizontal = 48.dp, vertical = 12.dp)\n                .clip(RoundedCornerShape(26.dp))\n                .background(Brush.verticalGradient(listOf(Color(0xFF26384B), Color(0xFF172638), Color(0xFF111C2B))))\n                .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(26.dp)),
+            modifier = Modifier.padding(horizontal = 48.dp, vertical = 12.dp)
+                .clip(RoundedCornerShape(26.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFF202D3E), Color(0xFF172334), Color(0xFF111A28))))
+                .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(26.dp)),
             title = {
                 if (showSearch) {
                     val editor = rememberTvTextFieldState(searchInputFocus)

@@ -93,11 +93,7 @@ fun MainSpeedTab(
         Spacer(Modifier.height(16.dp))
         Column(
             Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(28.dp), alpha = 0.36f)
-                .border(1.dp, Brush.linearGradient(listOf(
-                    GhandGlass.Cyan.copy(alpha = 0.24f),
-                    Color.White.copy(alpha = 0.08f),
-                    GhandGlass.NeonGreen.copy(alpha = 0.12f)
-                )), RoundedCornerShape(30.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(30.dp))
                 .padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -250,8 +246,8 @@ private fun LiveRateTile(
 ) {
     Column(
         modifier.clip(RoundedCornerShape(18.dp))
-            .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.16f), GhandGlass.Panel.copy(alpha = 0.32f))))
-            .border(1.dp, accent.copy(alpha = 0.32f), RoundedCornerShape(18.dp))
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), GhandGlass.Panel.copy(alpha = 0.30f))))
+            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(18.dp))
             .padding(horizontal = 10.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -285,7 +281,7 @@ private fun NetworkRadarBadge(active: Boolean, modifier: Modifier = Modifier) {
                 GhandGlass.Cyan.copy(alpha = 0.08f),
                 Color.Transparent
             )))
-            .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.42f), CircleShape),
+            .border(1.dp, Color.White.copy(alpha = 0.13f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Canvas(Modifier.fillMaxSize().padding(5.dp)) {

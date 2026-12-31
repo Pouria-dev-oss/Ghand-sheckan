@@ -1,9 +1,5 @@
 package com.v2ray.ang.ui.mobile.main.component
 
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,13 +47,6 @@ fun MainSettingsTab(
         SettingsSection("APP PREFERENCES", listOf(MainDestination.Settings)),
         SettingsSection("TOOLS & SUPPORT", drawerItems.drop(primaryDrawerItems.size))
     )
-    val infinite = rememberInfiniteTransition(label = "settingsGlow")
-    val glow by infinite.animateFloat(
-        initialValue = 0.18f,
-        targetValue = 0.38f,
-        animationSpec = infiniteRepeatable(tween(2400), androidx.compose.animation.core.RepeatMode.Reverse),
-        label = "settingsGlowAlpha"
-    )
 
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -74,7 +63,7 @@ fun MainSettingsTab(
             }
             Box(
                 Modifier.size(58.dp).clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(GhandGlass.Cyan.copy(alpha = glow), Color.Transparent)))
+                    .background(Brush.radialGradient(listOf(GhandGlass.Cyan.copy(alpha = 0.14f), Color.Transparent)))
                     .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.3f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -86,16 +75,7 @@ fun MainSettingsTab(
 
         Box(
             Modifier.fillMaxWidth()
-                .glassPanel(RoundedCornerShape(26.dp), alpha = 0.72f)
-                .border(
-                    1.dp,
-                    Brush.linearGradient(listOf(
-                        Color.White.copy(alpha = 0.42f),
-                        GhandGlass.Cyan.copy(alpha = 0.26f),
-                        GhandGlass.NeonGreen.copy(alpha = 0.16f)
-                    )),
-                    RoundedCornerShape(26.dp)
-                )
+                .glassPanel(RoundedCornerShape(26.dp), alpha = 0.48f)
                 .clip(RoundedCornerShape(26.dp))
                 .clickable(onClick = onUpdateSubscriptions)
                 .padding(18.dp)
@@ -139,12 +119,7 @@ fun MainSettingsTab(
             }
             Column(
                 Modifier.fillMaxWidth()
-                    .glassPanel(RoundedCornerShape(26.dp), alpha = 0.58f)
-                    .border(1.dp, Brush.linearGradient(listOf(
-                        Color.White.copy(alpha = 0.18f),
-                        GhandGlass.Cyan.copy(alpha = 0.12f),
-                        Color.Transparent
-                    )), RoundedCornerShape(26.dp))
+                    .glassPanel(RoundedCornerShape(26.dp), alpha = 0.42f)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 section.destinations.forEachIndexed { index, destination ->
@@ -155,12 +130,11 @@ fun MainSettingsTab(
                             .padding(horizontal = 7.dp, vertical = 13.dp)
                     ) {
                         Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
-                            .background(Brush.linearGradient(listOf(
-                                GhandGlass.Cyan.copy(alpha = 0.20f),
-                                GhandGlass.Cyan.copy(alpha = 0.06f),
-                                GhandGlass.PanelLight.copy(alpha = 0.38f)
+                            .background(Brush.verticalGradient(listOf(
+                                Color.White.copy(alpha = 0.10f),
+                                GhandGlass.PanelLight.copy(alpha = 0.22f)
                             )))
-                            .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.20f), RoundedCornerShape(14.dp)),
+                            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp)),
                             contentAlignment = Alignment.Center) {
                             Icon(painterResource(destination.iconRes), null, tint = GhandGlass.CyanSoft,
                                 modifier = Modifier.size(21.dp))

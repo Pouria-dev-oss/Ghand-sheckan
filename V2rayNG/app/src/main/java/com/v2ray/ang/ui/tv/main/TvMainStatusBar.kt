@@ -44,8 +44,9 @@ internal fun MainTvStatusBar(displayText: String, testDisplayText: String) {
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(horizontal = 24.dp, vertical = 7.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .border(1.dp, GhandGlass.Cyan.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
-                .height(58.dp)\n                .background(Brush.verticalGradient(listOf(Color(0xFF26384B), Color(0xFF142437), Color(0xFF101A29))), RoundedCornerShape(22.dp)),
+                .border(1.dp, Color.White.copy(alpha = 0.11f), RoundedCornerShape(18.dp))
+                .height(58.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF202D3E), Color(0xFF172334), Color(0xFF111A28))), RoundedCornerShape(22.dp)),
             color = Color.Transparent,
             tonalElevation = 0.dp
         ) {
