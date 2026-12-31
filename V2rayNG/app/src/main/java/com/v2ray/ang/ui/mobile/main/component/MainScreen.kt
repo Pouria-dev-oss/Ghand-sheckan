@@ -468,97 +468,96 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
     ) {
-        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
-            BoxWithConstraints(
+        Column(
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding()
+        ) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp)
-                    .shadow(20.dp, RoundedCornerShape(999.dp), clip = false)
+                    .padding(horizontal = 18.dp, vertical = 7.dp)
+                    .shadow(
+                        elevation = 24.dp,
+                        shape = RoundedCornerShape(30.dp),
+                        ambientColor = GhandGlass.Cyan.copy(alpha = 0.08f),
+                        spotColor = Color.Black.copy(alpha = 0.38f)
+                    )
                     .background(
                         Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.24f),
-                                Color(0xFFDCEEFF).copy(alpha = 0.13f),
-                                Color(0xFF8CB8D8).copy(alpha = 0.13f),
-                                Color(0xFF172B43).copy(alpha = 0.36f)
-                            )
+                            listOf(Color(0xFF29394C).copy(alpha = 0.96f), Color(0xFF172638).copy(alpha = 0.98f), Color(0xFF101A29))
                         ),
-                        RoundedCornerShape(999.dp)
+                        RoundedCornerShape(30.dp)
                     )
-                    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.46f), GhandGlass.Cyan.copy(alpha = 0.20f), Color.White.copy(alpha = 0.10f))), RoundedCornerShape(999.dp))
-                    .border(1.dp, GhandGlass.CanvasTop.copy(alpha = 0.58f), RoundedCornerShape(999.dp))
-                     .padding(5.dp)
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.055f))),
+                        RoundedCornerShape(30.dp)
+                    )
+                    .padding(horizontal = 7.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                val itemWidth = maxWidth / tabs.size
-                val indicatorX by animateDpAsState(targetValue = itemWidth * selectedTab, animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f), label = "dockSlide")
-                Box(
-                    modifier = Modifier
-                        .offset(x = indicatorX)
-                        .width(itemWidth)
-                         .height(58.dp)
-                        .shadow(16.dp, RoundedCornerShape(999.dp), clip = false, ambientColor = Color.White.copy(alpha = 0.18f), spotColor = GhandGlass.Cyan.copy(alpha = 0.20f))
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = 0.44f),
-                                    Color(0xFFD8EEFF).copy(alpha = 0.25f),
-                                    GhandGlass.Cyan.copy(alpha = 0.16f),
-                                    Color(0xFF234461).copy(alpha = 0.24f)
-                                )
-                            ), RoundedCornerShape(999.dp)
-                        )
-                        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.62f), GhandGlass.Cyan.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f))), RoundedCornerShape(999.dp))
-                )
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    tabs.forEach { (tab, iconRes, labelRes) ->
-                        val active = tab == selectedTab
-                        val iconScale by animateFloatAsState(
-                            targetValue = if (active) 1.16f else 1f,
-                            animationSpec = spring(dampingRatio = 0.58f, stiffness = 520f),
-                            label = "dockIconScale"
-                        )
-                        val tint by animateColorAsState(
-                            targetValue = if (active) GhandGlass.TextBright else GhandGlass.TextDim,
-                            label = "dockTint"
-                        )
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { onSelectTab(tab) }
-                                 .padding(vertical = 9.dp)
+                tabs.forEach { (tab, iconRes, labelRes) ->
+                    val active = tab == selectedTab
+                    val tint by animateColorAsState(
+                        targetValue = if (active) Color(0xFFF4FAFF) else GhandGlass.TextDim.copy(alpha = 0.82f),
+                        animationSpec = tween(220),
+                        label = "dockTint"
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (active) 1.08f else 0.96f,
+                        animationSpec = spring(dampingRatio = 0.68f, stiffness = 520f),
+                        label = "dockIconScale"
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(23.dp))
+                            .background(
+                                if (active) Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.19f), GhandGlass.Cyan.copy(alpha = 0.12f), Color.White.copy(alpha = 0.045f))
+                                ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                            )
+                            .border(
+                                1.dp,
+                                if (active) Color.White.copy(alpha = 0.15f) else Color.Transparent,
+                                RoundedCornerShape(23.dp)
+                            )
+                            .clickable { onSelectTab(tab) }
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier.size(30.dp),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 painter = painterResource(iconRes),
                                 contentDescription = null,
                                 tint = tint,
-                                modifier = Modifier.size(22.dp).graphicsLayer {
+                                modifier = Modifier.size(21.dp).graphicsLayer {
                                     scaleX = iconScale
                                     scaleY = iconScale
                                 }
                             )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(labelRes),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                color = tint
-                            )
                         }
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = stringResource(labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            color = tint,
+                            maxLines = 1
+                        )
                     }
                 }
             }
-            // The iOS-style home indicator, a quiet bar under the dock.
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp, bottom = 6.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 5.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = 134.dp, height = 5.dp)
-                        .background(GhandGlass.TextBright.copy(alpha = 0.3f), RoundedCornerShape(999.dp))
+                        .size(width = 46.dp, height = 3.dp)
+                        .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(999.dp))
                 )
             }
         }

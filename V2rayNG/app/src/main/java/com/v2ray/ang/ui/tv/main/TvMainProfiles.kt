@@ -201,6 +201,19 @@ internal fun TvProfileRowLayout(
             .fillMaxWidth()
             .semantics { if (selectedDescription != null) stateDescription = selectedDescription }
             .then(decoration)
+            .clip(RoundedCornerShape(20.dp))
+            .background(
+                if (selected) Brush.verticalGradient(
+                    listOf(Color(0xFF30445B).copy(alpha = 0.92f), Color(0xFF1D3045).copy(alpha = 0.94f), Color(0xFF172638))
+                ) else Brush.verticalGradient(
+                    listOf(Color(0xFF1E2B3C).copy(alpha = 0.72f), Color(0xFF152234).copy(alpha = 0.76f))
+                )
+            )
+            .border(
+                1.dp,
+                if (selected) Color(0xFFB7D9F0).copy(alpha = 0.30f) else Color.White.copy(alpha = 0.075f),
+                RoundedCornerShape(20.dp)
+            )
             .drawBehind {
                 if (showSelectionMarker) {
                     val width = 3.dp.toPx()
