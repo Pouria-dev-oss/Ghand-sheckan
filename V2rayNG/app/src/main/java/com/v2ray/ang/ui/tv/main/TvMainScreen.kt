@@ -234,7 +234,7 @@ internal fun TvMainScreen(
                         MainStatus.Connected, MainStatus.Disconnected -> ""
                         else -> mainViewModel.formatStatus(uiState.status).replace('\n', ' ')
                     }
-                    MainTvStatusBar(connection, details)
+                    MainTvStatusBar(connection, details, uiState.isRunning)
                 }
             ) { innerPadding ->
                 if (selectedGroup != null) {
