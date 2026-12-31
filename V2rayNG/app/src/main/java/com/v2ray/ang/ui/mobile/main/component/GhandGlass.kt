@@ -14,26 +14,26 @@ import androidx.compose.ui.unit.dp
  * hairline rims, and the neon accents the emblem carries — cyan circuits, emerald health, gold bolt.
  */
 object GhandGlass {
-    val CanvasTop = Color(0xFF050A16)
-    val CanvasMid = Color(0xFF101A31)
-    val CanvasBottom = Color(0xFF1A2944)
+    val CanvasTop = Color(0xFF080D1A)
+    val CanvasMid = Color(0xFF111C32)
+    val CanvasBottom = Color(0xFF202C45)
 
-    // iOS-inspired optical glass: luminous cool surfaces over a deep, dimensional canvas.
-    val Panel = Color(0xFFBBDCF4)
-    val PanelLight = Color(0xFF789FC7)
-    val PanelAlpha = 0.22f
-    val PanelLightAlpha = 0.16f
-    val Hairline = Color.White.copy(alpha = 0.20f)
+    // Pearl-blue glass palette: restrained accents, soft highlights and deep contrast.
+    val Panel = Color(0xFFC9E5FA)
+    val PanelLight = Color(0xFF91B7D7)
+    val PanelAlpha = 0.19f
+    val PanelLightAlpha = 0.13f
+    val Hairline = Color.White.copy(alpha = 0.22f)
 
-    val NeonGreen = Color(0xFF5DD6A0)
-    val Emerald = Color(0xFF10B981)
-    val Cyan = Color(0xFF78BDEB)
-    val CyanSoft = Color(0xFF9AD8F5)
-    val Gold = Color(0xFFE5C47A)
-    val GoldDeep = Color(0xFFD99B26)
+    val NeonGreen = Color(0xFF7CE4B7)
+    val Emerald = Color(0xFF42CFA0)
+    val Cyan = Color(0xFF9CCDF1)
+    val CyanSoft = Color(0xFFC4E5FF)
+    val Gold = Color(0xFFE8D3A4)
+    val GoldDeep = Color(0xFFD6AE68)
 
-    val TextBright = Color(0xFFE8F1FB)
-    val TextDim = Color(0xFFA8B5C5)
+    val TextBright = Color(0xFFF4F8FF)
+    val TextDim = Color(0xFFB8C5D6)
 
     val RadiusCard = 24.dp
     val RadiusPanel = 26.dp
@@ -91,16 +91,16 @@ fun Modifier.glassPanel(shape: Shape, alpha: Float = GhandGlass.PanelAlpha): Mod
         elevation = 22.dp,
         shape = shape,
         clip = false,
-        ambientColor = Color(0xFF9BCBEE).copy(alpha = 0.055f),
-        spotColor = Color.Black.copy(alpha = 0.18f)
+        ambientColor = Color(0xFF9BCBEE).copy(alpha = 0.09f),
+        spotColor = Color.Black.copy(alpha = 0.22f)
     )
     .background(
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = alpha * 0.52f),
-                Color(0xFFC9E8FF).copy(alpha = alpha * 0.31f),
-                Color(0xFF719BC2).copy(alpha = alpha * 0.18f),
-                Color(0xFF101E35).copy(alpha = alpha * 0.42f)
+                Color.White.copy(alpha = alpha * 0.62f),
+                Color(0xFFD8EEFF).copy(alpha = alpha * 0.35f),
+                Color(0xFF82A9CC).copy(alpha = alpha * 0.20f),
+                Color(0xFF101E35).copy(alpha = alpha * 0.38f)
             )
         ),
         shape

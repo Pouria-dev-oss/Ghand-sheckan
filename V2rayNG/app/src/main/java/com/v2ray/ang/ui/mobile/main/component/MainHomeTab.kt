@@ -571,7 +571,7 @@ private fun HeroCore(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(if (connected) 24000 else 36000, easing = LinearEasing),
+            animation = tween(if (connected) 42000 else 56000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "glassConnectOrbit"
@@ -611,11 +611,12 @@ private fun HeroCore(
     ) {
         // A broad, soft bloom sits behind the hardware-like glass rings.
         Box(
-            Modifier.size(282.dp).background(
+            Modifier.size(286.dp).background(
                 Brush.radialGradient(
                     listOf(
-                        accent.copy(alpha = light),
-                        accent.copy(alpha = 0.075f),
+                        Color.White.copy(alpha = light * 0.78f),
+                        accent.copy(alpha = light * 0.62f),
+                        Color(0xFF7D9FC8).copy(alpha = 0.07f),
                         Color.Transparent
                     )
                 ),
@@ -664,63 +665,44 @@ private fun HeroCore(
                 )
             }
             if (connected || busy) {
-                val energyAlpha = if (connected) 0.78f else 0.42f
+                val energyAlpha = if (connected) 0.64f else 0.34f
                 val orbitRadius = radius - 18.dp.toPx()
-                // Three offset optical tracks create depth without rotating the emblem itself.
+                // A single slow, polished highlight replaces the busy sci-fi particle field.
                 rotate(rotation * 0.72f) {
                     drawArc(
                         brush = Brush.sweepGradient(
-                            listOf(Color.Transparent, accent.copy(alpha = 0.08f), accent.copy(alpha = energyAlpha), Color.White.copy(alpha = 0.86f), Color.Transparent)
+                            listOf(Color.Transparent, accent.copy(alpha = 0.06f), accent.copy(alpha = energyAlpha), Color.White.copy(alpha = 0.92f), Color.Transparent)
                         ),
                         startAngle = 8f,
-                        sweepAngle = 104f,
+                        sweepAngle = 112f,
                         useCenter = false,
                         topLeft = Offset(center.x - orbitRadius, center.y - orbitRadius),
                         size = androidx.compose.ui.geometry.Size(orbitRadius * 2f, orbitRadius * 2f),
-                        style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
+                        style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
-                rotate(-rotation * 0.48f) {
+                rotate(-rotation * 0.32f) {
                     drawArc(
-                        color = Color.White.copy(alpha = if (connected) 0.22f else 0.10f),
+                        color = Color.White.copy(alpha = if (connected) 0.24f else 0.12f),
                         startAngle = 154f,
-                        sweepAngle = 72f,
+                        sweepAngle = 64f,
                         useCenter = false,
-                        topLeft = Offset(center.x - orbitRadius + 9.dp.toPx(), center.y - orbitRadius + 9.dp.toPx()),
-                        size = androidx.compose.ui.geometry.Size((orbitRadius - 9.dp.toPx()) * 2f, (orbitRadius - 9.dp.toPx()) * 2f),
-                        style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                        topLeft = Offset(center.x - orbitRadius + 10.dp.toPx(), center.y - orbitRadius + 10.dp.toPx()),
+                        size = androidx.compose.ui.geometry.Size((orbitRadius - 10.dp.toPx()) * 2f, (orbitRadius - 10.dp.toPx()) * 2f),
+                        style = Stroke(width = 1.1.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
-                // A constellation of moving light particles follows the orbital paths.
-                val particleCount = if (connected) 28 else 12
-                for (i in 0 until particleCount) {
-                    val angle = Math.toRadians((rotation * (if (i % 2 == 0) 1.0 else -0.68) + i * (360.0 / particleCount)))
-                    val orbit = orbitRadius * (if (i % 3 == 0) 0.94f else 0.82f)
-                    val point = Offset(
-                        center.x + cos(angle).toFloat() * orbit,
-                        center.y + sin(angle).toFloat() * orbit
-                    )
-                    val particleSize = if (i % 5 == 0) 3.0f else 1.65f
-                    drawCircle(
-                        color = if (i % 5 == 0) Color.White.copy(alpha = energyAlpha) else accent.copy(alpha = energyAlpha * 0.72f),
-                        radius = particleSize.dp.toPx(),
-                        center = point
-                    )
-                    if (connected && i % 4 == 0) {
-                        drawLine(
-                            color = accent.copy(alpha = 0.20f),
-                            start = center,
-                            end = point,
-                            strokeWidth = 0.7.dp.toPx()
-                        )
-                    }
-                }
-                // A soft pulse halo and tiny radial glints make the connected state feel alive.
+                val glintAngle = Math.toRadians(rotation.toDouble())
+                val glint = Offset(
+                    center.x + kotlin.math.cos(glintAngle).toFloat() * orbitRadius,
+                    center.y + kotlin.math.sin(glintAngle).toFloat() * orbitRadius
+                )
+                drawCircle(Color.White.copy(alpha = energyAlpha), 2.2.dp.toPx(), glint)
                 drawCircle(
-                    color = accent.copy(alpha = if (connected) 0.11f else 0.045f),
+                    color = accent.copy(alpha = if (connected) 0.10f else 0.04f),
                     radius = radius * 0.70f,
                     center = center,
-                    style = Stroke(width = if (connected) 5.dp.toPx() else 2.dp.toPx())
+                    style = Stroke(width = if (connected) 4.dp.toPx() else 1.5.dp.toPx())
                 )
             }
             drawArc(
@@ -747,11 +729,11 @@ private fun HeroCore(
                 }
                 .background(
                     Brush.linearGradient(
-                        listOf(Color.White.copy(alpha = 0.52f), Color(0xFF9CD4FA).copy(alpha = 0.26f), Color(0xFF243F61).copy(alpha = 0.96f))
+                        listOf(Color.White.copy(alpha = 0.72f), Color(0xFFB8E1FF).copy(alpha = 0.34f), Color(0xFF52789E).copy(alpha = 0.96f))
                     ),
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.34f), CircleShape)
+                .border(1.2.dp, Color.White.copy(alpha = 0.58f), CircleShape)
                 .padding(2.dp)
                 .background(
                     Brush.radialGradient(

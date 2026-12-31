@@ -291,8 +291,9 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                Box(Modifier.align(Alignment.TopEnd).offset(x = 112.dp, y = (-92).dp).size(300.dp).background(Brush.radialGradient(listOf(GhandGlass.Cyan.copy(alpha = 0.13f), GhandGlass.Cyan.copy(alpha = 0.035f), Color.Transparent)), CircleShape))
-                Box(Modifier.align(Alignment.BottomStart).offset(x = (-124).dp, y = 110.dp).size(320.dp).background(Brush.radialGradient(listOf(GhandGlass.NeonGreen.copy(alpha = 0.075f), Color.Transparent)), CircleShape))
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 116.dp, y = (-104).dp).size(350.dp).background(Brush.radialGradient(listOf(Color(0xFF9FCDF6).copy(alpha = 0.18f), Color(0xFF8A9BEB).copy(alpha = 0.075f), Color.Transparent)), CircleShape))
+                Box(Modifier.align(Alignment.CenterStart).offset(x = (-176).dp, y = (-12).dp).size(290.dp).background(Brush.radialGradient(listOf(Color(0xFF7CAEE0).copy(alpha = 0.10f), Color.Transparent)), CircleShape))
+                Box(Modifier.align(Alignment.BottomStart).offset(x = (-124).dp, y = 110.dp).size(340.dp).background(Brush.radialGradient(listOf(Color(0xFF7ACCB7).copy(alpha = 0.09f), Color(0xFF7289D7).copy(alpha = 0.035f), Color.Transparent)), CircleShape))
                 Box(Modifier.fillMaxSize().padding(top = 58.dp)) {
                 Crossfade(targetState = selectedTab, animationSpec = tween(280), label = "mainTabTransition") { activeTab ->
                 when (activeTab) {
@@ -479,10 +480,10 @@ private fun GhandDock(selectedTab: Int, onSelectTab: (Int) -> Unit) {
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.27f),
-                                Color(0xFFB8DFFF).copy(alpha = 0.16f),
-                                Color(0xFF365777).copy(alpha = 0.62f),
-                                Color(0xFF0B1729).copy(alpha = 0.78f)
+                                Color.White.copy(alpha = 0.34f),
+                                Color(0xFFD8EEFF).copy(alpha = 0.20f),
+                                Color(0xFF456A8E).copy(alpha = 0.56f),
+                                Color(0xFF101D32).copy(alpha = 0.74f)
                             )
                         )
                     )

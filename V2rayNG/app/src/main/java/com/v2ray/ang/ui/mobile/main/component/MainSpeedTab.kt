@@ -80,9 +80,9 @@ fun MainSpeedTab(
             modifier = Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
                 .background(Brush.linearGradient(listOf(
-                    Color.White.copy(alpha = 0.075f),
-                    GhandGlass.Panel.copy(alpha = 0.34f),
-                    Color(0xFF0D1928).copy(alpha = 0.42f)
+                    Color.White.copy(alpha = 0.16f),
+                    GhandGlass.Panel.copy(alpha = 0.30f),
+                    Color(0xFF0D1928).copy(alpha = 0.40f)
                 )))
                 .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
                 .padding(horizontal = 16.dp, vertical = 14.dp)
