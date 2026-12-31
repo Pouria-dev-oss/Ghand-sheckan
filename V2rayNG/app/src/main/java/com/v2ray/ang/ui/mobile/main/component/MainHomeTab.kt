@@ -719,11 +719,11 @@ private fun HeroCore(
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            Color(0xFFFFFFFF).copy(alpha = 0.96f),
-                            Color(0xFFDDF2FF).copy(alpha = 0.88f),
-                            Color(0xFF91BDE0).copy(alpha = 0.92f),
-                            Color(0xFFEAF7FF).copy(alpha = 0.94f),
-                            Color(0xFF547B9F).copy(alpha = 0.98f)
+                            Color(0xFFFFFFFF).copy(alpha = 0.99f),
+                            Color(0xFFF0FAFF).copy(alpha = 0.96f),
+                            Color(0xFFB9D9F0).copy(alpha = 0.94f),
+                            Color(0xFFE5F5FF).copy(alpha = 0.98f),
+                            Color(0xFF7FA8C8).copy(alpha = 0.96f)
                         )
                     ),
                     CircleShape
@@ -732,7 +732,7 @@ private fun HeroCore(
                 .padding(2.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFFB8D9F0), Color(0xFF547C9E), Color(0xFF102A46))
+                        listOf(Color(0xFFEAF7FF), Color(0xFF9FC4E1), Color(0xFF426B8D))
                     ),
                     CircleShape
                 )
@@ -740,7 +740,7 @@ private fun HeroCore(
                 .padding(8.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(0xFF91B7D5), Color(0xFF315777), Color(0xFF0B2038))
+                        listOf(Color(0xFFD9EEFC), Color(0xFF85ADD0), Color(0xFF315777))
                     ),
                     CircleShape
                 )
@@ -771,6 +771,24 @@ private fun HeroCore(
                     style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
+            // A secondary low-contrast reflection adds depth without obscuring the emblem.
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 16.dp)
+                    .fillMaxWidth(0.52f)
+                    .height(18.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Transparent,
+                                Color.White.copy(alpha = 0.12f),
+                                Color.White.copy(alpha = 0.24f)
+                            )
+                        )
+                    )
+            )
             // A broad curved lens reflection gives the centre a glass optic rather than a neon badge.
             Box(
                 Modifier
@@ -802,13 +820,13 @@ private fun HeroCore(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color(0xFFEAF7FF).copy(alpha = 0.92f),
-                            Color(0xFFB8D7EF).copy(alpha = 0.88f),
-                            Color(0xFF42627F).copy(alpha = 0.96f)
+                            Color(0xFFFFFFFF).copy(alpha = 0.98f),
+                            Color(0xFFE1F2FF).copy(alpha = 0.96f),
+                            Color(0xFF9DBFDB).copy(alpha = 0.94f)
                         )
                     )
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(999.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.88f), RoundedCornerShape(999.dp))
                 .padding(horizontal = 16.dp, vertical = 7.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -824,7 +842,7 @@ private fun HeroCore(
                         connected -> "PROTECTED"
                         else -> "TAP TO CONNECT"
                     },
-                    color = Color(0xFF10263D),
+                    color = Color(0xFF173650),
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.2.sp
