@@ -583,6 +583,24 @@ private fun HeroCore(
         ),
         label = "glassConnectLight"
     )
+    val reflectionTravel by infinite.animateFloat(
+        initialValue = -46f,
+        targetValue = 46f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(6200, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glassLensReflectionTravel"
+    )
+    val reflectionPulse by infinite.animateFloat(
+        initialValue = 0.62f,
+        targetValue = 0.94f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3100, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glassLensReflectionPulse"
+    )
 
     Box(
         contentAlignment = Alignment.Center,
@@ -789,21 +807,40 @@ private fun HeroCore(
                         )
                     )
             )
-            // A broad curved lens reflection gives the centre a glass optic rather than a neon badge.
+            // The main specular streak glides continuously across the lens; it never snaps back.
             Box(
                 Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 12.dp)
+                    .graphicsLayer {
+                        translationX = reflectionTravel.dp.toPx()
+                        rotationZ = -11f
+                        alpha = reflectionPulse
+                    }
                     .fillMaxWidth(0.68f)
                     .height(42.dp)
                     .clip(RoundedCornerShape(999.dp))
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.34f),
-                                Color(0xFFD9F0FF).copy(alpha = 0.13f),
+                                Color.White.copy(alpha = 0.48f),
+                                Color(0xFFD9F0FF).copy(alpha = 0.20f),
                                 Color.Transparent
                             )
+                        )
+                    )
+            )
+            // A fine glint on the upper rim completes the polished optical edge.
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 5.dp)
+                    .fillMaxWidth(0.34f)
+                    .height(2.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color.Transparent, Color.White.copy(alpha = 0.88f), Color.Transparent)
                         )
                     )
             )
