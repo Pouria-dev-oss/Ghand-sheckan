@@ -147,15 +147,17 @@ fun MainScreen(
     val usageInfo = selectedRow?.let {
         MmkvManager.decodeSubscription(it.profile.subscriptionId)?.usageInfo
     }
-    val quotaText = usageInfo?.takeIf { it.total > 0 }?.let {
-        stringResource(
-            R.string.quota_left,
-            (it.total - it.used).coerceAtLeast(0L).toTrafficString()
-        )
+    val quotaText = usageInfo?.let {
+        if (it.total > 0L) (it.total - it.used).coerceAtLeast(0L).toTrafficString() else "∞"
     }
-    val daysLeftText = usageInfo?.takeIf { it.expire > 0 }?.let {
-        val days = (((it.expire * 1000) - System.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0L)
-        stringResource(R.string.days_left, days.toInt())
+    val quotaProgress = usageInfo?.takeIf { it.total > 0L }?.let {
+        ((it.total - it.used).coerceAtLeast(0L).toFloat() / it.total.toFloat()).coerceIn(0f, 1f)
+    }
+    val daysLeftText = usageInfo?.let {
+        if (it.expire > 0L) {
+            val days = (((it.expire * 1000) - System.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0L)
+            "${days} روز"
+        } else "نامحدود"
     }
 
     // The live numbers of the telemetry card: the core's speeds from the daemon, once a second,
@@ -296,6 +298,7 @@ fun MainScreen(
                         selectedServerDelay = selectedServerDelay,
                         quotaText = quotaText,
                         daysLeftText = daysLeftText,
+                        quotaProgress = quotaProgress,
                         onChangeServer = { selectedTab = TAB_SERVERS },
                         onConnectToggle = { onAction(MainAction.ToggleService) },
                         onTestSpeed = {
