@@ -1,27 +1,14 @@
-<p>A V2Ray client for Android (PattNG, a v2rayNG fork), support <a href="https://github.com/XTLS/Xray-core">Xray core</a> and <a href="https://github.com/v2fly/v2ray-core">v2fly core</a></p>
+Ghand Sheckan sends this phone's internet traffic through the servers you choose, using Android's VPN service, so the connection is encrypted and private.
 
-<h3>Telegram Channel</h3>
+• One-tap connect: the app measures the real response time of your servers and connects through the fastest one that answers.
+• A clear state, always: the home screen and the notification say connected, connecting or disconnected, in words and colour, with live download and upload speed.
+• Subscriptions: add a subscription link and its configs appear as a group. The group is selected right away, so the connect button uses it without any further steps.
+• Speed test: measure download and upload speed through your connection.
+• Protocols: VLESS, VMess, Trojan, Shadowsocks and the other protocols supported by the Xray core.
+• Import a config by link, QR code, clipboard or file.
+• Optional free configs: a list provided by a third party, marked as such, that you can connect to with one tap.
+• No account, no ads, no analytics. Your configs and subscriptions stay on this device.
 
-<p><a href="https://t.me/github_2dust">github_2dust</a></p>
+The app works only with the servers or subscriptions you add. It provides no servers of its own.
 
-<h3>Usage</h3>
-
-<h4>Geoip and Geosite</h4>
-
-<ul>
-<li>geoip.dat and geosite.dat files are in <code>Android/data/com.v2ray.ang/files/assets</code> (path may differ on some Android device)</li>
-<li>download feature will get enhanced version in this <a href="https://github.com/Loyalsoldier/v2ray-rules-dat">repo</a> (Note it need a working proxy)</li>
-<li>latest official <a href="https://github.com/v2fly/domain-list-community">domain list</a> and <a href="https://github.com/v2fly/geoip">ip list</a> can be imported manually</li>
-<li>possible to use third party dat file in the same folder, like <a href="https://guide.v2fly.org/routing/sitedata.html#%E5%A4%96%E7%BD%AE%E7%9A%84%E5%9F%9F%E5%90%8D%E6%96%87%E4%BB%B6">h2y</a></li>
-</ul>
-
-<h3>More in our <a href="https://github.com/2dust/v2rayNG/wiki">wiki</a></h3>
-
-<h3>Development guide</h3>
-
-<p>Android project under V2rayNG folder can be compiled directly in Android Studio, or using Gradle wrapper. But the v2ray core inside the aar is (probably) outdated.
-The aar can be compiled from the Golang project <a href="https://github.com/2dust/AndroidLibV2rayLite">AndroidLibV2rayLite</a> or <a href="https://github.com/2dust/AndroidLibXrayLite">AndroidLibXrayLite</a>.
-For a quick start, read guide for <a href="https://github.com/golang/go/wiki/Mobile">Go Mobile</a> and <a href="https://tutorialedge.net/golang/makefiles-for-go-developers/">Makefiles for Go Developers</a></p>
-
-<p>PattNG can run on Android Emulators. For WSA, VPN permission need to be granted via
-<code>appops set [package name] ACTIVATE_VPN allow</code></p>
+Privacy policy: https://github.com/Pouria-dev-oss/Ghand-sheckan/blob/my-releases/docs/privacy-policy.md
