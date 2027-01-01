@@ -17,6 +17,12 @@ through the second module file:
 
     GOOS=windows GOARCH=amd64 go build -tags xraylegacy -modfile=go_win7.mod -o GhandSheckan.exe .
 
+`scripts/build-desktop.sh <out-dir>` runs all five builds and writes the zips.
+
+The screen (`web/index.html`) follows the phone app's design and is served in Persian by default;
+the EN button or the F2 key switches it to English. It embeds the Vazirmatn font (SIL Open Font License 1.1,
+`web/OFL-Vazirmatn.txt`).
+
 ## Check
 
     go test ./...
