@@ -2,6 +2,7 @@ package com.v2ray.ang.ui.main
 
 import com.v2ray.ang.ui.mobile.main.component.MainMoreMenuAction
 import com.v2ray.ang.ui.mobile.main.component.ServerMenuAction
+import com.v2ray.ang.ui.mobile.main.component.manualTileLabel
 import com.v2ray.ang.ui.mobile.main.component.serverMenuActions
 import com.v2ray.ang.ui.tv.main.tvMoreMenuActions
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -49,5 +50,14 @@ class MainImportMenuTest {
             ServerMenuAction.Delete,
         )
         assertEquals(expected, serverMenuActions(isComplexProfile = true, includeManagementActions = true))
+    }
+
+    @Test
+    fun addSheetTilesAreNamedByWhatTheLabelPutsInBrackets() {
+        assertEquals("VMess", manualTileLabel("Add [VMess]"))
+        assertEquals("Proxy chain", manualTileLabel("Add [Proxy chain]"))
+        // A label without brackets, as Aether's, stays whole.
+        assertEquals("Add Aether config manually", manualTileLabel("Add Aether config manually"))
+        assertEquals("Add [", manualTileLabel("Add ["))
     }
 }

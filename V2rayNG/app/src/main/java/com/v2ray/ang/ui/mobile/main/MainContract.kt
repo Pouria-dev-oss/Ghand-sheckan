@@ -82,6 +82,9 @@ sealed interface MainAction {
     data object ImportQRcode : MainAction
     data object ImportClipboard : MainAction
     data object ImportConfigLocal : MainAction
+
+    /** Ghand Sheckan: the free configs, brought in as their own group and connected to, see MainViewModel.useFreeConfigs. */
+    data object UseFreeConfigs : MainAction
     data class ImportManually(val type: Int) : MainAction
     data object RestartService : MainAction
     data object LocateSelectedServer : MainAction

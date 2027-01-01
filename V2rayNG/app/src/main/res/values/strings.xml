@@ -914,4 +914,18 @@
     <string name="action_more">More</string>
     <string name="action_clear">Clear</string>
     <string name="connection_connected_tv">Connected</string>
+
+    <!-- Ghand Sheckan: the add-config sheet and the free configs -->
+    <string name="add_sheet_title">Add config</string>
+    <string name="add_sheet_subtitle">Bring your own servers, or start with the free ones.</string>
+    <string name="add_sheet_import">Import</string>
+    <string name="add_sheet_manual">Create by hand</string>
+    <string name="add_qr_desc">Scan a code with the camera</string>
+    <string name="add_clipboard_desc">Read a link you copied</string>
+    <string name="add_file_desc">Choose a file on this device</string>
+    <string name="free_configs_title">Free configs</string>
+    <string name="free_configs_subtitle">Servers shared for everyone. One tap, and the app connects to the fastest of them.</string>
+    <string name="free_configs_note">Shared by a third party: your traffic passes through its servers.</string>
+    <string name="free_configs_connect">Connect with the free configs</string>
+    <string name="free_configs_unavailable">The free configs could not be fetched. Check your connection and try again.</string>
 </resources>

@@ -904,4 +904,18 @@
     <string name="action_more">بیشتر</string>
     <string name="action_clear">پاک کردن</string>
     <string name="connection_connected_tv">متصل است</string>
+
+    <!-- Ghand Sheckan: the add-config sheet and the free configs -->
+    <string name="add_sheet_title">افزودن کانفیگ</string>
+    <string name="add_sheet_subtitle">سرورهای خودتان را بیاورید، یا با سرورهای رایگان شروع کنید.</string>
+    <string name="add_sheet_import">وارد کردن</string>
+    <string name="add_sheet_manual">ساخت دستی</string>
+    <string name="add_qr_desc">اسکن کد با دوربین</string>
+    <string name="add_clipboard_desc">خواندن لینکی که کپی کرده‌اید</string>
+    <string name="add_file_desc">انتخاب یک فایل روی این دستگاه</string>
+    <string name="free_configs_title">کانفیگ رایگان</string>
+    <string name="free_configs_subtitle">سرورهایی که رایگان در اختیار همه گذاشته شده‌اند. با یک ضربه، برنامه به سریع‌ترین آن‌ها وصل می‌شود.</string>
+    <string name="free_configs_note">این سرورها را یک شخص ثالث ارائه کرده است؛ ترافیک شما از سرورهای آن می‌گذرد.</string>
+    <string name="free_configs_connect">اتصال با کانفیگ رایگان</string>
+    <string name="free_configs_unavailable">کانفیگ رایگان دریافت نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
 </resources>

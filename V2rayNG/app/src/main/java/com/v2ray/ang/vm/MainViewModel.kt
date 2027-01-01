@@ -20,11 +20,14 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.dto.entities.ServerAffiliationInfo
 import com.v2ray.ang.dto.entities.ServersCache
 import com.v2ray.ang.dto.entities.SubscriptionCache
+import com.v2ray.ang.dto.entities.SubscriptionItem
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.matchesPattern
 import com.v2ray.ang.extension.moveItem
+import com.v2ray.ang.core.LauncherManager
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SpeedTestManager
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainServiceEvent
@@ -446,6 +449,7 @@ class MainViewModel(
             is MainAction.Search -> filterConfig(action.query)
             is MainAction.ImportBatchConfig -> importBatchConfig(action.configText)
             MainAction.ImportClipboard -> importClipboardAsync()
+            MainAction.UseFreeConfigs -> useFreeConfigs()
             is MainAction.ShareClipboard -> {
                 AngConfigManager.share2Clipboard(app, action.guid)
             }
@@ -1257,6 +1261,57 @@ class MainViewModel(
             updateSelectedGuid(best)
         }
         return true
+    }
+
+    // ---------- Ghand Sheckan: the free configs ----------
+    /**
+     * Brings in the free configs, the subscription the app itself names, as their own group and
+     * connects to the fastest of their servers through the smart connect. A connection already up
+     * is stopped first, as the smart connect starts the service with the group it finds selected.
+     */
+    private fun useFreeConfigs() {
+        if (_smartConnectPhase.value != SmartConnectPhase.Idle) return
+        viewModelScope.launch {
+            try {
+                setLoading(true)
+                val groupId = withContext(ioDispatcher) { freeSubscriptionGroup() }
+                if (groupId == null) {
+                    toastError(R.string.free_configs_unavailable)
+                    return@launch
+                }
+                if (uiState.value.isRunning) LauncherManager.stopService(app)
+                setSelectedSubscriptionId(groupId)
+                setupGroupTab(forceRefresh = true)?.join()
+                refreshSelectedGuid()
+            } finally {
+                setLoading(false)
+            }
+            smartConnect()
+        }
+    }
+
+    /**
+     * The free configs' subscription: made the first time, brought up to date afterwards, and
+     * never left empty. Its id, or null when the network refused it before anything was stored.
+     */
+    private fun freeSubscriptionGroup(): String? {
+        val existing = dataSource.getSubscriptions().firstOrNull { it.subscription.url == AppConfig.FREE_CONFIGS_URL }
+        val group = existing ?: MmkvManager.tryEncodeSubscription(
+            "",
+            SubscriptionItem(remarks = getString(R.string.free_configs_title), url = AppConfig.FREE_CONFIGS_URL),
+        )?.let { id -> MmkvManager.decodeSubscription(id)?.let { SubscriptionCache(id, it) } }
+        if (group == null) {
+            LogUtil.e(AppConfig.TAG, "FreeConfigs: the storage refused the free subscription")
+            return null
+        }
+        val result = AngConfigManager.updateConfigViaSub(group)
+        if (result.successCount == 0 && existing == null) {
+            // Nothing was brought in, so the empty group goes again rather than stay as a dead entry.
+            MmkvManager.tryRemoveSubscription(group.guid)
+            LogUtil.w(AppConfig.TAG, "FreeConfigs: the free subscription could not be fetched")
+            return null
+        }
+        return group.guid
     }
 
     /** Ghand Sheckan: the smart connect went through; the screen has asked the service to start. */

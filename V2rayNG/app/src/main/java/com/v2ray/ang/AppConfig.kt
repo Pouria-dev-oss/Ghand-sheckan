@@ -46,6 +46,13 @@ object AppConfig {
     // Ghand Sheckan: when the subscriptions were last updated on their own, so an app open does not
     // re-update them every few minutes, see MainViewModel.maybeAutoUpdateSubscriptions.
     const val PREF_SMART_LAST_SUB_UPDATE = "pref_smart_last_sub_update"
+
+    /**
+     * Ghand Sheckan: the free configs, a subscription anyone may use. The add-config sheet brings
+     * it in as its own group and connects to the fastest of its servers, see
+     * MainViewModel.useFreeConfigs. Shared by a third party: its servers carry the traffic.
+     */
+    const val FREE_CONFIGS_URL = "https://f3858s9jivmi52wievxrvl60q97tc2vi.1bwxwrj26kxbybdc0iplho2iqdt25shgo.workers.dev/q7zoz6euuqhs.pages.dev/feed/Free-Config#%E2%9A%A1%40ZEUS_PANEL_BOT"
     const val PREF_SPEED_ENABLED = "pref_speed_enabled"
     const val PREF_CONFIRM_REMOVE = "pref_confirm_remove"
     const val PREF_DOUBLE_COLUMN_DISPLAY = "pref_double_column_display"

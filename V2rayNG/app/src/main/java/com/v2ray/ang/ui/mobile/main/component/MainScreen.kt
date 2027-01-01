@@ -377,11 +377,12 @@ fun MainScreen(
                         GlassIconButton(R.drawable.ic_add_24dp, stringResource(R.string.menu_item_add_config)) {
                             showImportMenu = true
                         }
-                        DropdownMenu(expanded = showImportMenu, onDismissRequest = { showImportMenu = false }) {
-                            ImportMenuContent { action ->
-                                showImportMenu = false
-                                onAction(action)
-                            }
+                        // Ghand Sheckan: the add-config sheet, the app's own glass, the free configs first.
+                        if (showImportMenu) {
+                            MainAddSheet(
+                                onAction = onAction,
+                                onDismiss = { showImportMenu = false }
+                            )
                         }
                     }
                     GlassIconButton(R.drawable.ic_settings_24dp, stringResource(R.string.title_settings)) {
