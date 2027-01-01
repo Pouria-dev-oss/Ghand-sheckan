@@ -7,6 +7,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
@@ -22,7 +23,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.min
 
 object NotificationManager {
     private const val NOTIFICATION_ID = 1
@@ -36,35 +36,67 @@ object NotificationManager {
     private var speedNotificationJob: Job? = null
     private var mNotificationManager: NotificationManager? = null
     private var statusLine: String? = null
-    private var lastContentText: String? = null
+    private var lastSpeedLine: String? = null
     private var connectionIconRes: Int = R.drawable.ic_stat_direct
+    private var serverName: String? = null
 
-    /** Updates the persistent status-bar glyph without traffic sampling overwriting it. */
+    /**
+     * Ghand Sheckan: what the notification says about the connection. The status-bar glyph the
+     * service picks stands for one of these, so the title, the text and the color always agree
+     * with the icon, and the first word of the title tells the state from across the room.
+     */
+    internal enum class State(@StringRes val titleRes: Int, @StringRes val textRes: Int, val color: Int) {
+        Connected(R.string.notification_title_connected, R.string.notification_text_connected, 0xFF7CE4B7.toInt()),
+        Connecting(R.string.notification_title_connecting, R.string.notification_text_connecting, 0xFFE8D3A4.toInt()),
+        NoInternet(R.string.notification_title_no_internet, R.string.notification_text_no_internet, 0xFFFF7A90.toInt()),
+        Stopped(R.string.notification_title_stopped, R.string.notification_text_stopped, 0xFFB9CBE0.toInt()),
+    }
+
+    /** The state the status-bar glyph stands for; any other glyph is the stopped state. */
+    internal fun stateFor(iconRes: Int): State = when (iconRes) {
+        R.drawable.ic_stat_proxy -> State.Connected
+        R.drawable.ic_stat_name -> State.Connecting
+        R.drawable.ic_stat_name_black -> State.NoInternet
+        else -> State.Stopped
+    }
+
+    /** Updates the persistent status-bar glyph, and the words and color that go with it. */
     fun setConnectionState(iconRes: Int) {
         connectionIconRes = iconRes
-        val builder = mBuilder ?: return
-        builder.setSmallIcon(connectionIconRes)
-        getNotificationManager()?.notify(NOTIFICATION_ID, builder.build())
+        refresh()
     }
 
     /**
-     * Shows a line above the traffic text while the running profile cannot carry traffic yet;
-     * pass null once it can. The Aether warm-up uses it, since Xray is up before the tunnel
+     * Shows a line in place of the state's text while the running profile cannot carry traffic
+     * yet; pass null once it can. The Aether warm-up uses it, since Xray is up before the tunnel
      * behind it is.
      */
     fun setStatusLine(text: String?) {
         statusLine = text
-        val builder = mBuilder ?: return
-        val content = composeContentText()
-        builder.setStyle(NotificationCompat.BigTextStyle().bigText(content))
-        builder.setContentText(content)
-        getNotificationManager()?.notify(NOTIFICATION_ID, builder.build())
+        refresh()
     }
 
-    private fun composeContentText(): String? =
-        listOfNotNull(statusLine, lastContentText?.takeIf { it.isNotEmpty() })
-            .joinToString("\n")
-            .ifEmpty { null }
+    /** Writes the state, the server and the speed onto the notification and shows it again. */
+    private fun refresh() {
+        val builder = mBuilder ?: return
+        val service = getService() ?: return
+        val state = stateFor(connectionIconRes)
+        val server = serverName ?: service.getString(R.string.app_name)
+        val text = statusLine ?: service.getString(state.textRes)
+        val speed = lastSpeedLine
+        builder.setSmallIcon(connectionIconRes)
+            .setContentTitle(service.getString(state.titleRes, server))
+            .setContentText(if (speed == null) text else "$text  $speed")
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(listOfNotNull(text, speed).joinToString("\n"))
+                    .setSummaryText(service.getString(R.string.notification_summary))
+            )
+            .setSubText(service.getString(R.string.notification_summary))
+            .setColor(state.color)
+            .setColorized(true)
+        getNotificationManager()?.notify(NOTIFICATION_ID, builder.build())
+    }
 
     /**
      * Starts the speed notification.
@@ -92,9 +124,11 @@ object NotificationManager {
         val service = getService() ?: return
 
         connectionIconRes = R.drawable.ic_stat_name
+        serverName = currentConfig?.remarks
+        statusLine = null
+        lastSpeedLine = null
         // Reset last query time to avoid querying stats too soon after showing the notification
         lastQueryTime = System.currentTimeMillis()
-        lastContentText = null
 
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
@@ -118,8 +152,10 @@ object NotificationManager {
             // Ghand Sheckan: the emblem, the crystal cube and the golden G, on the expanded notification;
             // an Icon loaded by the system, so no bitmap is decoded on the service's main thread.
             .setLargeIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(service, R.drawable.ic_emblem).toIcon())
-            .setContentTitle(currentConfig?.remarks ?: service.getString(R.string.app_name))
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            // Shown at once, not held back for a few seconds as foreground notifications may be.
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
             .setShowWhen(false)
             .setOnlyAlertOnce(true)
@@ -166,7 +202,8 @@ object NotificationManager {
 
         mBuilder = null
         statusLine = null
-        lastContentText = null
+        lastSpeedLine = null
+        serverName = null
         connectionIconRes = R.drawable.ic_stat_direct
         mNotificationManager = null
     }
@@ -178,7 +215,7 @@ object NotificationManager {
         speedNotificationJob?.let {
             it.cancel()
             speedNotificationJob = null
-            updateNotification("", 0, 0)
+            updateNotification(null)
         }
     }
 
@@ -203,21 +240,14 @@ object NotificationManager {
     }
 
     /**
-     * Updates the notification with the given content text and traffic data.
-     * @param contentText The content text.
-     * @param proxyTraffic The proxy traffic.
-     * @param directTraffic The direct traffic.
+     * Puts the given speed line on the notification, or takes it off with null.
+     * @param contentText The speed line.
      */
-    private fun updateNotification(contentText: String?, proxyTraffic: Long, directTraffic: Long) {
+    private fun updateNotification(contentText: String?) {
         // Taken once: the speed job runs on its own thread, and a stop clears the builder meanwhile.
-        val builder = mBuilder ?: return
-        // The small status-bar glyph communicates connection state, not traffic direction.
-        builder.setSmallIcon(connectionIconRes)
-        lastContentText = contentText
-        val content = composeContentText()
-        builder.setStyle(NotificationCompat.BigTextStyle().bigText(content))
-        builder.setContentText(content)
-        getNotificationManager()?.notify(NOTIFICATION_ID, builder.build())
+        if (mBuilder == null) return
+        lastSpeedLine = contentText
+        refresh()
     }
 
     /**
@@ -230,23 +260,6 @@ object NotificationManager {
             mNotificationManager = service.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         }
         return mNotificationManager
-    }
-
-    /**
-     * Appends the speed string to the given text.
-     * @param text The text to append to.
-     * @param name The name of the tag.
-     * @param up The uplink speed.
-     * @param down The downlink speed.
-     */
-    private fun appendSpeedString(text: StringBuilder, name: String?, up: Double, down: Double) {
-        var n = name ?: "no tag"
-        n = n.take(min(n.length, 6))
-        text.append(n)
-        for (i in n.length..6 step 2) {
-            text.append("\t")
-        }
-        text.append("•  ${up.toLong().toSpeedString()}↑  ${down.toLong().toSpeedString()}↓\n")
     }
 
     /**
@@ -309,19 +322,11 @@ object NotificationManager {
         val directTotal = directUplink + directDownlink
         val zeroSpeed = proxyTotal + directTotal == 0L
         if (!zeroSpeed || !lastZeroSpeed) {
-            val text = StringBuilder()
-            appendSpeedString(
-                text, AppConfig.TAG_PROXY,
-                proxyUplink / sinceLastQueryInSeconds,
-                proxyDownlink / sinceLastQueryInSeconds
-            )
-
-            appendSpeedString(
-                text, AppConfig.TAG_DIRECT,
-                directUplink / sinceLastQueryInSeconds,
-                directDownlink / sinceLastQueryInSeconds
-            )
-            updateNotification(text.toString(), proxyTotal, directTotal)
+            // One line anyone reads at a glance: everything that went down and up through the proxy.
+            val down = (proxyDownlink + directDownlink) / sinceLastQueryInSeconds
+            val up = (proxyUplink + directUplink) / sinceLastQueryInSeconds
+            val line = getService()?.getString(R.string.notification_speed_line, down.toLong().toSpeedString(), up.toLong().toSpeedString())
+            updateNotification(line)
         }
         lastQueryTime = queryTime
         return zeroSpeed

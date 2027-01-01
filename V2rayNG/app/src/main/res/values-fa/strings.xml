@@ -918,4 +918,21 @@
     <string name="free_configs_note">این سرورها را یک شخص ثالث ارائه کرده است؛ ترافیک شما از سرورهای آن می‌گذرد.</string>
     <string name="free_configs_connect">اتصال با کانفیگ رایگان</string>
     <string name="free_configs_unavailable">کانفیگ رایگان دریافت نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
+
+    <!-- Ghand Sheckan: the notification says its state in as many words -->
+    <string name="notification_summary">Ghand Sheckan · VPN امن</string>
+    <string name="notification_title_connected">متصل: %1$s</string>
+    <string name="notification_text_connected">ترافیک اینترنت شما با امنیت از این سرور عبور می‌کند.</string>
+    <string name="notification_title_connecting">در حال اتصال: %1$s</string>
+    <string name="notification_text_connecting">در حال برقراری اتصال امن…</string>
+    <string name="notification_title_no_internet">اینترنت ندارد</string>
+    <string name="notification_text_no_internet">VPN روشن است، اما این گوشی به اینترنت دسترسی ندارد. وای‌فای یا داده‌ی همراه را بررسی کنید.</string>
+    <string name="notification_title_stopped">قطع</string>
+    <string name="notification_text_stopped">اتصال فعال نیست.</string>
+    <string name="notification_speed_line">↓ %1$s   ↑ %2$s</string>
+    <!-- Ghand Sheckan: the VPN disclosure shown once, before the first connection -->
+    <string name="vpn_disclosure_title">%1$s یک VPN است</string>
+    <string name="vpn_disclosure_message">این برنامه از سرویس VPN اندروید استفاده می‌کند تا ترافیک اینترنت این دستگاه را از سرورهایی که انتخاب می‌کنید عبور دهد و اتصال امن و خصوصی برقرار شود.\n\n• برنامه ترافیکی را که از آن می‌فرستید مدیریت و به همان سرورها منتقل می‌کند.\n• داده‌های شما را نمی‌فروشد و برای تبلیغات به کار نمی‌برد.\n• فقط با سرورهایی کار می‌کند که خودتان اضافه می‌کنید یا سرورهای رایگانی که خودتان انتخاب می‌کنید.\n\nآیا با استفاده‌ی برنامه از سرویس VPN موافق هستید؟</string>
+    <string name="vpn_disclosure_agree">موافقم، ادامه بده</string>
+    <string name="vpn_disclosure_decline">مخالفت می‌کنم و خارج می‌شوم</string>
 </resources>

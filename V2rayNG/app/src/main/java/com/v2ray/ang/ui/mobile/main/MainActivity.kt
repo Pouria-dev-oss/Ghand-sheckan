@@ -10,7 +10,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.res.stringResource
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.LauncherManager
@@ -21,6 +26,7 @@ import com.v2ray.ang.extension.toast
 import com.v2ray.ang.extension.toastSuccess
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
+import com.v2ray.ang.ui.mobile.compose.ConfirmDialog
 import com.v2ray.ang.helper.QRCodeScanContract
 import com.v2ray.ang.ui.mobile.AboutActivity
 import com.v2ray.ang.ui.mobile.BackupActivity
@@ -148,6 +154,22 @@ open class MainActivity : HelperBaseComponentActivity() {
     override fun ScreenContent() {
         if (forwardingToTv) return
         BackHandler { moveTaskToBack(false) }
+        // Ghand Sheckan: the VPN disclosure, agreed to once before the first connection, as a store
+        // listing requires of a VPN app; declining leaves the app, as it has nothing else to do.
+        var showVpnDisclosure by remember { mutableStateOf(!SettingsManager.getVpnDisclosureAccepted()) }
+        if (showVpnDisclosure) {
+            ConfirmDialog(
+                title = stringResource(R.string.vpn_disclosure_title, stringResource(R.string.app_name)),
+                message = stringResource(R.string.vpn_disclosure_message),
+                confirmText = stringResource(R.string.vpn_disclosure_agree),
+                dismissText = stringResource(R.string.vpn_disclosure_decline),
+                onConfirm = { SettingsManager.setVpnDisclosureAccepted() },
+                onDismiss = {
+                    showVpnDisclosure = false
+                    if (!SettingsManager.getVpnDisclosureAccepted()) finish()
+                }
+            )
+        }
         // Ghand Sheckan: the smart connect ends by asking the screen to start the service, so the
         // VPN permission flow runs here, where the permission dialog may be launched.
         LaunchedEffect(mainViewModel) {

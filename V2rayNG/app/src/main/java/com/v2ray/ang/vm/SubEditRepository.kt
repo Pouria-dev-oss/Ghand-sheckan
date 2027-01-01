@@ -130,6 +130,9 @@ class SubEditRepository : SubEditSource, SubscriptionListSource {
             val subItem = MmkvManager.decodeSubscription(key) ?: SubscriptionItem()
             edit(subItem)
             MmkvManager.tryEncodeSubscription(key, subItem) ?: return@withContext null
+            // Ghand Sheckan: a subscription added now becomes the group the main screen shows, so
+            // that the connect button goes to its servers; an edit of an existing one changes nothing.
+            if (selectsGroup(subId)) MmkvManager.selectGroup(key)
             SubscriptionUpdater.syncOne(subId = key)
             SettingsChangeManager.makeSetupGroupTab()
             key
@@ -176,4 +179,15 @@ class SubEditRepository : SubEditSource, SubscriptionListSource {
                 }
             }
         }
+}
+
+/** Ghand Sheckan: whether saving the subscription [subId] names makes it the group the main screen shows: one newly added. */
+internal fun selectsGroup(subId: String): Boolean = subId.isBlank()
+
+/**
+ * Ghand Sheckan: stores the subscription [subId] as the group the main screen shows, as the group
+ * tabs do; the screen reads it when it sets its groups up again.
+ */
+internal fun MmkvManager.selectGroup(subId: String) {
+    encodeSettings(AppConfig.CACHE_SUBSCRIPTION_ID, subId)
 }

@@ -928,4 +928,21 @@
     <string name="free_configs_note">Shared by a third party: your traffic passes through its servers.</string>
     <string name="free_configs_connect">Connect with the free configs</string>
     <string name="free_configs_unavailable">The free configs could not be fetched. Check your connection and try again.</string>
+
+    <!-- Ghand Sheckan: the notification says its state in as many words -->
+    <string name="notification_summary">Ghand Sheckan · Secure VPN</string>
+    <string name="notification_title_connected">Connected: %1$s</string>
+    <string name="notification_text_connected">Your internet traffic is going through this server securely.</string>
+    <string name="notification_title_connecting">Connecting: %1$s</string>
+    <string name="notification_text_connecting">Setting up the secure connection…</string>
+    <string name="notification_title_no_internet">No internet</string>
+    <string name="notification_text_no_internet">The VPN is on, but this phone has no internet. Check Wi-Fi or mobile data.</string>
+    <string name="notification_title_stopped">Disconnected</string>
+    <string name="notification_text_stopped">The connection is not active.</string>
+    <string name="notification_speed_line">↓ %1$s   ↑ %2$s</string>
+    <!-- Ghand Sheckan: the VPN disclosure shown once, before the first connection -->
+    <string name="vpn_disclosure_title">%1$s is a VPN</string>
+    <string name="vpn_disclosure_message">This app uses Android\'s VPN service to send this device\'s internet traffic through the servers you choose, so that the connection is encrypted and private.\n\n• The app handles the network traffic you send through it and passes it on to those servers.\n• It does not sell your data and does not use it for advertising.\n• It works only with the servers you add, or the free servers you choose yourself.\n\nDo you agree to the app using the VPN service?</string>
+    <string name="vpn_disclosure_agree">Agree and continue</string>
+    <string name="vpn_disclosure_decline">Decline and exit</string>
 </resources>

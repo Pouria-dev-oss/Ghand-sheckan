@@ -46,6 +46,8 @@ object AppConfig {
     // Ghand Sheckan: when the subscriptions were last updated on their own, so an app open does not
     // re-update them every few minutes, see MainViewModel.maybeAutoUpdateSubscriptions.
     const val PREF_SMART_LAST_SUB_UPDATE = "pref_smart_last_sub_update"
+    /** Ghand Sheckan: whether the user agreed to the VPN disclosure shown once before the first connection. */
+    const val PREF_VPN_DISCLOSURE_ACCEPTED = "pref_vpn_disclosure_accepted"
 
     /**
      * Ghand Sheckan: the free configs, a subscription anyone may use. The add-config sheet brings

@@ -545,6 +545,15 @@ object SettingsManager {
         return MmkvManager.decodeSettingsBool(AppConfig.PREF_USE_HEV_TUNNEL, false)
     }
 
+    /** Ghand Sheckan: whether the user agreed to the VPN disclosure, see MainActivity; once, before the first connection. */
+    fun getVpnDisclosureAccepted(): Boolean =
+        MmkvManager.decodeSettingsBool(AppConfig.PREF_VPN_DISCLOSURE_ACCEPTED, false)
+
+    /** Ghand Sheckan: stores the agreement to the VPN disclosure. */
+    fun setVpnDisclosureAccepted() {
+        MmkvManager.encodeSettings(AppConfig.PREF_VPN_DISCLOSURE_ACCEPTED, true)
+    }
+
     /**
      * Check if VPN mode is enabled.
      * @return True if VPN mode is enabled, false otherwise.
